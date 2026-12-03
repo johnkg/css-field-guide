@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Widget Kit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23D6336C'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  /* kit-only demo CSS; real lessons put theirs in css/styles.css under the chapter prefix */
+  .kit-race{display:grid;gap:8px}
+  .kit-race .box{width:56px;transition:translate calc(900ms * var(--speed))}
+  .is-playing .kit-race .box{translate:min(420px, 55vw) 0}
+  .kit-gone{display:none} .kit-hid{visibility:hidden} .kit-clear{opacity:0}
+  .kit-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .kit-bs{width:200px;padding:20px;border:6px solid var(--box-4);background:var(--box-4);color:var(--box-ink);font:600 .8rem var(--f-mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="eyebrow">Dev page · not a lesson</span>
+  <h1>Demo <em>widget kit</em></h1>
+  <p class="lede">Every demo shape the engine supports, wired with throwaway examples. Use it to check js/app.js after changes. Markup to copy: <code>templates/tip.html</code>.</p>
+  <div class="hero-bar"><button id="theme" class="btn" type="button">Theme: auto</button> <a href="index.html">← back to guide</a></div>
+</header>
+
+<main style="padding-block:24px 80px">
+<section class="ch" id="kit" data-level="beg"><header><h2>Widgets</h2></header>
+
+  <article class="tip">
+    <h3>play: chips</h3>
+    <figure class="demo" data-sel=".row">
+      <div class="ctl" data-prop="justify-content" data-values="flex-start|center|space-between|space-evenly"></div>
+      <div class="ctl" data-prop="align-items" data-values="stretch|flex-start|center|flex-end"></div>
+      <div class="stage" style="display:flex;gap:8px;height:140px"><i class="box"></i><i class="box"></i><i class="box"></i></div>
+    </figure>
+  </article>
+
+  <article class="tip">
+    <h3>class chips</h3>
+    <figure class="demo">
+      <div class="ctl" data-name="hide with" data-class="none|kit-gone|kit-hid|kit-clear" data-labels="visible|display:none|visibility:hidden|opacity:0"></div>
+      <div class="stage" style="display:flex;gap:8px"><i class="box"></i><i class="box" data-target></i><i class="box"></i></div>
+    </figure>
+  </article>
+
+  <article class="tip">
+    <h3>slider: custom property</h3>
+    <figure class="demo" data-sel=".grid">
+      <div class="ctl" data-var="--gap" data-min="0" data-max="40" data-unit="px" data-value="8"></div>
+      <div class="ctl" data-var="--radius" data-min="0" data-max="32" data-unit="px" data-value="8"></div>
+      <div class="stage" style="display:flex;flex-wrap:wrap;gap:var(--gap)"><i class="box" style="border-radius:var(--radius)"></i><i class="box" style="border-radius:var(--radius)"></i><i class="box" style="border-radius:var(--radius)"></i><i class="box" style="border-radius:var(--radius)"></i></div>
+    </figure>
+  </article>
+
+  <article class="tip">
+    <h3>compare: before / after</h3>
+    <figure class="demo">
+      <div class="pane" data-label="box-sizing: content-box" data-tone="bad"><div class="stage"><div class="kit-bs" style="box-sizing:content-box">width: 200px → 252px</div></div></div>
+      <div class="pane" data-label="box-sizing: border-box" data-tone="good"><div class="stage"><div class="kit-bs" style="box-sizing:border-box">width: 200px → 200px</div></div></div>
+      <figcaption>Same width, padding and border. Only box-sizing differs.</figcaption>
+    </figure>
+  </article>
+
+  <article class="tip">
+    <h3>animate: play / slow-mo</h3>
+    <figure class="demo" data-animate>
+      <div class="stage kit-race">
+        <i class="box" style="transition-timing-function:linear">lin</i>
+        <i class="box" style="transition-timing-function:ease">ease</i>
+        <i class="box" style="transition-timing-function:ease-out">out</i>
+        <i class="box" style="transition-timing-function:cubic-bezier(.5,-0.6,.4,1.6)">bez</i>
+      </div>
+    </figure>
+  </article>
+
+  <article class="tip" data-needs="container-type: inline-size">
+    <h3>resize: draggable container</h3>
+    <figure class="demo" data-resize>
+      <div class="stage kit-grid"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div>
+    </figure>
+    <pre><code class="css">/* highlighter check */
+@media (min-width: 40rem) {
+  .grid > .card:hover {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    color: #d6336c;
+    --gap: 1.5rem;
+  }
+}</code></pre>
+  </article>
+</section>
+</main>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>

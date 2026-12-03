@@ -1,0 +1,50 @@
+<!-- TIP TEMPLATE: copy into a <section class="ch">. Keep the <h3> text stable: it builds the tip id (tip-<chapter>-<slug>) used by "Learned" and links. -->
+<article class="tip" data-needs="property: value"><!-- data-needs optional: shows "not in this browser" when CSS.supports fails -->
+  <h3>Tip title with <code>property</code></h3>
+  <p>One or two lines: what it does.</p>
+  <p class="why"><b>Why</b> Plain-language consequence: what breaks or looks wrong without it.</p>
+
+  <!-- pick ONE demo shape (or combine ctl types) -->
+
+  <!-- 1. play: chips swap a property value on the target -->
+  <figure class="demo" data-sel=".row">
+    <div class="ctl" data-prop="justify-content" data-values="flex-start|center|space-between"></div>
+    <div class="stage" style="display:flex;gap:8px"><i class="box"></i><i class="box"></i><i class="box"></i></div>
+  </figure>
+
+  <!-- 1b. class chips: swap one class on the target ("none" = no class); for selector / multi-property demos. No readout line. -->
+  <figure class="demo">
+    <div class="ctl" data-name="rule" data-class="none|is-a|is-b" data-labels="no class|.is-a|.is-b"></div>
+    <div class="stage"><p class="xx-text">Target</p></div>
+  </figure>
+
+  <!-- 2. slider: range drives a custom property on the figure; stage CSS reads var() -->
+  <figure class="demo" data-sel=".card">
+    <div class="ctl" data-var="--radius" data-min="0" data-max="48" data-unit="px" data-value="8"></div>
+    <div class="stage"><div class="box" style="border-radius:var(--radius)"></div></div>
+  </figure>
+
+  <!-- 3. compare: side-by-side panes, label + tone (bad|good) -->
+  <figure class="demo">
+    <div class="pane" data-label="before" data-tone="bad"><div class="stage">...</div></div>
+    <div class="pane" data-label="after" data-tone="good"><div class="stage">...</div></div>
+    <figcaption>Optional one-line note under the demo.</figcaption>
+  </figure>
+
+  <!-- 4. animate: Play adds .is-playing to the figure; lesson CSS: .is-playing .x { ... }, durations calc(Nms * var(--speed)) for Slow-mo -->
+  <figure class="demo" data-animate>
+    <div class="stage"><div class="box"></div></div>
+  </figure>
+
+  <!-- 5. resize: stage gets a draggable-width container with live width readout -->
+  <figure class="demo" data-resize>
+    <div class="stage">...</div>
+  </figure>
+
+  <pre><code class="css">.row {
+  display: flex;
+  justify-content: space-between;
+}</code></pre>
+
+  <p class="gotcha"><b>Gotcha</b> Optional: the common mistake.</p>
+</article>

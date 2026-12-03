@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Field Guide</title>
+<meta name="description" content="Visual CSS tips, tricks and techniques from beginner to advanced, each with a live demo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23D6336C'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">Beginner → Advanced · live demos</span>
+  <h1>CSS <em>Field Guide</em></h1>
+  <p class="lede">Tips, tricks and techniques you can see. Every tip has a live demo: flip a value, drag a slider or press play and watch the difference.</p>
+  <div class="hero-bar">
+    <div id="level-filter" class="lvl-filter hero-bar" aria-label="Show levels"></div>
+    <button id="theme" class="btn" type="button">Theme: auto</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav id="toc" class="toc" aria-label="Chapters"></nav>
+  <main>
+    <!--
+      CHAPTER TEMPLATE (copy per chapter; toc + level badge are built by js/app.js)
+      <section class="ch" id="xx" data-level="beg">
+        <header><h2>Chapter Title</h2></header>
+        <p class="ch-intro">One line on what the chapter covers.</p>
+        <article class="tip"> ...see templates/tip.html... </article>
+      </section>
+      Levels: beg | int | adv | mod | tool. Chapter id = the short prefix from PLAN.md.
+    -->
+
+    <!-- L1 Beginner -->
+    <section class="ch" id="sel" data-level="beg"><header><h2>Selectors &amp; Cascade</h2></header>
+<p class="ch-intro">When several rules style the same element, which one wins? Weight first, then order. Plus what children pick up from their parents.</p>
+
+<article class="tip">
+  <h3>Type vs class vs id</h3>
+  <p>A class beats a tag name, and an id beats any number of classes, wherever they sit in the file (as long as nothing uses <code>!important</code> or <code>@layer</code>).</p>
+  <p class="why"><b>Why</b> When a rule "does nothing", a heavier selector is usually beating it. Moving your rule lower in the file won't help; you need equal or more weight.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="element" data-class="none|sel-c|sel-ci" data-labels="p|p.note|p.note#intro"></div>
+    <div class="stage sel-stage"><sel-tag id="sel-who" data-target>Hello</sel-tag></div>
+    <figcaption>The three rules are written heaviest first. The <code>p</code> rule is last in the file and still loses once a class matches.</figcaption>
+  </figure>
+  <pre><code class="css">#intro { background: blue; }  /* 1,0,0 wins */
+.note  { background: green; } /* 0,1,0 */
+p      { background: red; }   /* 0,0,1 last, still loses */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The three numbers are compared left to right, not added up: one id (1,0,0) beats eleven classes (0,11,0).</p>
+</article>
+
+<article class="tip">
+  <h3>Source order breaks ties</h3>
+  <p>When two selectors weigh the same, the one written later in the CSS wins.</p>
+  <p class="why"><b>Why</b> Two classes on one button can fight. Reordering your CSS files or imports can silently flip which colour shows up.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="class" data-class="none|sel-early|sel-late" data-labels="btn|btn early|btn late"></div>
+    <div class="stage sel-stage">
+      <ol class="sel-src"><li>.early { purple }</li><li>.btn { orange }</li><li>.late { blue }</li></ol>
+      <span class="sel-btn" data-target>button</span>
+    </div>
+  </figure>
+  <pre><code class="css">/* same weight (0,1,0): the later rule wins */
+.early { background: purple; }
+.btn   { background: orange; }
+.late  { background: blue; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The order inside <code>class="…"</code> doesn't matter: <code>class="late btn"</code> and <code>class="btn late"</code> look identical. Only the stylesheet order counts.</p>
+</article>
+
+<article class="tip">
+  <h3>Inherited vs not: color vs border</h3>
+  <p>Text styles like <code>color</code> and <code>font</code> flow down to children. Box styles like <code>border</code>, <code>padding</code> and <code>background</code> don't.</p>
+  <p class="why"><b>Why</b> Set the colour once on a card and every paragraph inside follows. If borders inherited too, every nested element would draw its own border.</p>
+  <figure class="demo">
+    <div class="pane" data-label="child gets color, not border" data-tone="bad"><div class="stage"><div class="sel-par">parent: color + border<div>child: pink, no border</div></div></div></div>
+    <div class="pane" data-label="child opts in: border: inherit" data-tone="good"><div class="stage"><div class="sel-par">parent: color + border<div class="sel-inh">child: border: inherit</div></div></div></div>
+  </figure>
+  <pre><code class="css">.card { color: deeppink; border: 3px solid deeppink; }
+/* children get the colour for free; border only on request */
+.card &gt; div { border: inherit; }</code></pre>
+</article>
+
+<article class="tip">
+  <h3>inherit, initial, unset, revert</h3>
+  <p>Four keywords that work on any property and reset it without knowing a value.</p>
+  <p class="why"><b>Why</b> Picking the wrong one surprises you: <code>initial</code> is the CSS spec default, not the browser's default look. <code>revert</code> is the one that gives the browser's look back.</p>
+  <figure class="demo" data-sel="a">
+    <div class="ctl" data-prop="color" data-values="inherit|initial|unset|revert"></div>
+    <div class="stage"><p class="sel-pk">The parent text is green.<br><a href="#sel" data-target>I am a link</a></p></div>
+    <figcaption><b>inherit</b> and <b>unset</b>: green from the parent (color inherits). <b>initial</b>: plain default text colour. <b>revert</b>: the browser's own link colour (blue, or purple once visited).</figcaption>
+  </figure>
+  <pre><code class="css">a { color: inherit; } /* take the parent's value */
+a { color: initial; } /* spec default, ignores parent */
+a { color: unset; }   /* inherit if the property inherits, else initial */
+a { color: revert; }  /* browser's default for this element */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>display: initial</code> makes a <code>&lt;div&gt;</code> inline, because the spec default for <code>display</code> is <code>inline</code>. Use <code>revert</code> to get <code>block</code> back.</p>
+</article>
+</section>
+    <section class="ch" id="bx" data-level="beg"><header><h2>Box Model</h2></header>
+<p class="ch-intro">Every element is a box: content, then padding, border and margin around it. How they add up, and where margins surprise you.</p>
+
+<article class="tip">
+  <h3>content-box vs border-box</h3>
+  <p><code>box-sizing</code> decides whether <code>width</code> includes padding and border.</p>
+  <p class="why"><b>Why</b> By default <code>width</code> sizes only the content, then padding and border are added on top. A 160px box with 16px padding and a 4px border renders 200px wide and spills out of its column.</p>
+  <figure class="demo">
+    <div class="pane" data-label="content-box (default)" data-tone="bad"><div class="stage"><div class="bx-fit"><i class="bx-ghost"></i><div class="bx-bs" style="box-sizing:content-box">width: 160px<b>renders 200px</b></div></div></div></div>
+    <div class="pane" data-label="border-box" data-tone="good"><div class="stage"><div class="bx-fit"><i class="bx-ghost"></i><div class="bx-bs" style="box-sizing:border-box">width: 160px<b>renders 160px</b></div></div></div></div>
+    <figcaption>Dashed frame = the 160px you asked for. Same width, padding and border; only <code>box-sizing</code> differs.</figcaption>
+  </figure>
+  <pre><code class="css">/* common reset: width means the whole box */
+*, *::before, *::after {
+  box-sizing: border-box;
+}</code></pre>
+</article>
+
+<article class="tip">
+  <h3>Padding vs margin</h3>
+  <p>Padding is space inside the border; margin is space outside it.</p>
+  <p class="why"><b>Why</b> Padding gets the background colour and counts as part of the clickable area. Margin is see-through and only pushes neighbours away. Mix them up and you get buttons that are hard to click, or a card colour that stops short.</p>
+  <figure class="demo" data-sel=".card">
+    <div class="ctl" data-var="--padding" data-min="0" data-max="32" data-unit="px" data-value="16"></div>
+    <div class="ctl" data-var="--margin" data-min="0" data-max="32" data-unit="px" data-value="12"></div>
+    <div class="stage bx-col"><i class="box"></i><div class="bx-pm"><span>content</span></div><i class="box"></i></div>
+    <figcaption>Coloured area = padding. Dashed line = margin edge: empty space that pushes the boxes above and below away.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  padding: 16px; /* inside: gets the background */
+  margin: 12px;  /* outside: transparent gap */
+}</code></pre>
+</article>
+
+<article class="tip">
+  <h3>Vertical margins collapse</h3>
+  <p>Between stacked blocks, a bottom margin and the next top margin overlap: the bigger one wins, they don't add.</p>
+  <p class="why"><b>Why</b> You put 24px below one box and 24px above the next, expecting 48px, and get 24px. The spacing looks too tight and changing one margin seems to do nothing.</p>
+  <figure class="demo">
+    <div class="pane" data-label="display: block → 24px gap" data-tone="bad"><div class="stage"><div class="bx-stack"><div>margin-bottom: 24px</div><div>margin-top: 24px</div></div></div></div>
+    <div class="pane" data-label="flex column → 48px gap" data-tone="good"><div class="stage"><div class="bx-stack bx-flex"><div>margin-bottom: 24px</div><div>margin-top: 24px</div></div></div></div>
+  </figure>
+  <pre><code class="css">.a { margin-bottom: 24px; }
+.b { margin-top: 24px; }    /* gap: 24px, not 48px */
+
+.stack { display: flex; flex-direction: column; }
+/* flex items never collapse: gap is 48px */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Only vertical margins in normal block flow collapse, never left/right ones. For a stack, <code>gap</code> on a flex or grid parent is simpler than margins.</p>
+</article>
+
+<article class="tip">
+  <h3>Parent swallows child margin</h3>
+  <p>A first child's top margin can leak through its parent and push the whole parent down instead.</p>
+  <p class="why"><b>Why</b> You add <code>margin-top</code> to space a heading inside a card, but the gap appears above the card and the card's background doesn't cover it.</p>
+  <figure class="demo">
+    <div class="pane" data-label="plain parent: margin leaks out" data-tone="bad"><div class="stage"><div class="bx-above">box above</div><div class="bx-par"><div class="bx-kid">child · margin-top: 24px</div>parent</div></div></div>
+    <div class="pane" data-label="display: flow-root: margin stays in" data-tone="good"><div class="stage"><div class="bx-above">box above</div><div class="bx-par" style="display:flow-root"><div class="bx-kid">child · margin-top: 24px</div>parent</div></div></div>
+  </figure>
+  <pre><code class="css">.card {
+  display: flow-root; /* child margins stay inside */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Any <code>padding-top</code> or <code>border-top</code> on the parent also stops the leak, and flex or grid parents never do it. It happens at the bottom edge too.</p>
+</article>
+</section>
+    <section class="ch" id="ty" data-level="beg"><header><h2>Text &amp; Fonts</h2></header>
+<p class="ch-intro">How font sizes and line heights pass down to children, and the small fixes that make text fit and read well.</p>
+
+<article class="tip">
+  <h3>rem vs em compounding</h3>
+  <p><code>em</code> is relative to the parent's font size, so it multiplies at every nesting level. <code>rem</code> always reads the root (<code>html</code>) size.</p>
+  <p class="why"><b>Why</b> Give menu items <code>font-size: 1.6em</code> and put a sub-menu inside one: the inner text grows again, 16 → 25.6 → ≈41px. With <code>rem</code> every level is the same size, however deep it sits.</p>
+  <figure class="demo">
+    <div class="pane" data-label="font-size: 1.6em" data-tone="bad"><div class="stage ty-nest">
+      <div class="ty-lvl"><small>parent</small><b>16px</b>
+        <div class="ty-lvl ty-em"><small>1.6em</small><b>25.6px</b>
+          <div class="ty-lvl ty-em"><small>1.6em</small><b class="ty-hot">≈41px</b></div></div></div></div></div>
+    <div class="pane" data-label="font-size: 1.6rem" data-tone="good"><div class="stage ty-nest">
+      <div class="ty-lvl"><small>parent</small><b>16px</b>
+        <div class="ty-lvl ty-rem"><small>1.6rem</small><b>25.6px</b>
+          <div class="ty-lvl ty-rem"><small>1.6rem</small><b class="ty-ok">25.6px</b></div></div></div></div></div>
+    <figcaption>Same markup, three levels deep. Labels assume the browser default 16px root.</figcaption>
+  </figure>
+  <pre><code class="css">.menu li {
+  font-size: 1.6rem; /* 25.6px at any depth */
+}
+/* 1.6em: 25.6px, then 40.96px once nested */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>em</code> is still the right pick for padding or icon sizes that should grow with the element's own text.</p>
+</article>
+
+<article class="tip">
+  <h3>Unitless line-height</h3>
+  <p>Write <code>line-height: 1.5</code>, not <code>1.5em</code> or <code>24px</code>.</p>
+  <p class="why"><b>Why</b> A value with a unit is worked out once on the parent and handed down as a fixed number. A big heading inside gets the small text's line gap, so its lines crash into each other. A plain number is handed down as a ratio, and each child multiplies it by its own font size.</p>
+  <figure class="demo">
+    <div class="pane" data-label="parent: line-height: 1.2em" data-tone="bad"><div class="stage ty-lh" style="line-height:1.2em">
+      <small class="ty-tag">1.2em = 19.2px, passed down as-is</small>
+      <p class="ty-big">32px heading squeezed into 19.2px lines</p></div></div>
+    <div class="pane" data-label="parent: line-height: 1.2" data-tone="good"><div class="stage ty-lh" style="line-height:1.2">
+      <small class="ty-tag">ratio 1.2 passed down</small>
+      <p class="ty-big">32px heading gets 38.4px lines</p></div></div>
+  </figure>
+  <pre><code class="css">body {
+  line-height: 1.5; /* 16px text → 24px, 32px heading → 48px */
+}</code></pre>
+</article>
+
+<article class="tip">
+  <h3>Ellipsis needs all three</h3>
+  <p>One-line truncation with "…" only works when three properties team up.</p>
+  <p class="why"><b>Why</b> <code>text-overflow</code> alone does nothing. The text must stay on one line (<code>white-space: nowrap</code>) and the extra must be cut off (<code>overflow: hidden</code>). Miss one and the text wraps, spills over its neighbours, or gets chopped mid-letter.</p>
+  <figure class="demo" data-resize>
+    <div class="stage ty-ell">
+      <small class="ty-tag">nowrap only → spills out</small>
+      <p class="ty-line" style="white-space:nowrap">Wireless headphones with 40-hour battery and travel case</p>
+      <small class="ty-tag">+ overflow: hidden → hard cut</small>
+      <p class="ty-line" style="white-space:nowrap;overflow:hidden">Wireless headphones with 40-hour battery and travel case</p>
+      <small class="ty-tag">+ text-overflow: ellipsis → …</small>
+      <p class="ty-line ty-good" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Wireless headphones with 40-hour battery and travel case</p>
+    </div>
+    <figcaption>Drag the corner: the "…" moves with the width.</figcaption>
+  </figure>
+  <pre><code class="css">.title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> In a flex row, if the truncated text sits inside a wrapper that is the flex item, give the wrapper <code>min-width: 0</code>, or it refuses to shrink and the "…" never shows.</p>
+</article>
+
+<article class="tip">
+  <h3>Letter-spacing on caps</h3>
+  <p>All-caps text looks cramped. A little tracking, around <code>0.05em</code>–<code>0.1em</code>, opens it up.</p>
+  <p class="why"><b>Why</b> Most fonts are spaced for mixed-case text. Capitals packed at that spacing read like one solid block. Lowercase is the opposite: extra spacing breaks up word shapes and makes it harder to read, so only track the caps.</p>
+  <figure class="demo" data-sel=".eyebrow">
+    <div class="ctl" data-var="--ls" data-min="0" data-max="0.3" data-step="0.01" data-unit="em" data-value="0"></div>
+    <div class="stage ty-ls">
+      <p class="ty-caps">New arrivals · Free shipping</p>
+      <p class="ty-lower">the same spacing on lowercase body text</p>
+    </div>
+  </figure>
+  <pre><code class="css">.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em; /* em scales with the font size */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Use <code>em</code>, not <code>px</code>: <code>2px</code> is wide on 12px text but barely noticeable on a 48px heading.</p>
+</article>
+</section>
+    <section class="ch" id="un" data-level="beg"><header><h2>Units &amp; Sizing</h2></header>
+<p class="ch-intro">Every length unit is measured against something. Pick the one whose "something" matches what you want the size to follow.</p>
+
+<article class="tip">
+  <h3>What %, vw, rem and ch measure</h3>
+  <p>Each unit uses a different ruler: <code>%</code> the parent, <code>vw</code> the browser window, <code>rem</code> the root font, <code>ch</code> the width of a "0".</p>
+  <p class="why"><b>Why</b> Pick the wrong ruler and the size follows the wrong thing. A <code>100vw</code> banner inside a padded column still takes the whole window width and bursts out of it. <code>100%</code> stays inside.</p>
+  <figure class="demo" data-sel=".bar">
+    <div class="ctl" data-prop="width" data-values="100%|100vw|10rem|20ch"></div>
+    <div class="stage un-units">
+      <div class="un-par"><span class="un-tag">parent content = 100%</span>
+        <div class="un-bar" data-target>.bar</div>
+        <span class="un-ruler">00000000000000000000</span>
+        <span class="un-tag">twenty "0"s = 20ch</span>
+      </div>
+      <p class="un-key"><b>%</b> parent · <b>vw</b> your real browser window · <b>rem</b> root font, 16px by default · <b>ch</b> one "0"</p>
+    </div>
+    <figcaption>This is a real page, so <code>100vw</code> is your actual window width, which is always wider than this box.</figcaption>
+  </figure>
+  <pre><code class="css">.sidebar-card { width: 50%; }  /* follows its container */
+.banner       { width: 100vw; } /* follows the window */
+.button       { width: 10rem; } /* follows the root font size */
+.article      { max-width: 65ch; } /* readable line length */</code></pre>
+</article>
+
+<article class="tip">
+  <h3>max-width + margin-inline: auto</h3>
+  <p><code>max-width</code> caps a box without forcing it; <code>margin-inline: auto</code> splits the spare space to centre it.</p>
+  <p class="why"><b>Why</b> A fixed <code>width</code> can't shrink, so on a small phone it spills off the side and the page scrolls sideways. <code>max-width</code> shrinks with the screen. Without auto margins the box hugs the left edge.</p>
+  <figure class="demo" data-resize>
+    <div class="stage un-mw">
+      <div class="un-col un-warn" style="max-width:280px">max-width: 280px<small>no auto margins → stuck left</small></div>
+      <div class="un-col un-bad" style="width:280px;margin-inline:auto">width: 280px<small>centred, but spills when narrow</small></div>
+      <div class="un-col un-good" style="max-width:280px;margin-inline:auto">max-width + margin auto<small>centred and shrinks</small></div>
+    </div>
+    <figcaption>Drag the corner narrower than 280px.</figcaption>
+  </figure>
+  <pre><code class="css">.page {
+  max-width: 70rem;
+  margin-inline: auto;   /* equal space left and right */
+  padding-inline: 16px;  /* breathing room on phones */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Auto margins only centre a block box narrower than its container. With no <code>width</code> or <code>max-width</code> it already fills the row, so there is nothing to split.</p>
+</article>
+
+<article class="tip">
+  <h3>min-height vs height</h3>
+  <p><code>height</code> is a hard size; <code>min-height</code> is a floor the box can grow past.</p>
+  <p class="why"><b>Why</b> Content you don't control (longer text, a translation, bigger user fonts) doesn't fit a fixed <code>height</code>. It spills out and paints over whatever comes next. <code>min-height</code> keeps the size you designed and grows when needed.</p>
+  <figure class="demo">
+    <div class="pane" data-label="height: 80px" data-tone="bad"><div class="stage">
+      <div class="un-card" style="height:80px"><b>height: 80px</b>This card got a longer description than the design expected, so the words run out of the box.</div>
+      <div class="un-next">next section</div></div></div>
+    <div class="pane" data-label="min-height: 80px" data-tone="good"><div class="stage">
+      <div class="un-card" style="min-height:80px"><b>min-height: 80px</b>This card got a longer description than the design expected, so the box simply grows.</div>
+      <div class="un-next">next section</div></div></div>
+  </figure>
+  <pre><code class="css">.card {
+  min-height: 80px; /* at least this tall, taller if needed */
+}</code></pre>
+</article>
+
+<article class="tip">
+  <h3>100vh vs 100dvh on phones</h3>
+  <p><code>100vh</code> is the screen height as if the browser's URL bar were hidden. <code>100dvh</code> follows the bar as it slides in and out.</p>
+  <p class="why"><b>Why</b> On a phone the URL bar is usually showing when the page loads, so a <code>100vh</code> app is taller than what you can see and its bottom bar (the Buy button, the chat input) sits hidden under the screen edge. <code>100dvh</code> fits the visible area as the bar comes and goes. On desktop the two are the same.</p>
+  <figure class="demo" data-animate>
+    <div class="pane" data-label="height: 100vh" data-tone="bad"><div class="stage un-stage un-vh">
+      <div class="un-phone"><div class="un-url"><span>example.com</span></div>
+        <div class="un-app"><div class="un-hd">My shop</div><div class="un-main">100vh<br>= 264px, fixed</div><div class="un-ft">Buy now</div></div></div>
+      <p class="un-note">footer hidden while the bar shows</p></div></div>
+    <div class="pane" data-label="height: 100dvh" data-tone="good"><div class="stage un-stage un-dvh">
+      <div class="un-phone"><div class="un-url"><span>example.com</span></div>
+        <div class="un-app"><div class="un-hd">My shop</div><div class="un-main">100dvh<br>= 230 → 264px</div><div class="un-ft">Buy now</div></div></div>
+      <p class="un-note">footer always on screen</p></div></div>
+    <figcaption>Mock phones with fixed heights: real <code>vh</code>/<code>dvh</code> inside this page would measure your own window. Press Play to scroll the URL bar away and back.</figcaption>
+  </figure>
+  <pre><code class="css">.app {
+  height: 100vh;  /* fallback for very old browsers */
+  height: 100dvh; /* fits the visible area, bar or no bar */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>dvh</code> changes while the user scrolls, so the box resizes with the bar. For a full-screen hero that should stay still, use <code>100svh</code> (the height with the bar showing).</p>
+</article>
+</section>
+    <section class="ch" id="dp" data-level="beg"><header><h2>Display &amp; Flow</h2></header>
+<p class="ch-intro">How elements sit in the normal flow of the page: on their own line, inside a line of text, hidden, or spilling out of their box.</p>
+
+<article class="tip">
+  <h3>block vs inline vs inline-block</h3>
+  <p><code>display</code> decides whether an element starts a new line and whether it listens to <code>width</code> and <code>height</code>.</p>
+  <p class="why"><b>Why</b> An inline element (like <code>&lt;span&gt;</code> or <code>&lt;a&gt;</code>) ignores width, height and top/bottom margin, so "make this link 48px tall" silently does nothing. Its vertical padding still paints, but it overlaps the lines above and below instead of pushing them away.</p>
+  <figure class="demo" data-sel=".item">
+    <div class="ctl" data-prop="display" data-values="inline|inline-block|block"></div>
+    <div class="stage"><p class="dp-flow">Some words before <span class="dp-item" data-target>one</span> and <span class="dp-item" data-target>two</span> then more words after, so the text wraps onto a second line.</p></div>
+    <figcaption>Each item has <code>width: 84px; height: 48px; margin: 8px</code>. Watch which of those take effect.</figcaption>
+  </figure>
+  <pre><code class="css">.item {
+  display: inline-block; /* in the line, but sized */
+  width: 84px;
+  height: 48px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A block element is full width by default. If you give it a width it gets narrower, but it still sits on its own line.</p>
+</article>
+
+<article class="tip">
+  <h3>display none vs visibility hidden vs opacity 0</h3>
+  <p>All three make an element disappear. They differ in whether its space stays and whether it can still be clicked.</p>
+  <p class="why"><b>Why</b> Pick the wrong one and either the layout jumps (neighbours slide over when the space disappears), or an invisible element still catches clicks and is still read aloud by screen readers.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="box 2" data-class="none|dp-gone|dp-hidden|dp-clear" data-labels="visible|display: none|visibility: hidden|opacity: 0"></div>
+    <div class="stage dp-row"><i class="box">1</i><span class="dp-slot"><i class="box dp-tgt" data-target>2</i></span><i class="box">3</i></div>
+    <figcaption>Dashed outline = space still kept for box 2. Hover that space: only <code>opacity: 0</code> still shows the click cursor.</figcaption>
+  </figure>
+  <pre><code class="css">/* no space, not clickable, not read aloud */
+.gone   { display: none; }
+/* space kept, not clickable, not read aloud */
+.hidden { visibility: hidden; }
+/* space kept, still clickable and read aloud */
+.clear  { opacity: 0; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>opacity: 0</code> alone is not "hidden". Add the <code>inert</code> attribute (or <code>pointer-events: none</code> plus taking it out of the tab order and hiding it from screen readers) if nobody should interact with it.</p>
+</article>
+
+<article class="tip">
+  <h3>The gap under inline images</h3>
+  <p>Images and inline SVGs are inline by default, so they sit on the text baseline like a letter.</p>
+  <p class="why"><b>Why</b> The line keeps room below the baseline for letters like g, y and p. That leaves a few pixels of empty strip under every image, which shows up as a gap inside cards, under hero images and in table cells.</p>
+  <figure class="demo">
+    <div class="pane" data-label="default (inline)" data-tone="bad"><div class="stage"><div class="dp-frame"><svg class="dp-pic" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70"/><circle cx="92" cy="20" r="10"/><path d="M0 70L38 30L66 56L88 40L120 70Z"/></svg></div></div></div>
+    <div class="pane" data-label="display: block" data-tone="good"><div class="stage"><div class="dp-frame"><svg class="dp-pic" style="display:block" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70"/><circle cx="92" cy="20" r="10"/><path d="M0 70L38 30L66 56L88 40L120 70Z"/></svg></div></div></div>
+    <figcaption>Pink = the wrapper showing through. Font size is 24px here to make the strip easier to see.</figcaption>
+  </figure>
+  <pre><code class="css">img, svg {
+  display: block;
+  /* or stay inline: vertical-align: bottom; */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>display: block</code> stops <code>text-align: center</code> from centring the image. Use <code>margin-inline: auto</code> instead.</p>
+</article>
+
+<article class="tip">
+  <h3>overflow values</h3>
+  <p><code>overflow</code> decides what happens when content is bigger than its fixed-size box.</p>
+  <p class="why"><b>Why</b> The default, <code>visible</code>, lets content spill out and draw over whatever is below. Giving a box a fixed height without choosing an overflow is a classic cause of text overlapping the next section.</p>
+  <figure class="demo" data-sel=".box">
+    <div class="ctl" data-prop="overflow" data-values="visible|hidden|clip|scroll|auto"></div>
+    <div class="stage dp-ov"><div class="dp-clip" data-target>This box is 200px wide and 96px tall, but this text needs much more room than that. With visible it spills past the border. Hidden and clip cut it off. Scroll and auto let you scroll inside the box instead.</div></div>
+  </figure>
+  <pre><code class="css">.box {
+  height: 96px;
+  overflow: auto; /* scrollbar if needed */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>hidden</code> and <code>clip</code> look the same, but <code>hidden</code> still makes a scroll container (code or keyboard focus can scroll it, and it breaks <code>position: sticky</code> inside). <code>scroll</code> can show scrollbars even when everything fits, on systems with always-visible scrollbars.</p>
+</article>
+</section>
+    <section class="ch" id="cl" data-level="beg"><header><h2>Colour &amp; Backgrounds</h2></header>
+<p class="ch-intro">Writing colours, sizing background images, stacking several backgrounds, and letting one colour drive a whole component.</p>
+
+<article class="tip">
+  <h3>hex vs rgb vs hsl</h3>
+  <p>Three ways to write the same colour. Only <code>hsl()</code> reads like a description a human can tweak.</p>
+  <p class="why"><b>Why</b> <code>#3B82F6</code> tells you nothing about how light or how blue it is. In <code>hsl()</code> you change one number to get a darker hover shade or a paler background, instead of guessing new hex digits.</p>
+  <figure class="demo" data-sel=".swatch">
+    <div class="ctl" data-var="--h" data-min="0" data-max="360" data-value="217"></div>
+    <div class="ctl" data-var="--s" data-min="0" data-max="100" data-unit="%" data-value="91"></div>
+    <div class="ctl" data-var="--l" data-min="0" data-max="100" data-unit="%" data-value="60"></div>
+    <div class="stage cl-fmt">
+      <div class="cl-sw"><i class="cl-hex"></i><code>#3B82F6</code></div>
+      <div class="cl-sw"><i class="cl-rgb"></i><code>rgb(59 130 246)</code></div>
+      <div class="cl-sw"><i class="cl-hsl"></i><code>hsl(217 91% 60%)</code></div>
+      <div class="cl-sw cl-live"><i></i><code>hsl(var(--h) var(--s) var(--l))</code></div>
+    </div>
+    <figcaption>The first three are the same blue (the hsl is rounded). The sliders drive the fourth: hue = position on the colour wheel, saturation = how vivid, lightness = how close to black or white.</figcaption>
+  </figure>
+  <pre><code class="css">.btn       { background: hsl(217 91% 60%); }
+.btn:hover { background: hsl(217 91% 50%); }
+/* only lightness changed */
+
+/* see-through: 4th value after a slash */
+.tint { background: rgb(59 130 246 / 50%); }
+/* same as 8-digit hex #3B82F680 */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> HSL lightness is not what your eye sees: yellow at 50% looks far brighter than blue at 50%. For even-looking palettes see <code>oklch()</code> in Modern Colour (coming soon).</p>
+</article>
+
+<article class="tip">
+  <h3>background-size cover vs contain</h3>
+  <p><code>cover</code> fills the box and crops; <code>contain</code> shows the whole image and leaves empty bands.</p>
+  <p class="why"><b>Why</b> A hero image on <code>cover</code> never shows empty space but can cut off a face or a logo at the edges. <code>contain</code> keeps every pixel but leaves bars when the box and image have different shapes.</p>
+  <figure class="demo" data-sel=".hero">
+    <div class="ctl" data-prop="background-size" data-values="cover|contain|auto|100% 100%"></div>
+    <div class="stage"><div class="cl-photo" data-target></div></div>
+    <figcaption>The "image" is 2:1 with a purple frame; the box is taller than that. <code>cover</code> loses the left and right frame, <code>contain</code> adds bands, <code>100% 100%</code> stretches it out of shape.</figcaption>
+  </figure>
+  <pre><code class="css">.hero {
+  background: url(photo.jpg) center / cover no-repeat;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Set <code>no-repeat</code> with <code>contain</code>, or the image tiles into the bands. And a plain gradient has no shape of its own, so <code>cover</code> and <code>contain</code> both just fill the box.</p>
+</article>
+
+<article class="tip">
+  <h3>Layered backgrounds</h3>
+  <p>One <code>background</code> can hold several layers separated by commas. The first one listed is painted on top.</p>
+  <p class="why"><b>Why</b> Patterns, tints over photos and highlight spots need no extra wrapper elements. But get the order backwards and the layer you wanted on top ends up hidden underneath.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="background" data-class="cl-l1|cl-l2|cl-l3|cl-l3r" data-labels="colour|+ stripes|+ spot first|spot second"></div>
+    <div class="stage"><div class="cl-layers" data-target></div></div>
+    <figcaption>The label shows the order the layers are listed in. Compare the last two chips: same layers, swapped order, and the stripes now cross the spot.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  background:
+    /* top layer first */
+    radial-gradient(circle, gold 0 40px, transparent 41px),
+    repeating-linear-gradient(45deg, plum 0 10px, transparent 10px 20px),
+    /* plain colour: last layer only */
+    skyblue;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A plain colour is only allowed in the last layer. Put it anywhere else and the whole declaration is invalid and ignored.</p>
+</article>
+
+<article class="tip">
+  <h3>currentColor</h3>
+  <p><code>currentColor</code> means "whatever this element's text <code>color</code> is".</p>
+  <p class="why"><b>Why</b> Point borders, icons and dots at <code>currentColor</code> and a single <code>color</code> change recolours the whole component. Without it you update four properties per variant and one always gets missed.</p>
+  <figure class="demo" data-sel=".badge">
+    <div class="ctl" data-prop="color" data-values="var(--accent)|var(--good)|var(--warn)"></div>
+    <div class="stage cl-ccs">
+      <span class="cl-cc" data-target><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved</span>
+      <span class="cl-tag" data-target>Draft</span>
+    </div>
+    <figcaption>Text, border, icon stroke and dot all follow the one <code>color</code> value.</figcaption>
+  </figure>
+  <pre><code class="css">.badge {
+  color: green;
+  border: 2px solid currentColor;
+}
+.badge svg { stroke: currentColor; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> It reaches inline SVG (including <code>&lt;use&gt;</code> references), but not an SVG loaded with <code>&lt;img src&gt;</code> or as a <code>background-image</code>: those can't see the page's colours.</p>
+</article>
+</section>
+
+    <!-- L2 Intermediate -->
+    <section class="ch" id="fx" data-level="int"><header><h2>Flexbox</h2></header>
+      <p class="planned">Planned: justify / align · flex 1 vs auto vs none · min-width: 0 · margin-left: auto · gap</p></section>
+    <section class="ch" id="gr" data-level="int"><header><h2>Grid</h2></header>
+      <p class="planned">Planned: fr units · auto-fit minmax · auto-fit vs auto-fill · template areas · minmax(0, 1fr)</p></section>
+    <section class="ch" id="ps" data-level="int"><header><h2>Positioning</h2></header>
+      <p class="planned">Planned: position modes · containing block · sticky vs overflow · inset: 0</p></section>
+    <section class="ch" id="st" data-level="int"><header><h2>Stacking Context</h2></header>
+      <p class="planned">Planned: z-index needs position · contexts trap children · isolation: isolate</p></section>
+    <section class="ch" id="tr" data-level="int"><header><h2>Transitions</h2></header>
+      <p class="planned">Planned: easing race · transform not top/left · in vs out timing · height: auto trick</p></section>
+    <section class="ch" id="rs" data-level="int"><header><h2>Responsive</h2></header>
+      <p class="planned">Planned: clamp() type · mobile-first · aspect-ratio · object-fit</p></section>
+    <section class="ch" id="sh" data-level="int"><header><h2>Shadows &amp; Effects</h2></header>
+      <p class="planned">Planned: layered shadows · drop-shadow vs box-shadow · backdrop-filter</p></section>
+
+    <!-- L3 Advanced -->
+    <section class="ch" id="sp" data-level="adv"><header><h2>Specificity Deep Dive</h2></header>
+      <p class="planned">Planned: :is() · :where() · !important inversion · :not()</p></section>
+    <section class="ch" id="cv" data-level="adv"><header><h2>Custom Properties</h2></header>
+      <p class="planned">Planned: scoped tokens · fallback chains · invalid at computed time · space toggle</p></section>
+    <section class="ch" id="an" data-level="adv"><header><h2>Keyframe Animation</h2></header>
+      <p class="planned">Planned: fill-mode · negative delay · steps() · prefers-reduced-motion</p></section>
+    <section class="ch" id="tf" data-level="adv"><header><h2>Transforms</h2></header>
+      <p class="planned">Planned: transform-origin · order matters · individual transforms · 3D flip</p></section>
+    <section class="ch" id="sc" data-level="adv"><header><h2>Scroll Behaviour</h2></header>
+      <p class="planned">Planned: scroll-snap · scroll-margin-top · overscroll-behavior · scrollbar-gutter</p></section>
+    <section class="ch" id="pe" data-level="adv"><header><h2>Pseudo-elements</h2></header>
+      <p class="planned">Planned: content required · ::after overlay · ::marker · ::selection</p></section>
+    <section class="ch" id="fm" data-level="adv"><header><h2>Forms &amp; UI State</h2></header>
+      <p class="planned">Planned: :focus-visible · :user-invalid · accent-color · appearance: none</p></section>
+
+    <!-- L4 Modern CSS -->
+    <section class="ch" id="hs" data-level="mod"><header><h2>:has() &amp; Selectors</h2></header>
+      <p class="planned">Planned: parent selector · quantity query · form validation · @scope</p></section>
+    <section class="ch" id="cq" data-level="mod"><header><h2>Container Queries</h2></header>
+      <p class="planned">Planned: size queries · cqi units · style queries · missing container-type</p></section>
+    <section class="ch" id="ly" data-level="mod"><header><h2>Layers &amp; Nesting</h2></header>
+      <p class="planned">Planned: @layer order · unlayered wins · nesting &amp; · revert-layer</p></section>
+    <section class="ch" id="gx" data-level="mod"><header><h2>Grid Next</h2></header>
+      <p class="planned">Planned: subgrid · align-content on block · masonry</p></section>
+    <section class="ch" id="co" data-level="mod"><header><h2>Modern Colour</h2></header>
+      <p class="planned">Planned: oklch vs hsl · color-mix() · relative colour · light-dark()</p></section>
+    <section class="ch" id="mo" data-level="mod"><header><h2>Motion Next</h2></header>
+      <p class="planned">Planned: @starting-style · allow-discrete · interpolate-size · @property · view transitions · scroll-driven</p></section>
+    <section class="ch" id="ux" data-level="mod"><header><h2>UI Primitives</h2></header>
+      <p class="planned">Planned: anchor positioning · popover · field-sizing · text-wrap balance / pretty</p></section>
+
+    <!-- L5 Toolbox -->
+    <section class="ch" id="dt" data-level="tool"><header><h2>DevTools Tricks</h2></header>
+      <p class="planned">Planned: computed pane · force state · flex / grid overlays · layout shift regions</p></section>
+    <section class="ch" id="db" data-level="tool"><header><h2>Debugging</h2></header>
+      <p class="planned">Planned: outline everything · find overflow · specificity calculator · stacking finder</p></section>
+    <section class="ch" id="pf" data-level="tool"><header><h2>Performance</h2></header>
+      <p class="planned">Planned: will-change · contain · content-visibility · composite-only properties</p></section>
+    <section class="ch" id="a11" data-level="tool"><header><h2>Accessibility Checks</h2></header>
+      <p class="planned">Planned: contrast · forced-colors · .sr-only</p></section>
+    <section class="ch" id="rf" data-level="tool"><header><h2>Reset &amp; Architecture</h2></header>
+      <p class="planned">Planned: modern reset · logical properties · layer architecture</p></section>
+  </main>
+</div>
+
+<footer class="foot">CSS Field Guide · static, no build · <a href="kit.html">demo widget kit</a></footer>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
