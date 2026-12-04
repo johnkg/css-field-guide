@@ -110,6 +110,9 @@
       : panes.map(p => p.firstElementChild).filter(Boolean);
     const sel = fig.dataset.sel || '.target';
     const state = new Map();
+    // data-vt: chip changes run inside a same-document view transition when the browser has one
+    // a quick second click skips the running transition; swallow that AbortError
+    const go = fn => { if (!(fig.hasAttribute('data-vt') && document.startViewTransition)) return fn(); document.startViewTransition(fn).ready.catch(() => {}); };
 
     // body: stage or panes move under a grid wrapper; panes get labels
     const body = el('div', { className: 'demo-body' + (panes.length > 1 ? ' split' : '') });
@@ -147,7 +150,7 @@
         values.forEach((v, i) => {
           const ch = el('button', { type: 'button', className: 'chip', textContent: labels[i] || v });
           ch.dataset.v = v;
-          ch.addEventListener('click', () => pick(v));
+          ch.addEventListener('click', () => go(() => pick(v)));
           c.append(ch);
         });
         pick(c.dataset.value || values[0]);
@@ -164,7 +167,7 @@
           ch.dataset.v = v;
           // flag values this browser cannot render so a "no change" is not mistaken for the lesson
           if (window.CSS?.supports && !CSS.supports(c.dataset.prop, v)) { ch.classList.add('unsupported'); ch.title = 'Not supported in this browser'; }
-          ch.addEventListener('click', () => pick(v));
+          ch.addEventListener('click', () => go(() => pick(v)));
           c.append(ch);
         }
         pick(c.dataset.value || values[0]);
@@ -185,13 +188,15 @@
       bar.append(c);
     }
 
-    // animate: Play restarts the motion by toggling .is-playing (lesson CSS keys off it); Slow-mo multiplies --speed
-    if (fig.hasAttribute('data-animate')) {
+    // animate: Play restarts the motion by toggling .is-playing (lesson CSS keys off it); Slow-mo multiplies --speed.
+    // data-slowmo alone gives Slow-mo without Play, for chip-driven transitions
+    const animate = fig.hasAttribute('data-animate');
+    if (animate || fig.hasAttribute('data-slowmo')) {
       const actions = el('div', { className: 'demo-actions' });
       const play = el('button', { type: 'button', className: 'btn', textContent: '▶ Play' });
       const slow = el('button', { type: 'button', className: 'btn', textContent: 'Slow-mo' });
       slow.setAttribute('aria-pressed', 'false');
-      play.addEventListener('click', () => {
+      if (animate) play.addEventListener('click', () => {
         // snap back to the start state with motion off, then re-enable and play, so transitions replay (not just keyframes)
         fig.classList.add('is-reset');
         fig.classList.remove('is-playing');
@@ -206,7 +211,8 @@
         slow.setAttribute('aria-pressed', on);
         fig.style.setProperty('--speed', on ? 4 : 1);
       });
-      actions.append(play, slow);
+      if (animate) actions.append(play);
+      actions.append(slow);
       bar.append(actions);
     }
 
@@ -230,9 +236,15 @@
     if (!head) { head = el('header'); h3.replaceWith(head); head.append(h3); }
     const tools = el('div', { className: 'tip-tools' });
     if (tip.dataset.needs) {
-      // data-needs="anchor-name: --a" -> warn when the feature is missing in this browser
-      const [p, ...v] = tip.dataset.needs.split(':');
-      if (window.CSS?.supports && !CSS.supports(p.trim(), v.join(':').trim())) tools.append(el('span', { className: 'support', textContent: 'not in this browser' }));
+      // data-needs: "prop: value" | "selector(:has(a))" (CSS.supports) | "api: CSSScopeRule" (at-rules: global exists)
+      const n = tip.dataset.needs.trim();
+      let ok = true;
+      if (n.startsWith('api:')) ok = n.slice(4).trim() in window;
+      else if (window.CSS?.supports) {
+        if (/^[a-z-]+\(/.test(n)) ok = CSS.supports(n);
+        else { const [p, ...v] = n.split(':'); ok = CSS.supports(p.trim(), v.join(':').trim()); }
+      }
+      if (!ok) tools.append(el('span', { className: 'support', textContent: 'not in this browser' }));
     }
     const done = el('button', { type: 'button', className: 'btn', textContent: 'Learned' });
     const sync = () => { const on = learned.has(tip.id); done.setAttribute('aria-pressed', on); tip.classList.toggle('learned', on); };

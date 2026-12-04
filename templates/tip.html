@@ -1,5 +1,5 @@
 <!-- TIP TEMPLATE: copy into a <section class="ch">. Keep the <h3> text stable: it builds the tip id (tip-<chapter>-<slug>) used by "Learned" and links. -->
-<article class="tip" data-needs="property: value"><!-- data-needs optional: shows "not in this browser" when CSS.supports fails -->
+<article class="tip" data-needs="property: value"><!-- data-needs optional, shows "not in this browser": "prop: value" or "selector(:has(a))" via CSS.supports; "api: CSSScopeRule" for at-rules (checks the global exists) -->
   <h3>Tip title with <code>property</code></h3>
   <p>One or two lines: what it does.</p>
   <p class="why"><b>Why</b> Plain-language consequence: what breaks or looks wrong without it.</p>
@@ -34,6 +34,12 @@
   <!-- 4. animate: Play adds .is-playing to the figure; lesson CSS: .is-playing .x { ... }, durations calc(Nms * var(--speed)) for Slow-mo -->
   <figure class="demo" data-animate>
     <div class="stage"><div class="box"></div></div>
+  </figure>
+
+  <!-- 6. view transition: chip changes run inside document.startViewTransition() when supported; name the moving parts -->
+  <figure class="demo" data-vt>
+    <div class="ctl" data-name="order" data-class="none|xx-swap" data-labels="A B|B A"></div>
+    <div class="stage"><i class="box" style="view-transition-name:xx-a"></i><i class="box" style="view-transition-name:xx-b"></i></div>
   </figure>
 
   <!-- 5. resize: stage gets a draggable-width container with live width readout -->

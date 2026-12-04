@@ -75,6 +75,24 @@
     </figure>
   </article>
 
+  <article class="tip" data-needs="api: ViewTransition">
+    <h3>view transition: data-vt chips</h3>
+    <figure class="demo" data-vt>
+      <div class="ctl" data-prop="justify-content" data-values="flex-start|flex-end"></div>
+      <div class="stage" style="display:flex;gap:8px"><i class="box" style="view-transition-name:kit-vt-a"></i><i class="box" style="view-transition-name:kit-vt-b"></i></div>
+    </figure>
+  </article>
+
+  <article class="tip" data-needs="selector(:nonsense-pseudo)">
+    <h3>needs check: selector() form (should say "not in this browser")</h3>
+    <p>Engine check only.</p>
+  </article>
+
+  <article class="tip" data-needs="api: NoSuchCSSRule">
+    <h3>needs check: api form (should say "not in this browser")</h3>
+    <p>Engine check only.</p>
+  </article>
+
   <article class="tip" data-needs="container-type: inline-size">
     <h3>resize: draggable container</h3>
     <figure class="demo" data-resize>

@@ -429,7 +429,7 @@ a { color: revert; }  /* browser's default for this element */</code></pre>
 /* see-through: 4th value after a slash */
 .tint { background: rgb(59 130 246 / 50%); }
 /* same as 8-digit hex #3B82F680 */</code></pre>
-  <p class="gotcha"><b>Gotcha</b> HSL lightness is not what your eye sees: yellow at 50% looks far brighter than blue at 50%. For even-looking palettes see <code>oklch()</code> in Modern Colour (coming soon).</p>
+  <p class="gotcha"><b>Gotcha</b> HSL lightness is not what your eye sees: yellow at 50% looks far brighter than blue at 50%. For even-looking palettes see <code>oklch()</code> in Modern Colour.</p>
 </article>
 
 <article class="tip">
@@ -490,51 +490,2103 @@ a { color: revert; }  /* browser's default for this element */</code></pre>
 
     <!-- L2 Intermediate -->
     <section class="ch" id="fx" data-level="int"><header><h2>Flexbox</h2></header>
-      <p class="planned">Planned: justify / align · flex 1 vs auto vs none · min-width: 0 · margin-left: auto · gap</p></section>
+<p class="ch-intro">A row or a column of items that share space. The alignment, sizing and spacing rules that trip people up most.</p>
+
+<article class="tip">
+  <h3>justify-content vs align-items</h3>
+  <p><code>justify-content</code> places items along the main axis (the way they flow); <code>align-items</code> places them across it.</p>
+  <p class="why"><b>Why</b> In a row, <code>justify-content: center</code> centres sideways, not up and down, so "centre it vertically" with it does nothing. Switch to <code>flex-direction: column</code> and the two swap jobs.</p>
+  <figure class="demo" data-sel=".row">
+    <div class="ctl" data-prop="flex-direction" data-values="row|column"></div>
+    <div class="ctl" data-prop="justify-content" data-values="flex-start|center|flex-end|space-between"></div>
+    <div class="ctl" data-prop="align-items" data-values="stretch|flex-start|center|flex-end"></div>
+    <div class="stage fx-axis"><i class="box"></i><i class="box"></i><i class="box"></i></div>
+    <figcaption>Row: justify = left/right, align = up/down. Column: the other way round. <code>stretch</code> fills the cross axis.</figcaption>
+  </figure>
+  <pre><code class="css">.row {
+  display: flex;
+  justify-content: space-between; /* main axis */
+  align-items: center;            /* cross axis */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A column only has room to move items up and down if the container is taller than its content. Without a set height, <code>justify-content</code> seems to do nothing.</p>
+</article>
+
+<article class="tip">
+  <h3>flex 1 vs auto vs none</h3>
+  <p>Three shorthands that look alike but share space differently.</p>
+  <p class="why"><b>Why</b> <code>flex: 1</code> ignores how long the text is and splits the space evenly. <code>flex: auto</code> starts from each item's content width, so a long label stays wider. <code>flex: none</code> doesn't grow or shrink at all. Pick the wrong one and your "equal" buttons come out different widths.</p>
+  <figure class="demo">
+    <div class="pane" data-label="flex: 1 → equal widths"><div class="stage"><div class="fx-row fx-f1"><span class="fx-i">a</span><span class="fx-i">medium</span><span class="fx-i">a bit longer</span></div></div></div>
+    <div class="pane" data-label="flex: auto → content + equal share of the rest"><div class="stage"><div class="fx-row fx-fa"><span class="fx-i">a</span><span class="fx-i">medium</span><span class="fx-i">a bit longer</span></div></div></div>
+    <div class="pane" data-label="flex: none → content width only"><div class="stage"><div class="fx-row fx-fn"><span class="fx-i">a</span><span class="fx-i">medium</span><span class="fx-i">a bit longer</span></div></div></div>
+    <figcaption>Dashed frame = the flex container. Same three items in each; only <code>flex</code> differs.</figcaption>
+  </figure>
+  <pre><code class="css">.a { flex: 1; }    /* = 1 1 0%   */
+.b { flex: auto; } /* = 1 1 auto */
+.c { flex: none; } /* = 0 0 auto */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>flex: 1</code> stays equal only while each item's content fits its share. A long unbreakable word holds its item wider (see the next tip).</p>
+</article>
+
+<article class="tip">
+  <h3>min-width: 0 on flex items</h3>
+  <p>Flex items won't shrink below their content's minimum width unless you let them.</p>
+  <p class="why"><b>Why</b> Flex items start with <code>min-width: auto</code>, which means "no narrower than my content". A long file name or URL with <code>white-space: nowrap</code> then pushes the row wider than its card, and the buttons at the end slide out of the card instead of the text getting an ellipsis.</p>
+  <figure class="demo">
+    <div class="pane" data-label="flex: 1 → Del pushed out" data-tone="bad"><div class="stage fx-clip"><div class="fx-file"><i class="fx-ico">PDF</i><div class="fx-body"><span class="fx-name">annual-report.pdf</span><small>2.4 MB</small></div><b class="fx-del">Del</b></div></div></div>
+    <div class="pane" data-label="flex: 1; min-width: 0 → ellipsis" data-tone="good"><div class="stage fx-clip"><div class="fx-file"><i class="fx-ico">PDF</i><div class="fx-body" style="min-width:0"><span class="fx-name">annual-report.pdf</span><small>2.4 MB</small></div><b class="fx-del">Del</b></div></div></div>
+    <figcaption>Both cards are 160px wide. The name has the ellipsis trio, but it only kicks in once its flex item is allowed to shrink.</figcaption>
+  </figure>
+  <pre><code class="css">.file-body {
+  flex: 1;
+  min-width: 0; /* may shrink below content */
+}
+.file-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> In a column it is <code>min-height: 0</code>, the usual fix for a scroll area that won't scroll. Giving the item itself <code>overflow: hidden</code> also works, because scroll containers don't get the content minimum.</p>
+</article>
+
+<article class="tip">
+  <h3>margin-left: auto push</h3>
+  <p>An <code>auto</code> margin on a flex item soaks up all the free space on that side.</p>
+  <p class="why"><b>Why</b> <code>justify-content</code> moves every item at once. To send just one item (or the group after it) to the far end, like a "Log in" button in a nav bar, one auto margin does it with no spacer divs or absolute positioning.</p>
+  <figure class="demo" data-sel=".login">
+    <div class="ctl" data-prop="margin-left" data-values="0|16px|auto"></div>
+    <div class="stage"><nav class="fx-nav"><span class="fx-logo">Logo</span><span>Docs</span><span class="fx-login" data-target>Log in</span></nav></div>
+    <figcaption><code>16px</code> adds a fixed gap; <code>auto</code> takes all the leftover space, however wide the bar is.</figcaption>
+  </figure>
+  <pre><code class="css">.nav { display: flex; }
+.nav .login {
+  margin-left: auto; /* or margin-inline-start for RTL */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Auto margins take the free space before <code>justify-content</code> does, so with one in the row, <code>justify-content</code> has nothing left to share.</p>
+</article>
+
+<article class="tip">
+  <h3>gap vs margins</h3>
+  <p><code>gap</code> puts space between items only, in both directions, including after a wrap.</p>
+  <p class="why"><b>Why</b> Margins belong to the items, so they go wrong at the edges: once the row wraps, the first item on the new line keeps its left margin and sits indented, and the lines touch because nothing spaces them vertically.</p>
+  <figure class="demo">
+    <div class="pane" data-label=".tag + .tag { margin-left: 10px }" data-tone="bad"><div class="stage"><div class="fx-tags fx-mg"><span class="fx-tag">css</span><span class="fx-tag">flex</span><span class="fx-tag">grid</span><span class="fx-tag">gap</span><span class="fx-tag">wrap</span><span class="fx-tag">layout</span><span class="fx-tag">align</span></div></div></div>
+    <div class="pane" data-label="gap: 10px" data-tone="good"><div class="stage"><div class="fx-tags fx-gap"><span class="fx-tag">css</span><span class="fx-tag">flex</span><span class="fx-tag">grid</span><span class="fx-tag">gap</span><span class="fx-tag">wrap</span><span class="fx-tag">layout</span><span class="fx-tag">align</span></div></div></div>
+    <figcaption>Dashed frame = the wrapping container (200px wide). Compare the left edge of each line and the space between lines.</figcaption>
+  </figure>
+  <pre><code class="css">.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;          /* rows and columns */
+  /* gap: 8px 12px;      row gap, column gap */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>gap</code> only goes between items, not between them and the container's edge. Use <code>padding</code> on the container for that.</p>
+</article>
+</section>
     <section class="ch" id="gr" data-level="int"><header><h2>Grid</h2></header>
-      <p class="planned">Planned: fr units · auto-fit minmax · auto-fit vs auto-fill · template areas · minmax(0, 1fr)</p></section>
+<p class="ch-intro">Rows and columns at once. Sizing tracks with <code>fr</code> and <code>minmax()</code>, responsive columns without media queries, and named areas.</p>
+
+<article class="tip">
+  <h3>fr units</h3>
+  <p><code>fr</code> shares out the space that is left after gaps and fixed-size tracks.</p>
+  <p class="why"><b>Why</b> Percentages are worked out from the full container width and ignore <code>gap</code>, so <code>25% 25% 50%</code> plus two gaps is wider than 100% and sticks out of its box. <code>1fr 1fr 2fr</code> takes the gaps off first, then shares out what is left, so the row fits its box.</p>
+  <figure class="demo" data-sel=".grid">
+    <div class="ctl" data-var="--gap" data-min="0" data-max="24" data-unit="px" data-value="12"></div>
+    <div class="pane" data-label="25% 25% 50% → overflows by 2 × gap" data-tone="bad"><div class="stage gr-clip"><div class="gr-fr gr-pct"><i class="gr-c">25%</i><i class="gr-c">25%</i><i class="gr-c">50%</i></div></div></div>
+    <div class="pane" data-label="1fr 1fr 2fr → gaps come off first" data-tone="good"><div class="stage gr-clip"><div class="gr-fr gr-frs"><i class="gr-c">1fr</i><i class="gr-c">1fr</i><i class="gr-c">2fr</i></div></div></div>
+    <figcaption>Dashed frame = the grid container. Drag the gap to 0 and the two match.</figcaption>
+  </figure>
+  <pre><code class="css">.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 12px;
+}
+/* fixed tracks come off first too */
+.page { grid-template-columns: 200px 1fr; }</code></pre>
+</article>
+
+<article class="tip">
+  <h3>repeat(auto-fit, minmax())</h3>
+  <p>One line gives as many columns as fit, each at least a minimum width, stretched to fill the row.</p>
+  <p class="why"><b>Why</b> A card grid adapts to any width with no media queries: each card stays at least the minimum width, and extras wrap to the next row. With fixed column counts you would need a breakpoint for every size.</p>
+  <figure class="demo" data-resize>
+    <div class="stage gr-cards"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div>
+    <figcaption>Drag the corner: a column drops whenever a card would go below 100px.</figcaption>
+  </figure>
+  <pre><code class="css">.cards {
+  display: grid;
+  gap: 8px;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Plain <code>minmax(240px, 1fr)</code> overflows any container narrower than 240px, like a phone with padding. Wrapping the minimum in <code>min(240px, 100%)</code> lets a single column shrink to fit.</p>
+</article>
+
+<article class="tip">
+  <h3>auto-fit vs auto-fill</h3>
+  <p>Both make as many tracks as fit. They differ only when there are fewer items than tracks.</p>
+  <p class="why"><b>Why</b> <code>auto-fill</code> keeps the empty tracks, so two cards stay small and leave a blank gap at the end of the row. <code>auto-fit</code> collapses the empty tracks, so the two cards stretch across the whole row. Pick based on whether a short row should stay aligned to the grid or fill the width.</p>
+  <figure class="demo">
+    <div class="pane" data-label="auto-fill → empty tracks kept"><div class="stage"><div class="gr-af gr-fill"><i class="box"></i><i class="box"></i></div></div></div>
+    <div class="pane" data-label="auto-fit → items stretch"><div class="stage"><div class="gr-af gr-fit"><i class="box"></i><i class="box"></i></div></div></div>
+    <figcaption>Both use <code>minmax(48px, 1fr)</code> and hold two items. Dashed frame = the grid container.</figcaption>
+  </figure>
+  <pre><code class="css">.fill { /* keeps empty tracks */
+  grid-template-columns:
+    repeat(auto-fill, minmax(48px, 1fr));
+}
+.fit { /* collapses them */
+  grid-template-columns:
+    repeat(auto-fit, minmax(48px, 1fr));
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Once there are enough items to fill a row, the two look identical, so test with only one or two items.</p>
+</article>
+
+<article class="tip">
+  <h3>grid-template-areas</h3>
+  <p>Name the areas, then draw the layout as text: one quoted string per row.</p>
+  <p class="why"><b>Why</b> The whole page layout lives in one readable property. To rearrange it on another screen size you change only that property, not the HTML or each item's line numbers.</p>
+  <figure class="demo" data-sel=".layout">
+    <div class="ctl" data-prop="grid-template-areas" data-values='"head head" "side main" "foot foot"|"head" "main" "side" "foot"|"side head" "side main" "side foot"'></div>
+    <div class="stage gr-areas"><b class="gr-h">head</b><b class="gr-m">main</b><b class="gr-s">side</b><b class="gr-f">foot</b></div>
+    <figcaption>Same HTML every time. Each item only says <code>grid-area: head</code> (or main, side, foot).</figcaption>
+  </figure>
+  <pre><code class="css">.layout {
+  display: grid;
+  grid-template-areas:
+    "head head"
+    "side main"
+    "foot foot";
+}
+.header { grid-area: head; }
+.sidebar { grid-area: side; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Each area must be one rectangle, or the whole declaration is ignored. Moving items visually doesn't change the HTML order, which keyboard and screen-reader users still follow.</p>
+</article>
+
+<article class="tip">
+  <h3>minmax(0, 1fr)</h3>
+  <p><code>1fr</code> really means <code>minmax(auto, 1fr)</code>: the column won't shrink below its content.</p>
+  <p class="why"><b>Why</b> One long URL, code line or wide table in a <code>1fr</code> column stretches that column, squeezes the others and can push the grid out of the page. <code>minmax(0, 1fr)</code> keeps columns equal and lets the content clip, wrap or scroll inside.</p>
+  <figure class="demo">
+    <div class="pane" data-label="1fr 1fr → column 1 blows out" data-tone="bad"><div class="stage gr-clip"><div class="gr-blow"><div class="gr-cell"><span class="gr-url">example.com/report.pdf</span></div><div class="gr-cell">notes</div></div></div></div>
+    <div class="pane" data-label="minmax(0, 1fr) × 2 → equal halves" data-tone="good"><div class="stage gr-clip"><div class="gr-blow gr-safe"><div class="gr-cell"><span class="gr-url">example.com/report.pdf</span></div><div class="gr-cell">notes</div></div></div></div>
+    <figcaption>Dashed frame = the 160px grid container. The URL has the ellipsis trio in both; only the column minimum differs.</figcaption>
+  </figure>
+  <pre><code class="css">.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Same cause as <code>min-width: 0</code> in Flexbox. Setting <code>min-width: 0</code> on the grid item fixes it too.</p>
+</article>
+</section>
     <section class="ch" id="ps" data-level="int"><header><h2>Positioning</h2></header>
-      <p class="planned">Planned: position modes · containing block · sticky vs overflow · inset: 0</p></section>
+<p class="ch-intro">Take a box out of the normal flow, or nudge it, or pin it while the page scrolls. What each <code>position</code> value does, and what it is positioned against.</p>
+
+<article class="tip">
+  <h3><code>position</code> values</h3>
+  <p><code>top</code> means something different for each value, and only <code>static</code> ignores it.</p>
+  <p class="why"><b>Why</b> <code>relative</code> keeps the box's old spot empty, <code>absolute</code> takes it out of the flow, so the rows below close the gap and it floats over whatever sits at its new spot, and <code>fixed</code> / <code>sticky</code> decide what happens when you scroll. Pick the wrong one and a menu covers content or scrolls away.</p>
+  <figure class="demo" data-sel=".box">
+    <div class="ctl" data-prop="position" data-values="static|relative|absolute|fixed|sticky"></div>
+    <div class="stage ps-frame"><div class="ps-scroll">
+      <p class="ps-row">row 1 · scroll me ↓</p><p class="ps-row">row 2</p>
+      <div class="ps-me" data-target>top: 16px</div>
+      <p class="ps-row">row 3</p><p class="ps-row">row 4</p><p class="ps-row">row 5</p><p class="ps-row">row 6</p><p class="ps-row">row 7</p><p class="ps-row">row 8</p><p class="ps-row">row 9</p>
+    </div></div>
+    <figcaption>Scroll inside the frame. The frame has <code>contain: layout</code>, so here <code>fixed</code> pins to the frame instead of the browser window.</figcaption>
+  </figure>
+  <pre><code class="css">.box {
+  position: sticky;
+  top: 16px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A real <code>fixed</code> box pins to the window, unless an ancestor has a <code>transform</code>, <code>filter</code>, <code>backdrop-filter</code>, <code>perspective</code> or <code>contain: layout</code>/<code>paint</code>. Then it pins to that ancestor and scrolls with it.</p>
+</article>
+
+<article class="tip">
+  <h3>Containing block for absolute</h3>
+  <p>An <code>absolute</code> box measures <code>top</code> / <code>right</code> from its nearest <em>positioned</em> ancestor, not from its parent.</p>
+  <p class="why"><b>Why</b> You put a "NEW" badge at <code>top: 0; right: 0</code> inside a card, and it lands in the corner of the page (or some far-off section) because the card itself is <code>static</code>.</p>
+  <figure class="demo">
+    <div class="pane" data-label="card: static → badge flies off" data-tone="bad"><div class="stage"><div class="ps-card">card<b class="ps-badge">NEW</b></div></div></div>
+    <div class="pane" data-label="card: position: relative" data-tone="good"><div class="stage"><div class="ps-card" style="position:relative">card<b class="ps-badge">NEW</b></div></div></div>
+    <figcaption>Each stage is <code>position: relative</code>, so in the first pane it plays the part of "the page".</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  position: relative; /* the anchor */
+}
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+}</code></pre>
+</article>
+
+<article class="tip">
+  <h3>Sticky vs <code>overflow: hidden</code></h3>
+  <p><code>sticky</code> sticks inside its nearest scrolling ancestor. An <code>overflow: hidden</code> wrapper counts as one, even though it never scrolls.</p>
+  <p class="why"><b>Why</b> Someone adds <code>overflow: hidden</code> to a wrapper to clip its rounded corners, and every sticky header inside it quietly stops sticking.</p>
+  <figure class="demo">
+    <div class="pane" data-label="wrapper: overflow: hidden" data-tone="bad"><div class="stage"><div class="ps-sc"><div class="ps-wrap" style="overflow:hidden"><p class="ps-head">sticky header</p><p class="ps-row">item 1 · scroll ↓</p><p class="ps-row">item 2</p><p class="ps-row">item 3</p><p class="ps-row">item 4</p><p class="ps-row">item 5</p><p class="ps-row">item 6</p><p class="ps-row">item 7</p></div></div></div></div>
+    <div class="pane" data-label="wrapper: overflow: clip" data-tone="good"><div class="stage"><div class="ps-sc"><div class="ps-wrap" style="overflow:clip"><p class="ps-head">sticky header</p><p class="ps-row">item 1 · scroll ↓</p><p class="ps-row">item 2</p><p class="ps-row">item 3</p><p class="ps-row">item 4</p><p class="ps-row">item 5</p><p class="ps-row">item 6</p><p class="ps-row">item 7</p></div></div></div></div>
+    <figcaption>Scroll both boxes. Both wrappers clip their rounded corners; only <code>hidden</code> also makes a scroll container.</figcaption>
+  </figure>
+  <pre><code class="css">.wrapper {
+  overflow: clip; /* not hidden */
+}
+.header {
+  position: sticky;
+  top: 0;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> An ancestor with <code>overflow: auto</code> or <code>scroll</code> also captures it: the header then sticks inside that box, not the page. Sticky also stays inside its parent box: it can't stick past the end of its own section.</p>
+</article>
+
+<article class="tip">
+  <h3><code>inset</code> shorthand</h3>
+  <p><code>inset</code> sets <code>top</code>, <code>right</code>, <code>bottom</code> and <code>left</code> in one line, in the same order as <code>margin</code>.</p>
+  <p class="why"><b>Why</b> <code>inset: 0</code> on an absolute box stretches it over its whole anchor, which is the usual way to lay an overlay, a link cover or a backdrop over a card. With four separate lines it is easy to get one wrong.</p>
+  <figure class="demo" data-sel=".overlay">
+    <div class="ctl" data-prop="inset" data-values="auto|0|12px|0 50% 0 0|24px 12px" data-value="0"></div>
+    <div class="stage"><div class="ps-host"><i class="box"></i><i class="box"></i><i class="box"></i><b class="ps-ov" data-target><span>overlay</span></b></div></div>
+    <figcaption>The overlay is <code>position: absolute</code> inside a <code>position: relative</code> card. Dashed card edge = the area it is measured from.</figcaption>
+  </figure>
+  <pre><code class="css">.card { position: relative; }
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+
+/* centre a fixed-size box */
+.modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 300px;
+  height: 200px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> On a <code>relative</code> box <code>inset</code> only nudges it, and on <code>static</code> it does nothing. A set <code>width</code> beats <code>right</code> (in left-to-right text), so stretch with <code>inset</code> or set a width. Setting both only centres the box when the margins are <code>auto</code>, as in <code>.modal</code>.</p>
+</article>
+</section>
     <section class="ch" id="st" data-level="int"><header><h2>Stacking Context</h2></header>
-      <p class="planned">Planned: z-index needs position · contexts trap children · isolation: isolate</p></section>
+<p class="ch-intro">Why <code>z-index</code> sometimes does nothing, and why a huge number can still lose. Elements are stacked in groups, and a child can never leave its group.</p>
+
+<article class="tip">
+  <h3>z-index needs position</h3>
+  <p><code>z-index</code> only works on positioned elements (anything but <code>static</code>), and on flex or grid items.</p>
+  <p class="why"><b>Why</b> On a plain block <code>z-index</code> is ignored, so raising it to 10, 100 or 9999 changes nothing and the box stays under its neighbour.</p>
+  <figure class="demo">
+    <div class="pane" data-label="A: z-index: 10, static → ignored" data-tone="bad"><div class="stage"><div class="st-a">A · z-index: 10</div><div class="st-b">B · relative</div></div></div>
+    <div class="pane" data-label="A: position: relative; z-index: 10" data-tone="good"><div class="stage"><div class="st-a" style="position:relative">A · z-index: 10</div><div class="st-b">B · relative</div></div></div>
+    <figcaption>B is <code>position: relative</code>, so by default it paints over the static A.</figcaption>
+  </figure>
+  <pre><code class="css">.a {
+  position: relative; /* needed */
+  z-index: 10;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Flex and grid items are the exception: they obey <code>z-index</code> even while <code>static</code>.</p>
+</article>
+
+<article class="tip">
+  <h3>z-index 9999 still loses</h3>
+  <p>Some properties turn an element into a <em>stacking context</em>: a sealed group. Its children are stacked only against each other, then the whole group takes one place on the page.</p>
+  <p class="why"><b>Why</b> A dropdown with <code>z-index: 9999</code> sits under a header with <code>z-index: 1</code>, because an ancestor got <code>opacity</code> or <code>transform</code> for an unrelated fade. Raising the number further can't fix it: the group as a whole is behind.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="parent gets" data-class="none|st-op|st-tf|st-iso|st-pz" data-labels="nothing|opacity: .99|transform|isolation: isolate|position + z-index"></div>
+    <div class="ctl" data-name="view" data-class="none|st-boom" data-labels="flat|exploded"></div>
+    <div class="stage st-trap">
+      <div class="st-view">
+        <div class="st-live">
+          <div class="st-par"><b>parent</b><div class="st-kid">child<br>z-index: 9999</div></div>
+          <div class="st-sib">sibling<br>z-index: 1</div>
+        </div>
+        <div class="st-x" aria-hidden="true">
+          <span class="st-x-note">drawing · layers pulled apart</span>
+          <div class="st-x-scene"><i class="st-x-par"></i><i class="st-x-kid"></i><i class="st-x-lid"></i><i class="st-x-sib"></i></div>
+          <div class="st-x-key"><b>top ↓ bottom</b><span class="st-k st-k-sib">sibling · 1</span><span class="st-k-grp"><span class="st-k st-k-kid">child · 9999</span><span class="st-k st-k-par">parent</span></span></div>
+        </div>
+      </div>
+      <p class="st-ctx"></p>
+      <p class="st-verdict"><span class="st-win">z-index: 9999 — on top</span><span class="st-lose">z-index: 9999 — still behind</span></p>
+    </div>
+    <figcaption>"exploded" swaps the live boxes for a drawing of the same layers. Real 3D transforms would create stacking contexts themselves and change the result.</figcaption>
+  </figure>
+  <pre><code class="css">/* any one of these traps .child */
+.parent { opacity: .99; }
+.parent { transform: scale(1); }
+.parent { isolation: isolate; }
+.parent {
+  position: relative;
+  z-index: 0;
+}
+
+.child {
+  position: relative;
+  /* only inside .parent */
+  z-index: 9999;
+}
+.sibling {
+  position: relative;
+  z-index: 1;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Other triggers include <code>filter</code>, <code>mix-blend-mode</code>, <code>will-change: transform</code>, <code>contain: paint</code>, <code>position: fixed</code> or <code>sticky</code>, and a flex or grid item with a <code>z-index</code>. The fix is in the parent's <code>z-index</code>, or moving the child out of it (a portal), not a bigger number on the child.</p>
+</article>
+
+<article class="tip">
+  <h3>isolation: isolate</h3>
+  <p><code>isolation: isolate</code> makes a stacking context with no visible side effect: no fade, no shift, no new anchor for absolute children.</p>
+  <p class="why"><b>Why</b> A decoration with <code>z-index: -1</code>, meant to sit behind a card's text, drops behind the card's own background (and the page) and disappears. Isolating the card keeps it inside.</p>
+  <figure class="demo">
+    <div class="pane" data-label="card: no context → blob vanishes" data-tone="bad"><div class="stage"><div class="st-card"><i class="st-blob"></i><i class="st-spot"></i><b>Card title</b>text above the blob</div></div></div>
+    <div class="pane" data-label="card: isolation: isolate" data-tone="good"><div class="stage"><div class="st-card" style="isolation:isolate"><i class="st-blob"></i><i class="st-spot"></i><b>Card title</b>text above the blob</div></div></div>
+    <figcaption>Dashed circle = where the blob (<code>z-index: -1</code>) should be.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  position: relative;
+  isolation: isolate;
+}
+.blob {
+  position: absolute;
+  z-index: -1; /* under text only */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Put it on component roots (cards, modals, widgets) so their inner <code>z-index</code> values can't leak out and fight the rest of the page.</p>
+</article>
+</section>
     <section class="ch" id="tr" data-level="int"><header><h2>Transitions</h2></header>
-      <p class="planned">Planned: easing race · transform not top/left · in vs out timing · height: auto trick</p></section>
+<p class="ch-intro">A transition animates the change between two states. You choose which property moves, how its speed changes along the way, and which state sets the timing.</p>
+
+<article class="tip">
+  <h3>Easing curves</h3>
+  <p>The easing (<code>transition-timing-function</code>) decides how the speed changes during the move. It doesn't change how long the move takes.</p>
+  <p class="why"><b>Why</b> Real objects speed up and slow down. <code>linear</code> looks robotic. <code>ease-out</code> starts fast and settles, so a menu feels like it answered your click straight away. The wrong curve can make a short animation feel slow.</p>
+  <figure class="demo" data-animate>
+    <div class="stage tr-race">
+      <div class="tr-lane" style="--ease:linear"><span>linear</span><i class="tr-dot"></i></div>
+      <div class="tr-lane" style="--ease:ease"><span>ease (default)</span><i class="tr-dot"></i></div>
+      <div class="tr-lane" style="--ease:ease-in"><span>ease-in</span><i class="tr-dot"></i></div>
+      <div class="tr-lane" style="--ease:ease-out"><span>ease-out</span><i class="tr-dot"></i></div>
+      <div class="tr-lane" style="--ease:cubic-bezier(.3,1.6,.6,1)"><span>cubic-bezier(.3,1.6,.6,1)</span><i class="tr-dot"></i></div>
+    </div>
+    <figcaption>Same 1.4s for every lane: they start and finish together. <code>ease-in</code> lags then sprints; the custom curve overshoots the finish line and settles back.</figcaption>
+  </figure>
+  <pre><code class="css">.menu {
+  transition: transform 300ms ease-out;
+}
+/* also: linear, ease (default),
+   ease-in, ease-in-out,
+   cubic-bezier(.3, 1.6, .6, 1) */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>ease-in</code> (slow start) on something the user just clicked usually feels laggy. It suits things leaving the screen.</p>
+</article>
+
+<article class="tip">
+  <h3>Animate transform, not top/left</h3>
+  <p>Sliding a box with <code>transform</code> and sliding it with <code>left</code> look the same. The work behind them is not.</p>
+  <p class="why"><b>Why</b> Changing <code>left</code> makes the browser redo layout (work out where everything sits) and repaint the pixels on every frame. Changing <code>transform</code> lets it move the already-painted box as a layer, a step called compositing. On a busy page or a cheap phone, the first can stutter; the second stays smooth.</p>
+  <figure class="demo" data-animate>
+    <div class="pane" data-label="transition: left" data-tone="bad"><div class="stage tr-track tr-left">
+      <div class="tr-rail"><i class="tr-car">left</i></div>
+      <p class="tr-pipe">each frame: <b>Layout</b> <b>Paint</b> <b>Composite</b></p></div></div>
+    <div class="pane" data-label="transition: transform" data-tone="good"><div class="stage tr-track tr-tf">
+      <div class="tr-rail"><i class="tr-car">transform</i></div>
+      <p class="tr-pipe">each frame: <s>Layout</s> <s>Paint</s> <b>Composite</b></p></div></div>
+    <figcaption>On a fast computer both look identical. The strip lists the steps the browser repeats on every frame of the move.</figcaption>
+  </figure>
+  <pre><code class="css">.box {
+  transition: transform 300ms;
+}
+.box.moved {
+  transform: translateX(200px);
+  /* not left: 200px, which redoes
+     layout + paint every frame */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>transform</code> doesn't push neighbours: the box's old space stays reserved. <code>opacity</code> is the other cheap one; <code>width</code>, <code>height</code>, <code>margin</code> and <code>top</code>/<code>left</code> all redo layout.</p>
+</article>
+
+<article class="tip">
+  <h3>Hover in vs hover out</h3>
+  <p>The <code>transition</code> that runs is the one on the state you are going <em>to</em>. The <code>:hover</code> rule times the way in; the base rule times the way out.</p>
+  <p class="why"><b>Why</b> Put <code>transition</code> only inside <code>:hover</code> and the effect animates in, then snaps off the moment the pointer leaves, which looks broken. Put it on the base rule and both ways animate. Override the duration on <code>:hover</code> to make the way in quicker.</p>
+  <figure class="demo" data-slowmo>
+    <div class="ctl" data-name="state" data-class="none|tr-on" data-labels="rest|:hover"></div>
+    <div class="pane" data-label="transition on :hover only" data-tone="bad"><div class="stage tr-hv tr-a">
+      <span class="tr-btn">Add to cart</span>
+      <small class="tr-note">in 300ms · out snaps</small></div></div>
+    <div class="pane" data-label="transition on base + :hover" data-tone="good"><div class="stage tr-hv tr-b">
+      <span class="tr-btn">Add to cart</span>
+      <small class="tr-note">in 300ms · out 800ms</small></div></div>
+    <figcaption>Click <b>:hover</b>, then <b>rest</b>, to go in and out. Chips stand in for a real hover so it works on touch screens.</figcaption>
+  </figure>
+  <pre><code class="css">.btn::before {
+  transform: scaleX(0);
+  transition: transform 800ms; /* out */
+}
+.btn:hover::before {
+  transform: scaleX(1);
+  transition-duration: 300ms; /* in */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Phones have no real hover: a tap can leave <code>:hover</code> stuck on. Wrap hover-only effects in <code>@media (hover: hover) { … }</code>.</p>
+</article>
+
+<article class="tip">
+  <h3>Transition to height: auto</h3>
+  <p><code>height</code> can't animate to <code>auto</code> by default, so an accordion snaps open. Animate a grid row from <code>0fr</code> to <code>1fr</code> instead.</p>
+  <p class="why"><b>Why</b> A transition blends between two numbers, and <code>auto</code> isn't a number until layout works it out, so the browser jumps. A guessed <code>max-height: 500px</code> does animate, but at the wrong speed, and it cuts off longer content. A grid row's <code>fr</code> is a number, and <code>1fr</code> grows to fit whatever is inside.</p>
+  <figure class="demo" data-slowmo>
+    <div class="ctl" data-name="panel" data-class="none|tr-open" data-labels="closed|open"></div>
+    <div class="pane" data-label="height: 0 → auto" data-tone="bad"><div class="stage tr-acc tr-h">
+      <div class="tr-head">Shipping</div>
+      <div class="tr-body"><div><p>Free over $50. Ships in 1–2 business days. Free returns within 30 days.</p></div></div></div></div>
+    <div class="pane" data-label="grid-template-rows: 0fr → 1fr" data-tone="good"><div class="stage tr-acc tr-g">
+      <div class="tr-head">Shipping</div>
+      <div class="tr-body"><div><p>Free over $50. Ships in 1–2 business days. Free returns within 30 days.</p></div></div></div></div>
+    <figcaption>Open and close it: the <code>height</code> panel jumps both ways, the grid one slides.</figcaption>
+  </figure>
+  <pre><code class="css">.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms;
+}
+.panel.open {
+  grid-template-rows: 1fr;
+}
+.panel > .inner {
+  overflow: hidden; /* lets the row shrink to 0 */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Padding on <code>.inner</code> itself still shows when closed; pad an element inside it. Newer browsers can animate to <code>auto</code> directly with <code>interpolate-size: allow-keywords</code>, but not all of them yet (Motion Next chapter).</p>
+</article>
+</section>
     <section class="ch" id="rs" data-level="int"><header><h2>Responsive</h2></header>
-      <p class="planned">Planned: clamp() type · mobile-first · aspect-ratio · object-fit</p></section>
+<p class="ch-intro">One page, every screen size. Sizes that scale smoothly, layouts that add columns as space grows, and media that keeps its shape.</p>
+
+<article class="tip">
+  <h3>Fluid type with clamp()</h3>
+  <p><code>clamp(min, preferred, max)</code> lets a size grow with the screen but never go past either limit.</p>
+  <p class="why"><b>Why</b> A heading sized for desktop wraps to one or two words per line on a phone; one sized for phones looks tiny on desktop. Media query steps make it jump at each breakpoint. <code>clamp()</code> scales smoothly between a floor and a ceiling.</p>
+  <figure class="demo" data-resize>
+    <div class="stage">
+      <small class="rs-tag">font-size: 2.5rem (fixed)</small>
+      <p class="rs-h rs-fixed">Summer sale ends Sunday</p>
+      <small class="rs-tag">font-size: clamp(1.25rem, 0.5rem + 6cqi, 2.5rem)</small>
+      <p class="rs-h rs-fluid">Summer sale ends Sunday</p>
+    </div>
+    <figcaption>Drag the corner. The demo uses <code>cqi</code> (1% of this box's width) so dragging works; on a real page use <code>vw</code> (1% of the window).</figcaption>
+  </figure>
+  <pre><code class="css">h1 {
+  font-size: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+}
+/* with a 16px root: 24px up to a 320px
+   window, 48px from 1280px up, fluid between */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Don't size text in <code>vw</code> alone. When the user zooms the page, the window gets narrower in CSS pixels, so <code>5vw</code> text stays the same size on screen. The <code>rem</code> parts keep zoom working.</p>
+</article>
+
+<article class="tip">
+  <h3>Mobile-first with min-width</h3>
+  <p>Write the phone layout as plain CSS, then add <code>min-width</code> queries that only add columns as space grows.</p>
+  <p class="why"><b>Why</b> The small layout is the simplest, so it needs no query, and every query after it only adds. Desktop-first does the opposite: you write the wide layout, then undo it with <code>max-width</code> queries, which means more code and an easily missed property that breaks phones.</p>
+  <figure class="demo" data-resize>
+    <div class="stage">
+      <p class="rs-rule"></p>
+      <div class="rs-cards"><i class="box"></i><i class="box"></i><i class="box"></i></div>
+    </div>
+    <figcaption>Drag the corner. The demo uses <code>@container demo (min-width: …)</code> so dragging works; on a real page use <code>@media</code>, which follows the window.</figcaption>
+  </figure>
+  <pre><code class="css">/* base = phone: one column, no query */
+.cards {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 40em) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 60em) {
+  .cards {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Keep the queries in growing order. Both rules have the same specificity, so if the <code>40em</code> block came last it would override the <code>60em</code> one on wide screens.</p>
+</article>
+
+<article class="tip">
+  <h3>aspect-ratio</h3>
+  <p><code>aspect-ratio</code> gives a box a shape: set the width and the height follows.</p>
+  <p class="why"><b>Why</b> An empty box (a video embed, a map, an image still loading) has no height until its content arrives, so it starts flat and shoves the page down when it loads. With a ratio the space is reserved from the start and scales with the width. It replaces the old <code>padding-top: 56.25%</code> hack.</p>
+  <figure class="demo" data-resize data-sel=".video">
+    <div class="ctl" data-prop="aspect-ratio" data-values="16 / 9|4 / 3|1|auto"></div>
+    <div class="stage">
+      <div class="rs-video" data-target><span>▶</span></div>
+      <p class="rs-below">text below the video</p>
+    </div>
+    <figcaption>Drag the corner narrower: the height follows the width. <code>auto</code> is what you get without it: only as tall as the content.</figcaption>
+  </figure>
+  <pre><code class="css">.video {
+  width: 100%;
+  /* height = width × 9 ÷ 16 */
+  aspect-ratio: 16 / 9;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> On <code>&lt;img&gt;</code>, the <code>width</code> and <code>height</code> HTML attributes already give the browser the ratio, so it reserves the space before the file loads. Keep them, and set <code>height: auto</code> in CSS so the image can still shrink.</p>
+</article>
+
+<article class="tip">
+  <h3>object-fit for images</h3>
+  <p><code>object-fit</code> is <code>background-size</code> for a real <code>&lt;img&gt;</code>: it decides how the picture fills a box of a different shape.</p>
+  <p class="why"><b>Why</b> Put photos in fixed slots (square avatars, same-height card images) and by default each one stretches to fill, squashing faces. <code>cover</code> fills the slot and crops the edges; <code>contain</code> shows the whole picture and leaves empty bands.</p>
+  <figure class="demo" data-sel=".card img">
+    <div class="ctl" data-prop="object-fit" data-values="fill|cover|contain|none"></div>
+    <div class="stage"><img class="rs-photo" data-target width="160" height="80" alt="Stand-in photo: hills under a sun, with a purple frame" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Crect width='160' height='80' fill='%2374C0FC'/%3E%3Ccircle cx='122' cy='24' r='12' fill='%23FFC078'/%3E%3Cpath d='M0 80L45 34L80 64L108 44L160 80Z' fill='%2369DB7C'/%3E%3Crect x='3' y='3' width='154' height='74' fill='none' stroke='%23845EF7' stroke-width='6'/%3E%3C/svg%3E"></div>
+    <figcaption>The picture is 2:1 with a purple frame; the slot is taller. <code>fill</code> (the default) squashes it, <code>cover</code> loses the left and right frame, <code>contain</code> adds bands, <code>none</code> keeps its natural size.</figcaption>
+  </figure>
+  <pre><code class="css">.card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  /* which part survives the crop */
+  object-position: center top;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> It works on replaced elements such as <code>&lt;img&gt;</code> and <code>&lt;video&gt;</code>, not on a <code>&lt;div&gt;</code>. For background images use <code>background-size</code> (Colour &amp; Backgrounds chapter).</p>
+</article>
+</section>
     <section class="ch" id="sh" data-level="int"><header><h2>Shadows &amp; Effects</h2></header>
-      <p class="planned">Planned: layered shadows · drop-shadow vs box-shadow · backdrop-filter</p></section>
+<p class="ch-intro">Depth and glass: shadows that look like real light, shadows that follow a shape, and blurring whatever sits behind a panel.</p>
+
+<article class="tip">
+  <h3>Layered box-shadow</h3>
+  <p><code>box-shadow</code> takes a comma-separated list. Stack a tight dark shadow with wider, fainter ones.</p>
+  <p class="why"><b>Why</b> Real objects cast a crisp dark edge where they touch the surface and a soft, faint shadow further out. One big blurry shadow has neither, so the card looks like it floats on a grey smudge instead of resting on the page.</p>
+  <figure class="demo" data-sel=".card">
+    <div class="ctl" data-var="--e" data-min="0" data-max="24" data-unit="px" data-value="12"></div>
+    <div class="stage sh-desk sh-pair"><div class="sh-card sh-one">1 shadow</div><div class="sh-card sh-layer">3 layers</div></div>
+    <figcaption>Drag <code>--e</code> (elevation). Both cards scale their shadows from it; look at the bottom edge where card meets desk.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  /* contact edge, near, far */
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / .3),
+    0 3px 6px rgb(0 0 0 / .15),
+    0 12px 24px rgb(0 0 0 / .1);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Shadows don't take up space, so a big one can be cut off by a parent with <code>overflow: hidden</code>. On dark backgrounds shadows barely show; use a lighter surface colour for "raised" instead.</p>
+</article>
+
+<article class="tip">
+  <h3>drop-shadow vs box-shadow</h3>
+  <p><code>box-shadow</code> follows the element's rectangle. <code>filter: drop-shadow()</code> follows what is actually painted, including transparent gaps.</p>
+  <p class="why"><b>Why</b> A star icon or a speech bubble with a tail gets a square shadow from <code>box-shadow</code>, or a tail with no shadow at all. <code>drop-shadow</code> traces the real outline.</p>
+  <figure class="demo">
+    <div class="pane" data-label="box-shadow: the box" data-tone="bad"><div class="stage sh-desk sh-row"><div class="sh-shape" style="box-shadow:4px 6px 4px var(--sh-c)"><svg class="sh-star" viewBox="0 0 24 24" width="64" height="64" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"/></svg></div><div class="sh-bub" style="box-shadow:4px 6px 4px var(--sh-c)">Hi!</div></div></div>
+    <div class="pane" data-label="filter: drop-shadow(): the shape" data-tone="good"><div class="stage sh-desk sh-row"><div class="sh-shape" style="filter:drop-shadow(4px 6px 4px var(--sh-c))"><svg class="sh-star" viewBox="0 0 24 24" width="64" height="64" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"/></svg></div><div class="sh-bub" style="filter:drop-shadow(4px 6px 4px var(--sh-c))">Hi!</div></div></div>
+    <figcaption>Same offset, blur and colour on both. The bubble's tail is a <code>::after</code>.</figcaption>
+  </figure>
+  <pre><code class="css">.icon, .bubble {
+  filter: drop-shadow(
+    4px 6px 4px rgb(0 0 0 / .35)
+  );
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>drop-shadow()</code> has no spread and no <code>inset</code>, and it applies to the element's text and children too. Any <code>filter</code> also creates a stacking context and becomes the anchor for <code>absolute</code> and <code>fixed</code> children.</p>
+</article>
+
+<article class="tip" data-needs="backdrop-filter: blur(4px)">
+  <h3>backdrop-filter</h3>
+  <p><code>backdrop-filter</code> blurs (or dims, desaturates…) whatever is behind an element, seen through its semi-transparent background.</p>
+  <p class="why"><b>Why</b> Text on a see-through panel over a busy picture is hard to read. Blurring the backdrop keeps the "glass" look while the shapes behind stop fighting the text.</p>
+  <figure class="demo" data-sel=".glass">
+    <div class="ctl" data-var="--blur" data-min="0" data-max="16" data-unit="px" data-value="6"></div>
+    <div class="stage sh-bd"><b class="sh-behind">BUSY BACKDROP</b><i class="sh-dot"></i><i class="sh-dot"></i><div class="sh-glass">Text on a glass panel stays readable</div></div>
+    <figcaption>The panel background stays 40% opaque at every slider value; only the blur changes.</figcaption>
+  </figure>
+  <pre><code class="css">.glass {
+  background: rgb(255 255 255 / .4);
+  /* Safari before 18 */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Without support the panel shows just its translucent background, so make that background opaque enough to read on its own. Large blurred areas can be slow on low-end phones.</p>
+</article>
+</section>
 
     <!-- L3 Advanced -->
     <section class="ch" id="sp" data-level="adv"><header><h2>Specificity Deep Dive</h2></header>
-      <p class="planned">Planned: :is() · :where() · !important inversion · :not()</p></section>
+<p class="ch-intro">Selectors &amp; Cascade taught the (id, class, type) score. Some selectors don't score what they look like, and <code>!important</code> flips the whole contest.</p>
+
+<article class="tip">
+  <h3>:is() takes its heaviest argument</h3>
+  <p><code>:is()</code> scores as its most specific argument, whichever one actually matched. <code>:has()</code> works the same way.</p>
+  <p class="why"><b>Why</b> <code>:is(#hero, .card) p</code> scores like an id even inside a plain <code>.card</code>. Your more detailed <code>.card p.lead</code> loses and you can't see why.</p>
+  <figure class="demo">
+    <div class="pane" data-label="A = :is(#hero, .card) p · (1,0,1)" data-tone="bad"><div class="stage sp-stage"><div class="sp-card"><p class="sp-lead">p.lead</p></div></div></div>
+    <div class="pane" data-label="A = .card p · (0,1,1)" data-tone="good"><div class="stage sp-stage"><div class="sp-card2"><p class="sp-lead">p.lead</p></div></div></div>
+    <figcaption>Neither card has <code>#hero</code>. Rule B, <code>.card p.lead</code> (0,2,1), comes later in the file.</figcaption>
+  </figure>
+  <pre><code class="css">/* A (1,0,1): #hero counts,
+   even when .card matched */
+:is(#hero, .card) p {
+  background: tomato;
+}
+/* B (0,2,1): later, still loses */
+.card p.lead {
+  background: lightgreen;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Nesting does this too: <code>&amp;</code> scores like <code>:is()</code> around the parent's selector list, so <code>#hero, .card { &amp; p {…} }</code> is also (1,0,1).</p>
+</article>
+
+<article class="tip">
+  <h3>:where() scores zero</h3>
+  <p><code>:where()</code> matches exactly like <code>:is()</code>, but everything inside it scores (0,0,0).</p>
+  <p class="why"><b>Why</b> Resets and libraries wrap their selectors in <code>:where()</code> so one class of yours (even a tag name) overrides them, with no <code>!important</code> and no copying their long selector.</p>
+  <figure class="demo">
+    <div class="pane" data-label="library: .lib .title · (0,2,0)" data-tone="bad"><div class="stage sp-stage"><div class="sp-lib"><b class="sp-lt sp-mine">.title.mine</b></div></div></div>
+    <div class="pane" data-label="library: :where(.lib .title) · (0,0,0)" data-tone="good"><div class="stage sp-stage"><div class="sp-wlib"><b class="sp-lt sp-mine">.title.mine</b></div></div></div>
+    <figcaption>Your <code>.mine</code> rule (0,1,0) is the same in both panes and comes last in the file.</figcaption>
+  </figure>
+  <pre><code class="css">/* library, (0,2,0): beats yours */
+.lib .title { background: silver; }
+
+/* library, (0,0,0): loses to yours */
+:where(.lib .title) { background: silver; }
+
+/* yours, (0,1,0) */
+.mine { background: skyblue; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Only the part inside the brackets is zeroed: <code>:where(.card) p</code> still scores (0,0,1) for the <code>p</code>.</p>
+</article>
+
+<article class="tip">
+  <h3>!important flips the contest</h3>
+  <p>An <code>!important</code> declaration beats every normal one, whatever the selectors weigh. Between two <code>!important</code> declarations, specificity decides again.</p>
+  <p class="why"><b>Why</b> A one-class <code>!important</code> in some old file beats your id rule. Fighting it with another <code>!important</code> only works if yours weighs more, so each fix makes the next one harder.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="!important on" data-class="none|sp-i1|sp-i2|sp-i3" data-labels="nothing|.btn|#btn and .btn|.btn + inline style"></div>
+    <div class="stage sp-stage sp-imp">
+      <ol class="sp-src">
+        <li class="sp-src-inl">style="background: purple"</li>
+        <li>#btn { blue<span class="sp-src-id"> !important</span> } (1,0,0)</li>
+        <li>.btn { orange<span class="sp-src-cl"> !important</span> } (0,1,0)</li>
+      </ol>
+      <b class="sp-btn" id="sp-btn">button</b>
+      <b class="sp-btn sp-twin" id="sp-btn2" style="background:var(--box-5);--sp-w:'inline style wins'">button</b>
+    </div>
+    <figcaption>The last chip swaps in a twin button that also carries an inline <code>style</code>.</figcaption>
+  </figure>
+  <pre><code class="css">/* (1,0,0), normal */
+#btn { background: blue; }
+/* (0,1,0), !important: wins */
+.btn { background: orange !important; }
+
+/* both !important: (1,0,0) wins again */
+#btn { background: blue !important; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> An inline <code>style="…"</code> beats any selector, but loses to a stylesheet <code>!important</code> unless it is <code>!important</code> too. Inside cascade layers the layer order reverses for <code>!important</code> (see Layers &amp; Nesting).</p>
+</article>
+
+<article class="tip">
+  <h3>:not() counts its argument</h3>
+  <p><code>:not()</code> adds the specificity of its heaviest argument, even though it matches by excluding.</p>
+  <p class="why"><b>Why</b> <code>p:not(#legal)</code> reads as "every paragraph but one", yet it weighs like an id and quietly beats your <code>p.note</code>.</p>
+  <figure class="demo">
+    <div class="pane" data-label="p:not(#x) · (1,0,1)" data-tone="bad"><div class="stage sp-stage"><sp-n1 class="sp-note">p.note</sp-n1></div></div>
+    <div class="pane" data-label="p:not(.a, #x) · (1,0,1)" data-tone="bad"><div class="stage sp-stage"><sp-n2 class="sp-note">p.note</sp-n2></div></div>
+    <div class="pane" data-label="p:not(.a) · (0,1,1)" data-tone="good"><div class="stage sp-stage"><sp-n3 class="sp-note">p.note</sp-n3></div></div>
+    <figcaption><code>p.note</code> (0,1,1) comes last in the file. It only wins the tie in the third pane.</figcaption>
+  </figure>
+  <pre><code class="css">/* (1,0,1) */
+p:not(#x) { background: silver; }
+/* (1,0,1): heaviest argument */
+p:not(.a, #x) { background: silver; }
+/* (0,1,1) */
+p:not(.a) { background: silver; }
+
+/* (0,1,1): wins only the tie */
+p.note { background: lightgreen; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> To exclude without adding weight, wrap it: <code>p:where(:not(#x))</code> scores (0,0,1).</p>
+</article>
+</section>
     <section class="ch" id="cv" data-level="adv"><header><h2>Custom Properties</h2></header>
-      <p class="planned">Planned: scoped tokens · fallback chains · invalid at computed time · space toggle</p></section>
+<p class="ch-intro">Custom properties (<code>--name</code>) cascade and inherit like any other property, so you can scope them. They also fail in their own way, and that failure can be used as a switch.</p>
+
+<article class="tip">
+  <h3>Scoped tokens</h3>
+  <p>Redefine a variable on any element and everything inside it that reads the variable follows.</p>
+  <p class="why"><b>Why</b> A theme becomes one line on a wrapper. Buttons, badges and headers don't need a <code>.theme-ocean .button</code> rule each, and the rest of the page stays as it was.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="themed card" data-class="none|cv-ocean|cv-forest" data-labels="no class|.theme-ocean|.theme-forest"></div>
+    <div class="stage cv-stage">
+      <div class="cv-ui"><b class="cv-top">outside</b><span class="cv-badge">badge</span><span class="cv-btn">button</span></div>
+      <div class="cv-ui" data-target><b class="cv-top">themed</b><span class="cv-badge">badge</span><span class="cv-btn">button</span></div>
+    </div>
+    <figcaption>All six parts read <code>var(--brand)</code>. Only the second card's class changes.</figcaption>
+  </figure>
+  <pre><code class="css">:root { --brand: tomato; }
+.theme-ocean  { --brand: skyblue; }
+.theme-forest { --brand: lightgreen; }
+
+.card-top, .badge, .button {
+  background: var(--brand);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A variable built from another is worked out where it is declared. With <code>:root { --edge: 2px solid var(--brand); }</code>, children inherit the finished tomato border, so <code>.theme-ocean</code> won't change it. Declare <code>--edge</code> on the elements that use it instead.</p>
+</article>
+
+<article class="tip">
+  <h3>Fallback chains</h3>
+  <p>The second part of <code>var(--a, …)</code> is used when <code>--a</code> isn't set. Nest them to try several variables in turn.</p>
+  <p class="why"><b>Why</b> A component can offer its own knob (<code>--a</code>), fall back to the site theme (<code>--b</code>), then to a safe default, so it still looks right where nobody set anything.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="set on box" data-class="none|cv-b|cv-ab|cv-bad" data-labels="nothing|--b|--a and --b|--a: 20px"></div>
+    <div class="stage cv-stage"><b class="cv-fb" data-target>box</b></div>
+    <figcaption>The box has <code>background: var(--a, var(--b, orange))</code>. <code>--a</code> = green, <code>--b</code> = blue.</figcaption>
+  </figure>
+  <pre><code class="css">.box {
+  /* --a, else --b, else orange */
+  background:
+    var(--a, var(--b, orange));
+  /* fallback: all after 1st comma */
+  font-family:
+    var(--font, Inter, sans-serif);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The fallback is not a type check. <code>--a: 20px</code> counts as set, so the fallback is skipped and <code>background</code> breaks (next tip). The fallback is used only when the variable has no value: never declared, set to <code>initial</code>, or itself broken (e.g. a <code>var()</code> of a missing variable).</p>
+</article>
+
+<article class="tip">
+  <h3>Invalid at computed time</h3>
+  <p>When a <code>var()</code> value turns out wrong for the property, the property doesn't fall back to your earlier line. It resets as if never set: inherited (<code>color</code>) or the default (<code>padding: 0</code>).</p>
+  <p class="why"><b>Why</b> The browser only learns the value is wrong after it has picked the winning declaration, and by then your earlier line is already discarded. A plain typo is caught while reading the file, so it is dropped and the earlier line survives.</p>
+  <figure class="demo">
+    <div class="pane" data-label="padding: var(--size) → reset to 0" data-tone="bad"><div class="stage cv-stage"><div class="cv-pad cv-pv"><span>content</span></div></div></div>
+    <div class="pane" data-label="padding: red → dropped, 24px stays" data-tone="good"><div class="stage cv-stage"><div class="cv-pad cv-pp"><span>content</span></div></div></div>
+    <figcaption>Both boxes start with <code>padding: 24px</code> (the orange ring). <code>--size</code> is <code>red</code>.</figcaption>
+  </figure>
+  <pre><code class="css">.a {
+  --size: red;
+  padding: 24px;
+  /* wins, then invalid: 0 */
+  padding: var(--size);
+}
+.b {
+  padding: 24px; /* used */
+  /* dropped while parsing */
+  padding: red;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Registering the variable with <code>@property</code> and a <code>syntax</code> such as <code>"&lt;length&gt;"</code> rejects <code>red</code> on the variable itself, which then falls back to its <code>initial-value</code> (or the inherited value), so <code>padding</code> still gets a real length.</p>
+</article>
+
+<article class="tip">
+  <h3>Space toggle</h3>
+  <p>One variable with two states. <code>--on: initial</code> (off) counts as not set. <code>--on: ;</code> (on) is set, to nothing. Put <code>var(--on)</code> in front of a value to use it only when on, or use <code>var(--on, value)</code> to use it only when off. In the other state the property resets, as in the last tip.</p>
+  <p class="why"><b>Why</b> Flip one variable and a whole group of styles switches together, with no extra rule per property. It inherits, so setting it on a parent switches every child that reads it.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="card" data-class="none|cv-on" data-labels="--on: initial|--on: ;"></div>
+    <div class="stage cv-stage"><div class="cv-tg" data-target><b>card</b></div></div>
+    <figcaption>Off: faded, grey, no border. On: full colour with a border. The label is two pseudo-elements, one per form.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  --on: initial; /* off */
+  /* only when on */
+  border: var(--on) 3px solid crimson;
+  /* only when off */
+  opacity: var(--on, .4);
+  filter: var(--on, grayscale(1));
+}
+.card.is-on {
+  --on: ; /* on: empty value */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Other values are not "off". With <code>--on: 0</code> the <code>0</code> is pasted in: the border breaks and <code>opacity</code> becomes 0. Container style queries (Modern CSS chapter) do the same job more readably, for the element's children.</p>
+</article>
+</section>
     <section class="ch" id="an" data-level="adv"><header><h2>Keyframe Animation</h2></header>
-      <p class="planned">Planned: fill-mode · negative delay · steps() · prefers-reduced-motion</p></section>
+<p class="ch-intro">A transition moves between two states; <code>@keyframes</code> describes a whole sequence and runs on its own. These tips cover what shows before and after it runs, offsetting many copies, ticking instead of gliding, and calming it down for people who ask for less motion.</p>
+
+<article class="tip">
+  <h3>animation-fill-mode</h3>
+  <p><code>animation-fill-mode</code> decides whether the keyframes still apply <em>before</em> the animation starts (during its delay) and <em>after</em> it ends.</p>
+  <p class="why"><b>Why</b> By default an animation only applies while it runs. During a delay the element shows its normal style, then jumps to the first frame; at the end it snaps back to where it began. That's the "fades in, then blinks out" bug.</p>
+  <figure class="demo" data-animate>
+    <div class="stage an-lanes">
+      <div class="an-lane"><span><b>none</b> · waits at rest · snaps back</span><div class="an-track"><i class="an-sq" style="animation-fill-mode:none"></i></div></div>
+      <div class="an-lane"><span><b>forwards</b> · waits at rest · keeps end</span><div class="an-track"><i class="an-sq" style="animation-fill-mode:forwards"></i></div></div>
+      <div class="an-lane"><span><b>backwards</b> · jumps to start · snaps back</span><div class="an-track"><i class="an-sq" style="animation-fill-mode:backwards"></i></div></div>
+      <div class="an-lane"><span><b>both</b> · jumps to start · keeps end</span><div class="an-track"><i class="an-sq" style="animation-fill-mode:both"></i></div></div>
+    </div>
+    <figcaption>1.2s delay, then a 1.4s slide. Grey square = the element's own style; blue = a keyframe is applied. Dashed squares mark the <code>from</code> and <code>to</code> frames.</figcaption>
+  </figure>
+  <pre><code class="css">@keyframes slide {
+  from { translate: 80px; }
+  to   { translate: 200px; }
+}
+.box {
+  /* 1.4s, after a 1.2s delay */
+  animation: slide 1.4s 1.2s;
+  animation-fill-mode: both;
+}
+/* none: own style before + after
+   forwards: keeps "to" at the end
+   backwards: "from" during delay
+   both: both of those */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A filled animation keeps beating your normal rules for that property: after <code>forwards</code>, a later <code>.box:hover { translate: 0 }</code> does nothing. If the end state must stay editable, give the element that value in its own style instead, and no fill is needed.</p>
+</article>
+
+<article class="tip">
+  <h3>Negative delay stagger</h3>
+  <p>A negative <code>animation-delay</code> starts the animation as if it had already been running that long. Offset each copy by a slice of the cycle and they all start mid-way.</p>
+  <p class="why"><b>Why</b> Positive delays make a wave, but the items wait first: the last bar of a loader sits still for most of a second before joining in. Negative delays put every bar at a different point of the cycle from the very first frame.</p>
+  <figure class="demo" data-animate>
+    <div class="pane" data-label="delay: i × −125ms → all moving at once" data-tone="good"><div class="stage an-eq an-neg">
+      <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div></div>
+    <div class="pane" data-label="delay: i × 125ms → each waits its turn" data-tone="bad"><div class="stage an-eq an-pos">
+      <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div></div>
+    <figcaption>Same 1s wave (3 cycles here), 8 bars, 125ms apart. With positive delays the last bar waits 0.875s before it moves.</figcaption>
+  </figure>
+  <pre><code class="css">.bar {
+  animation: wave 1s infinite;
+  animation-delay:
+    calc(var(--i) * -125ms);
+}
+/* &lt;i class="bar" style="--i:3"&gt; */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The <code>animation</code> shorthand resets <code>animation-delay</code> to 0. Write the delay after the shorthand (or inside it), never before.</p>
+</article>
+
+<article class="tip">
+  <h3>Ticking with steps()</h3>
+  <p><code>steps(n)</code> is an easing that jumps between <em>n</em> fixed positions instead of gliding. The default, <code>jump-end</code>, sits on 0%, then 1/n, and so on, and never shows 100% while running.</p>
+  <p class="why"><b>Why</b> Some things should tick, not glide: a clock hand, a blinking cursor, a sprite-sheet flip-book. With a smooth easing a sprite sheet slides between frames and shows half of two pictures at once.</p>
+  <figure class="demo" data-animate data-sel=".dot">
+    <div class="ctl" data-var="--n" data-min="1" data-max="12" data-value="5"></div>
+    <div class="stage an-steps">
+      <div class="an-st"><span>linear</span><div class="an-rail"><i class="an-dot"></i></div></div>
+      <div class="an-st an-step"><span>steps(<b class="an-n"></b>) · jump-end</span><div class="an-rail"><i class="an-ticks"></i><i class="an-dot"></i></div></div>
+    </div>
+    <figcaption>Press Play, then drag the slider while it runs: the dot only ever lands on a tick, and never on the last one. At 1 the dot never leaves the start: <code>steps(1)</code> holds the first frame all the way (a blink needs a 50% keyframe).</figcaption>
+  </figure>
+  <pre><code class="css">.dot {
+  animation: move 3s steps(5) 2;
+}
+/* steps(5) = steps(5, jump-end)
+     stops: 0% 20% 40% 60% 80%
+   steps(5, jump-start)
+     stops: 20% … 100% (skips 0%)
+   steps(5, jump-none)
+     stops: 0% 25% 50% 75% 100% */
+.clock-hand {
+  animation: spin 60s steps(60)
+             infinite;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Easing applies between each pair of keyframes, not across the whole animation: with three keyframes, <code>steps(4)</code> gives 4 jumps between each pair. <code>jump-none</code> needs at least 2 steps; <code>steps(1, jump-none)</code> is invalid.</p>
+</article>
+
+<article class="tip">
+  <h3>prefers-reduced-motion</h3>
+  <p>People can ask their system for less motion. CSS sees it as <code>@media (prefers-reduced-motion: reduce)</code>. Swap big movement for a calm version; don't remove the feedback.</p>
+  <p class="why"><b>Why</b> Large slides, zooms, spins and parallax can make some people dizzy or sick (vestibular disorders). "Reduce" means calmer, not nothing: they still need to see that something is loading, and that it finished.</p>
+  <figure class="demo" data-animate>
+    <div class="pane" data-label="no-preference: spin + slide in"><div class="stage an-app">
+      <p class="an-busy"><i class="an-spin"></i>Saving…</p><p class="an-toast">Saved ✓</p></div></div>
+    <div class="pane" data-label="reduce: pulse + fade in" data-tone="good"><div class="stage an-app an-calm">
+      <p class="an-busy"><i class="an-spin"></i>Saving…</p><p class="an-toast">Saved ✓</p></div></div>
+    <figcaption>A class fakes the setting here. Real switch: Windows Settings › Accessibility › Visual effects › Animation effects; macOS and iOS Reduce motion. Chrome DevTools can emulate it (Rendering panel).</figcaption>
+  </figure>
+  <pre><code class="css">.toast {
+  animation: slide-in 500ms;
+}
+.spinner {
+  animation: spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* swap, don't delete: still
+     shows "working" + "done" */
+  .toast { animation-name: fade-in; }
+  .spinner { animation-name: pulse; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The popular one-liner <code>* { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }</code> makes every animation finish instantly. It is a quick safety net for old code, but it also freezes spinners and progress bars, so a busy page looks stuck. Use it as a backstop at most, and give each meaningful animation a calm version.</p>
+</article>
+</section>
     <section class="ch" id="tf" data-level="adv"><header><h2>Transforms</h2></header>
-      <p class="planned">Planned: transform-origin · order matters · individual transforms · 3D flip</p></section>
+<p class="ch-intro">Transforms move, turn, scale and tilt a box after layout, without pushing its neighbours. The point they pivot on, the order they run in, and the 3D setup decide what you actually see.</p>
+
+<article class="tip">
+  <h3>transform-origin</h3>
+  <p><code>transform-origin</code> is the pin a transform turns and scales around. It defaults to <code>center</code>.</p>
+  <p class="why"><b>Why</b> A door should swing from its hinge and a dropdown should grow out of its button. Left at <code>center</code>, they spin or grow from the middle and look detached from what they belong to.</p>
+  <figure class="demo" data-sel=".box">
+    <div class="ctl" data-prop="transform-origin" data-values="center|top left|bottom right|50% 100%|0 0"></div>
+    <div class="stage tf-or"><i class="tf-ghost"></i><div class="tf-sq" data-target><i class="tf-pin"></i>box</div></div>
+    <figcaption>Same <code>rotate(30deg) scale(.75)</code> every time. Dashed square = the box before the transform; pink dot = the origin, the one point that stays put. <code>0 0</code> is the same as <code>top left</code>.</figcaption>
+  </figure>
+  <pre><code class="css">.box {
+  transform: rotate(30deg)
+             scale(.75);
+  transform-origin: top left;
+}
+/* default: center. Keywords in any
+   order; % or lengths x first:
+   bottom right | 50% 100% | 0 0 */</code></pre>
+</article>
+
+<article class="tip">
+  <h3>Transform order matters</h3>
+  <p>The functions in <code>transform</code> apply in order, and each one moves the box's own axes for the ones after it.</p>
+  <p class="why"><b>Why</b> Rotate first and the following <code>translate</code> runs along the tilted axis, so the box lands somewhere else. Swapped order is a common reason a transform "goes the wrong way".</p>
+  <figure class="demo">
+    <div class="pane" data-label="translate(96px) rotate(45deg)"><div class="stage tf-ord">
+      <i class="tf-start"></i><i class="tf-path"></i><i class="tf-mv" style="transform:translate(96px) rotate(45deg)">→</i></div></div>
+    <div class="pane" data-label="rotate(45deg) translate(96px)"><div class="stage tf-ord tf-rot">
+      <i class="tf-start"></i><i class="tf-path"></i><i class="tf-mv" style="transform:rotate(45deg) translate(96px)">→</i></div></div>
+    <figcaption>Same two functions. Dashed square = start; dashed line = the 96px move. Left: moves right, then turns. Right: turns first, so "right" now points down the diagonal.</figcaption>
+  </figure>
+  <pre><code class="css">/* move, then turn in place */
+.a {
+  transform: translate(96px)
+             rotate(45deg);
+}
+/* turn the axes, then move
+   along the turned x axis */
+.b {
+  transform: rotate(45deg)
+             translate(96px);
+}</code></pre>
+</article>
+
+<article class="tip">
+  <h3>Individual translate, rotate, scale</h3>
+  <p><code>translate</code>, <code>rotate</code> and <code>scale</code> are properties of their own. They always apply in the same order (translate, then rotate, then scale, then <code>transform</code>), whatever order you write them in.</p>
+  <p class="why"><b>Why</b> <code>transform</code> is one property, so a hover rule with <code>transform: scale(1.3)</code> replaces the whole list and wipes the <code>translate</code> that placed the box: it slides back to 0. Separate properties keep their own values, so each can change and animate without touching the others.</p>
+  <figure class="demo" data-animate>
+    <div class="pane" data-label="hover: transform: scale(1.3)" data-tone="bad"><div class="stage tf-ind tf-old">
+      <i class="tf-zero">x: 0</i><i class="tf-zero tf-want">96px</i><i class="tf-mover"></i></div></div>
+    <div class="pane" data-label="hover: scale: 1.3" data-tone="good"><div class="stage tf-ind tf-new">
+      <i class="tf-zero">x: 0</i><i class="tf-zero tf-want">96px</i><i class="tf-mover"></i></div></div>
+    <figcaption>Play stands in for hovering. Dashed squares: <code>x: 0</code> and the 96px spot where both boxes start. Only the left one uses <code>transform</code> for both moves.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  translate: 96px 0;
+  transition: scale 300ms;
+}
+.card:hover {
+  scale: 1.3; /* keeps translate */
+}
+
+/* written order is ignored: */
+.x {
+  scale: 2;
+  rotate: 45deg;
+  translate: 50px;
+}
+/* same as:
+   transform: translate(50px)
+     rotate(45deg) scale(2) */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> They add up with <code>transform</code>: <code>rotate: 45deg</code> plus <code>transform: rotate(45deg)</code> turns the box 90deg. Values are space-separated, no commas: <code>translate: 10px 20px</code>, <code>scale: 1 .5</code>.</p>
+</article>
+
+<article class="tip">
+  <h3>perspective and a 3D flip</h3>
+  <p>A card flip is <code>rotateY()</code> plus three helpers: <code>perspective</code> on the parent, <code>transform-style: preserve-3d</code> on the card, and <code>backface-visibility: hidden</code> on each face.</p>
+  <p class="why"><b>Why</b> Without perspective a 3D turn is drawn flat: the card just gets narrower and wider, like a squash, and never looks like it turns. <code>perspective</code> is how far away the viewer is: small = close up with strong distortion, large = far away and subtle.</p>
+  <figure class="demo" data-animate data-sel=".scene">
+    <div class="ctl" data-var="--p" data-min="150" data-max="1500" data-step="10" data-unit="px" data-value="500"></div>
+    <div class="stage tf-scene"><div class="tf-card"><b class="tf-face tf-front">front</b><b class="tf-face tf-back">back</b></div></div>
+    <figcaption>The card rests at <code>rotateY(-40deg)</code> so the depth shows. Drag <code>--p</code> (it feeds <code>perspective</code>), then Play for one full turn.</figcaption>
+  </figure>
+  <pre><code class="css">.scene {
+  perspective: 600px; /* distance */
+}
+.card {
+  /* faces share one 3D space */
+  transform-style: preserve-3d;
+  transition: transform 600ms;
+}
+.card.flipped {
+  transform: rotateY(180deg);
+}
+.face {
+  /* hide the mirrored side */
+  backface-visibility: hidden;
+}
+.back {
+  /* starts facing away */
+  transform: rotateY(180deg);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The <code>perspective</code> property goes on the parent and gives all its children one shared viewpoint, so a row of cards looks consistent. The <code>perspective()</code> function goes inside an element's own <code>transform</code>, gives it a private viewpoint, and must come before the 3D functions it should affect (usually first): <code>transform: perspective(600px) rotateY(40deg)</code>.</p>
+</article>
+</section>
     <section class="ch" id="sc" data-level="adv"><header><h2>Scroll Behaviour</h2></header>
-      <p class="planned">Planned: scroll-snap · scroll-margin-top · overscroll-behavior · scrollbar-gutter</p></section>
+<p class="ch-intro">Where a scroll comes to rest, where an anchor jump lands, what happens when an inner box runs out of room, and why content shifts when a scrollbar appears. All of it is plain CSS.</p>
+
+<article class="tip">
+  <h3><code>scroll-snap</code></h3>
+  <p><code>scroll-snap-type</code> on the scroller plus <code>scroll-snap-align</code> on each child makes a scroll come to rest on a child, not halfway between two.</p>
+  <p class="why"><b>Why</b> A swipeable row of cards without snapping stops wherever the finger lets go, leaving cards cut in half. Snapping gives a carousel feel with no JavaScript.</p>
+  <figure class="demo" data-sel=".strip">
+    <div class="ctl" data-prop="scroll-snap-type" data-values="none|x mandatory|x proximity" data-value="x mandatory"></div>
+    <div class="ctl" data-name="children" data-class="none|sc-mid" data-labels="align: start|align: center"></div>
+    <div class="stage sc-frame"><div class="sc-strip" data-target tabindex="0" aria-label="Card strip, scrolls sideways">
+      <b class="sc-card">1 · scroll me →</b><b class="sc-card">2</b><b class="sc-card">3</b><b class="sc-card">4</b><b class="sc-card">5</b>
+    </div></div>
+    <figcaption>Scroll the strip sideways and let go. <code>none</code> stops anywhere; <code>mandatory</code> always settles on a card; <code>proximity</code> only snaps when you stop near one.</figcaption>
+  </figure>
+  <pre><code class="css">.strip {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.strip > * {
+  flex: 0 0 75%; /* next card peeks in */
+  scroll-snap-align: start; /* or center */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>mandatory</code> with a child taller or wider than the scroller can make part of that child hard to reach. Use <code>proximity</code> when items vary in size.</p>
+</article>
+
+<article class="tip">
+  <h3><code>scroll-margin-top</code></h3>
+  <p>Space the browser leaves above an element when it scrolls that element into view, for example after a click on a <code>#section</code> link.</p>
+  <p class="why"><b>Why</b> With a sticky header, an anchor jump lines the heading up with the very top of the window, right under the header. The reader lands on the section and can't see its title.</p>
+  <figure class="demo">
+    <div class="pane" data-label="no scroll-margin" data-tone="bad"><div class="stage sc-shot"><div class="sc-view">
+      <p class="sc-bar">header · 40px</p>
+      <h4 class="sc-h">Pricing</h4>
+      <p class="sc-txt">Plans start at $5 a month. Every plan includes backups, support and a free domain for the first year.</p>
+    </div><p class="sc-say sc-no">Heading hidden under the header</p></div></div>
+    <div class="pane" data-label="scroll-margin-top: 48px" data-tone="good"><div class="stage sc-shot"><div class="sc-view">
+      <p class="sc-bar">header · 40px</p>
+      <span class="sc-gap">48px margin</span>
+      <h4 class="sc-h">Pricing</h4>
+      <p class="sc-txt">Plans start at $5 a month. Every plan includes backups, support and a free domain for the first year.</p>
+    </div><p class="sc-say sc-ok">Heading lands below the header</p></div></div>
+    <figcaption>Snapshot of the page just after a jump to <code>#pricing</code>. The header is see-through here so you can spot the hidden heading.</figcaption>
+  </figure>
+  <pre><code class="css">h2 {
+  scroll-margin-top: 48px; /* header height + breathing room */
+}
+
+/* or once, on the scroller, for every target */
+html {
+  scroll-padding-top: 48px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> It only changes where a scroll stops (anchor jumps, <code>scrollIntoView()</code>, scroll snapping). Nothing moves on screen until such a scroll happens.</p>
+</article>
+
+<article class="tip">
+  <h3><code>overscroll-behavior</code></h3>
+  <p>Decides what happens when you keep scrolling an inner box that has already hit its end.</p>
+  <p class="why"><b>Why</b> By default the scroll "chains" to the box behind it: you scroll a chat panel or a menu to the bottom, keep going, and the whole page starts moving under it.</p>
+  <figure class="demo">
+    <div class="pane" data-label="auto (default) · chains" data-tone="bad"><div class="stage"><div class="sc-outer" tabindex="0" aria-label="Outer box">
+      <p class="sc-ln">outer box</p>
+      <div class="sc-inner" tabindex="0" aria-label="Inner box"><p>inner · scroll me ↓</p><p>line 2</p><p>line 3</p><p>line 4</p><p>line 5</p><p>end</p></div>
+      <p class="sc-ln">outer line 2</p><p class="sc-ln">outer line 3</p><p class="sc-ln">outer line 4</p><p class="sc-ln">outer line 5</p>
+    </div></div></div>
+    <div class="pane" data-label="overscroll-behavior: contain" data-tone="good"><div class="stage"><div class="sc-outer" tabindex="0" aria-label="Outer box">
+      <p class="sc-ln">outer box</p>
+      <div class="sc-inner" style="overscroll-behavior:contain" tabindex="0" aria-label="Inner box"><p>inner · scroll me ↓</p><p>line 2</p><p>line 3</p><p>line 4</p><p>line 5</p><p>end</p></div>
+      <p class="sc-ln">outer line 2</p><p class="sc-ln">outer line 3</p><p class="sc-ln">outer line 4</p><p class="sc-ln">outer line 5</p>
+    </div></div></div>
+    <figcaption>Scroll the inner box to "end", pause, then scroll down again. On the left the outer box moves; on the right it stays put.</figcaption>
+  </figure>
+  <pre><code class="css">.chat, .menu {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* stop pull-to-refresh on the page */
+html {
+  overscroll-behavior-y: contain;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Put it on a scroll container (<code>overflow</code> <code>auto</code>, <code>scroll</code> or <code>hidden</code>). Chrome 144+ applies it even when the box has nothing to scroll yet; other browsers only when it actually scrolls. <code>contain</code> keeps the box's own bounce or glow at the edge; <code>none</code> removes that too.</p>
+</article>
+
+<article class="tip" data-needs="scrollbar-gutter: stable">
+  <h3><code>scrollbar-gutter: stable</code></h3>
+  <p>Keeps space for the scrollbar even while the content still fits, so nothing moves when a scrollbar appears.</p>
+  <p class="why"><b>Why</b> On systems with classic scrollbars (Windows, many Linux setups, macOS with a mouse attached), a box narrows by the scrollbar's width the moment its content overflows. Text re-wraps and right-aligned things jump sideways.</p>
+  <figure class="demo">
+    <div class="pane" data-label="default" data-tone="bad"><div class="stage sc-pair">
+      <span class="sc-tag">3 items · fits</span><ul class="sc-list"><li>Rent <b>$900</b></li><li>Food <b>$320</b></li><li>Power <b>$85</b></li></ul>
+      <span class="sc-tag">9 items · scrolls</span><ul class="sc-list" tabindex="0" aria-label="Longer list"><li>Rent <b>$900</b></li><li>Food <b>$320</b></li><li>Power <b>$85</b></li><li>Phone <b>$40</b></li><li>Bus <b>$60</b></li><li>Gym <b>$30</b></li><li>Music <b>$12</b></li><li>Cloud <b>$3</b></li><li>Books <b>$25</b></li></ul>
+    </div></div>
+    <div class="pane" data-label="scrollbar-gutter: stable" data-tone="good"><div class="stage sc-pair">
+      <span class="sc-tag">3 items · fits</span><ul class="sc-list" style="scrollbar-gutter:stable"><li>Rent <b>$900</b></li><li>Food <b>$320</b></li><li>Power <b>$85</b></li></ul>
+      <span class="sc-tag">9 items · scrolls</span><ul class="sc-list" style="scrollbar-gutter:stable" tabindex="0" aria-label="Longer list"><li>Rent <b>$900</b></li><li>Food <b>$320</b></li><li>Power <b>$85</b></li><li>Phone <b>$40</b></li><li>Bus <b>$60</b></li><li>Gym <b>$30</b></li><li>Music <b>$12</b></li><li>Cloud <b>$3</b></li><li>Books <b>$25</b></li></ul>
+    </div></div>
+    <figcaption>The same list, short and long. On the left the scrollbar takes its width from the long one only, so the prices no longer line up: that is the jump you see when a list grows. Overlay scrollbars (the macOS default, most phones) take no space, so there you may see no difference.</figcaption>
+  </figure>
+  <pre><code class="css">.panel {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* whole page: no shift when a long page loads */
+html {
+  scrollbar-gutter: stable;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The reserved strip sits on one side only, so centred content looks slightly off-centre; <code>stable both-edges</code> reserves both sides. Browsers without support just ignore it and the content shifts as before.</p>
+</article>
+</section>
     <section class="ch" id="pe" data-level="adv"><header><h2>Pseudo-elements</h2></header>
-      <p class="planned">Planned: content required · ::after overlay · ::marker · ::selection</p></section>
+<p class="ch-intro">Extra boxes and parts you can style without adding markup: <code>::before</code> and <code>::after</code>, list bullets, and selected text.</p>
+
+<article class="tip">
+  <h3><code>content</code> is required</h3>
+  <p><code>::before</code> and <code>::after</code> only exist when they have a <code>content</code> value. An empty string is enough.</p>
+  <p class="why"><b>Why</b> You give <code>::before</code> a size and a colour for a little dot or icon, and nothing shows. Without <code>content</code> the box is never created, so none of its other styles matter.</p>
+  <figure class="demo">
+    <div class="pane" data-label="no content" data-tone="bad"><div class="stage pe-row"><span class="pe-dot">Inbox · 3 new</span></div></div>
+    <div class="pane" data-label='content: ""' data-tone="good"><div class="stage pe-row"><span class="pe-dot pe-on">Inbox · 3 new</span></div></div>
+    <figcaption>Both labels have the same <code>::before</code> rule: 14px wide, 14px tall, round, coloured.</figcaption>
+  </figure>
+  <pre><code class="css">.label::before {
+  content: ""; /* without this: nothing */
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: crimson;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>::before</code> is inline by default, so <code>width</code> and <code>height</code> are ignored until you give it <code>display: inline-block</code> (or <code>block</code>, or <code>position: absolute</code>), unless the parent is flex or grid, which makes it a block for you. Text put in <code>content</code> can't be selected or copied, so keep real information in the HTML.</p>
+</article>
+
+<article class="tip">
+  <h3><code>::after</code> overlay</h3>
+  <p>An absolutely positioned <code>::after</code> with <code>inset: 0</code> covers its whole positioned ancestor: an extra layer with no extra markup.</p>
+  <p class="why"><b>Why</b> It is how you fade or darken a busy picture so a caption stays readable (a "scrim"), or make a whole card clickable from the one link inside it (the "stretched link") without wrapping the card in a link.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="::after" data-class="none|pe-scrim|pe-stretch" data-labels="none|scrim|stretched button"></div>
+    <div class="stage"><div class="pe-card" data-target>
+      <div class="pe-pic"><h4 class="pe-title">Weekend in the hills</h4></div>
+      <p class="pe-body">Three trails, one cabin. <button class="pe-btn" type="button">Read more</button></p>
+    </div></div>
+    <figcaption>Scrim: the caption gets a fade behind it. Stretched button: hover anywhere on the card; the dashed area is the button's <code>::after</code>, so all of it is the button's click area.</figcaption>
+  </figure>
+  <pre><code class="css">.card { position: relative; }
+
+/* stretched link: covers the card */
+.card a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* scrim: a fade over the picture */
+.pic { position: relative; }
+.pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 30%, white);
+}
+.pic h3 { position: relative; z-index: 1; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Forget <code>position: relative</code> on the card and the overlay covers the nearest positioned ancestor instead, maybe the whole page. Any other link or button inside a stretched-link card needs <code>position: relative; z-index: 1</code> too, or the overlay sits on top and swallows its clicks.</p>
+</article>
+
+<article class="tip">
+  <h3><code>::marker</code></h3>
+  <p><code>::marker</code> is the bullet or number of a list item. Style it, or swap the symbol with a string in <code>list-style-type</code>.</p>
+  <p class="why"><b>Why</b> Bullets inherit the text colour and size. People used to delete them and rebuild them with <code>::before</code> just to make them pink or bigger; <code>::marker</code> does that in one rule.</p>
+  <figure class="demo" data-sel=".list">
+    <div class="ctl" data-prop="list-style-type" data-values='disc|decimal|"→ "|"★ "'></div>
+    <div class="ctl" data-name="::marker" data-class="none|pe-mk" data-labels="default|color + font-size"></div>
+    <div class="stage"><ul class="pe-list" data-target><li>Pack the tent</li><li>Fill the water bottles</li><li>Charge the head torch</li></ul></div>
+  </figure>
+  <pre><code class="css">.list {
+  list-style-type: "★ "; /* any string */
+}
+.list ::marker {
+  color: crimson;
+  font-size: 1.3em;
+  font-weight: 700;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>::marker</code> takes only a short list of properties: <code>color</code>, the <code>font</code> ones, <code>content</code>, <code>white-space</code> and a few more. No <code>background</code>, <code>padding</code> or <code>margin</code>; for those, use <code>li::before</code>. Safari still applies only <code>color</code> and <code>font-size</code> to <code>::marker</code> (no <code>content</code>, no <code>font-weight</code>), so for a custom symbol use the <code>list-style-type</code> string.</p>
+</article>
+
+<article class="tip">
+  <h3><code>::selection</code></h3>
+  <p>Styles the text the user highlights with the mouse, a long-press or Shift + arrow keys.</p>
+  <p class="why"><b>Why</b> On a coloured background the default blue highlight can be hard to read. A selection colour that matches the brand keeps selected text legible.</p>
+  <figure class="demo">
+    <div class="pane" data-label="default"><div class="stage"><p class="pe-txt">Select this sentence, including the <b>bold words</b> and the <a>link-like part</a>.</p></div></div>
+    <div class="pane" data-label="::selection styled" data-tone="good"><div class="stage pe-sel"><p class="pe-txt">Select this sentence, including the <b>bold words</b> and the <a>link-like part</a>.</p></div></div>
+    <figcaption>Drag across the text in both panes (or long-press on a phone).</figcaption>
+  </figure>
+  <pre><code class="css">/* the box itself + everything inside it */
+.card::selection,
+.card ::selection {
+  background-color: crimson;
+  color: white;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Only a few properties apply: <code>color</code>, <code>background-color</code>, <code>text-decoration</code>, <code>text-shadow</code> (no padding, no font changes). Chrome 134+ passes a parent's selection style down to child elements; other browsers may not yet, so write both selectors as above. Keep the contrast readable.</p>
+</article>
+</section>
     <section class="ch" id="fm" data-level="adv"><header><h2>Forms &amp; UI State</h2></header>
-      <p class="planned">Planned: :focus-visible · :user-invalid · accent-color · appearance: none</p></section>
+<p class="ch-intro">Form controls carry state the browser already tracks: focused by keyboard, touched and wrong, checked. Style that state instead of scripting it, and keep the controls real.</p>
+
+<article class="tip">
+  <h3><code>:focus-visible</code></h3>
+  <p><code>:focus</code> matches however an element got focus. <code>:focus-visible</code> matches only when the browser thinks a focus ring is needed, mainly keyboard use.</p>
+  <p class="why"><b>Why</b> A <code>:focus</code> ring also shows after every mouse click on a button, which looks like a glitch, so designers delete it with <code>outline: none</code>, and keyboard users lose track of where they are. With <code>:focus-visible</code> mouse users see no ring and keyboard users still do.</p>
+  <figure class="demo">
+    <div class="pane" data-label=":focus · ring on click too" data-tone="bad"><div class="stage fm-row fm-f"><button class="fm-btn" type="button">Save</button><button class="fm-btn" type="button">Cancel</button></div></div>
+    <div class="pane" data-label=":focus-visible · keyboard only" data-tone="good"><div class="stage fm-row fm-fv"><button class="fm-btn" type="button">Save</button><button class="fm-btn" type="button">Cancel</button></div></div>
+    <figcaption>Click a button in each pane, then press Tab. Safari and Firefox on Mac don't focus buttons on click, so there the left pane only rings for keyboard focus (in Safari use Option+Tab, or turn on "Press Tab to highlight each item").</figcaption>
+  </figure>
+  <pre><code class="css">button:focus-visible {
+  outline: 3px solid royalblue;
+  outline-offset: 3px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Never remove the outline without putting a clear replacement in its place. Text inputs match <code>:focus-visible</code> even on click, because you are about to type in them.</p>
+</article>
+
+<article class="tip">
+  <h3><code>:user-invalid</code></h3>
+  <p><code>:invalid</code> matches a broken field straight away. <code>:user-invalid</code> waits until the user has changed it and moved on, or tried to submit the form.</p>
+  <p class="why"><b>Why</b> With <code>:invalid</code> every empty required field is red before the user has typed a single letter, so the form opens shouting errors. <code>:user-invalid</code> only complains about fields the user actually got wrong.</p>
+  <figure class="demo">
+    <div class="pane" data-label=":invalid · red at once" data-tone="bad"><div class="stage fm-field fm-early">
+      <label for="fm-mail-a">Email</label>
+      <input id="fm-mail-a" type="email" required autocomplete="off" placeholder="you@example.com">
+      <small class="fm-msg">Enter a valid email</small>
+    </div></div>
+    <div class="pane" data-label=":user-invalid · after you leave" data-tone="good"><div class="stage fm-field fm-late">
+      <label for="fm-mail-b">Email</label>
+      <input id="fm-mail-b" type="email" required autocomplete="off" placeholder="you@example.com">
+      <small class="fm-msg">Enter a valid email</small>
+    </div></div>
+    <figcaption>Type <code>abc</code> into each field, then press Tab. Fix it to a real address and the red goes away.</figcaption>
+  </figure>
+  <pre><code class="css">input:user-invalid {
+  border-color: crimson;
+}
+input:user-invalid + .error {
+  display: block;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> After a submit attempt every invalid field matches, including required ones left empty. The old workaround, <code>:not(:placeholder-shown):invalid</code>, needs a placeholder and turns red while the user is still typing.</p>
+</article>
+
+<article class="tip">
+  <h3><code>accent-color</code></h3>
+  <p>One property recolours the browser's own checkboxes, radio buttons, range sliders and progress bars.</p>
+  <p class="why"><b>Why</b> Default controls are the browser's blue, which clashes with your brand. Before <code>accent-color</code> the only fix was rebuilding each control by hand. It is inherited, so one line on the form (or <code>:root</code>) covers them all.</p>
+  <figure class="demo" data-sel=".form">
+    <div class="ctl" data-var="--fm-h" data-min="0" data-max="360" data-value="150"></div>
+    <div class="stage fm-ac">
+      <label class="fm-opt"><input type="checkbox" checked> Checkbox</label>
+      <span class="fm-opt"><input id="fm-r1" type="radio" name="fm-ac-r" checked><label for="fm-r1">Radio A</label> <input id="fm-r2" type="radio" name="fm-ac-r"><label for="fm-r2">B</label></span>
+      <label class="fm-opt" for="fm-range">Range</label><input id="fm-range" type="range" value="60">
+      <label class="fm-opt" for="fm-prog">Progress</label><progress id="fm-prog" max="100" value="70">70%</progress>
+    </div>
+    <figcaption>The slider sets a hue; the stage uses <code>accent-color: hsl(var(--fm-h) 70% 45%)</code>.</figcaption>
+  </figure>
+  <pre><code class="css">form {
+  accent-color: hsl(150 70% 45%);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> It changes the colour only: the browser still draws the shape, and picks the tick colour (white or dark) itself for contrast, and Safari 26.2+ may lighten or darken the accent so the control stays readable. Safari before 26.2 supported <code>accent-color</code> only in part. For full control, see <code>appearance: none</code> below.</p>
+</article>
+
+<article class="tip">
+  <h3><code>appearance: none</code></h3>
+  <p>Removes the browser's built-in look from a control so you can draw your own, while it stays a real <code>&lt;input&gt;</code>.</p>
+  <p class="why"><b>Why</b> Keeping the real input means clicking the label, pressing Space, form submission and screen readers all keep working. Faking a checkbox with a <code>&lt;div&gt;</code> loses all of that.</p>
+  <figure class="demo">
+    <div class="pane" data-label="native"><div class="stage fm-cbs">
+      <label><input type="checkbox" checked> Email me</label>
+      <label><input type="checkbox"> Text me</label>
+    </div></div>
+    <div class="pane" data-label="appearance: none only" data-tone="bad"><div class="stage fm-cbs fm-bare">
+      <label><input type="checkbox" checked> Email me</label>
+      <label><input type="checkbox"> Text me</label>
+    </div></div>
+    <div class="pane" data-label="appearance: none + rebuilt" data-tone="good"><div class="stage fm-cbs fm-own">
+      <label><input type="checkbox" checked> Email me</label>
+      <label><input type="checkbox"> Text me</label>
+    </div></div>
+    <figcaption>Click the labels, or Tab and press Space. The middle pane still works but shows nothing: the box and its tick were the browser's drawing.</figcaption>
+  </figure>
+  <pre><code class="css">.check {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid gray;
+  border-radius: 6px;
+  display: inline-grid;
+  place-content: center;
+}
+.check::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+  background: white;
+  scale: 0;
+}
+.check:checked {
+  background: royalblue;
+  border-color: royalblue;
+}
+.check:checked::before { scale: 1; }
+.check:focus-visible {
+  outline: 3px solid royalblue;
+  outline-offset: 2px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Once the native look is gone, every state is yours to draw: <code>:checked</code>, <code>:focus-visible</code>, <code>:disabled</code>. Draw the box with a <code>border</code>, not only a background, so it still shows in Windows high-contrast mode. Forced colours also replace backgrounds, so give the tick a system colour there: <code>@media (forced-colors: active) { .check::before { background: CanvasText; } }</code>.</p>
+</article>
+</section>
 
     <!-- L4 Modern CSS -->
     <section class="ch" id="hs" data-level="mod"><header><h2>:has() &amp; Selectors</h2></header>
-      <p class="planned">Planned: parent selector · quantity query · form validation · @scope</p></section>
+<p class="ch-intro">For years CSS could only style downwards. <code>:has()</code> lets an element look at what is inside it, and <code>@scope</code> fences a component's styles so they stop where you say.</p>
+
+<article class="tip">
+  <h3>Parent selector</h3>
+  <p><code>.card:has(img)</code> matches the card, not the image: the parent is styled by what it contains.</p>
+  <p class="why"><b>Why</b> Without <code>:has()</code> a card with a photo needs an extra class such as <code>.card--with-image</code>, added by hand or by script, and it goes stale when someone removes the photo. With it, the card picks its layout from its own content.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="child" data-class="none|hs-badge|hs-pic" data-labels="text only|+ badge|+ picture"></div>
+    <div class="stage">
+      <div class="hs-card">
+        <span class="hs-slot" data-target></span>
+        <div class="hs-txt"><b>Trail shoes</b><small>Light, grippy, waterproof</small></div>
+        <p class="hs-match"></p>
+      </div>
+    </div>
+    <figcaption>The chips give the card one extra child (a class stands in for a real <code>&lt;img&gt;</code>). The border, the two columns and the label at the bottom all come from <code>:has()</code> on the card.</figcaption>
+  </figure>
+  <pre><code class="css">/* a photo inside? two columns */
+.card:has(img) {
+  grid-template-columns: 72px 1fr;
+}
+/* a badge as a direct child? highlight */
+.card:has(&gt; .badge) {
+  border-color: deeppink;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>.card:has(img)</code> looks at any depth, so an avatar in the card's footer counts too. Add <code>&gt;</code> to check direct children only. <code>:has()</code> also looks sideways: <code>h2:has(+ p)</code> is a heading followed by a paragraph.</p>
+</article>
+
+<article class="tip">
+  <h3>Quantity query</h3>
+  <p><code>ul:has(&gt; li:nth-child(5))</code> matches only a list that has a 5th item, so a list can change layout by how many items it holds.</p>
+  <p class="why"><b>Why</b> A tag list that looks fine with 3 tags turns into a long column with 8. Without this you count items in script and add a class; with it the list switches to a compact grid by itself once it grows.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="list" data-class="hs-n3|hs-n5|hs-n8" data-labels="3 items|5 items|8 items"></div>
+    <div class="stage" data-target>
+      <ul class="hs-q hs-q3"><li class="box"></li><li class="box"></li><li class="box"></li></ul>
+      <ul class="hs-q hs-q5"><li class="box"></li><li class="box"></li><li class="box"></li><li class="box"></li><li class="box"></li></ul>
+      <ul class="hs-q hs-q8"><li class="box"></li><li class="box"></li><li class="box"></li><li class="box"></li><li class="box"></li><li class="box"></li><li class="box"></li><li class="box"></li></ul>
+    </div>
+    <figcaption>Each chip shows a real list with that many <code>&lt;li&gt;</code>. Same rule on all three: once a 5th item exists, the list goes to 3 columns.</figcaption>
+  </figure>
+  <pre><code class="css">/* 5 or more items: compact grid */
+ul:has(&gt; li:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+/* exactly 3 items */
+ul:has(&gt; li:nth-child(3):last-child) {
+  font-size: 1.25rem;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> It counts elements in the HTML, not what you can see: an item hidden with <code>display: none</code> still counts. That is why the chips here swap whole lists instead of hiding items.</p>
+</article>
+
+<article class="tip">
+  <h3><code>:has()</code> form validation</h3>
+  <p>Ask the card about the fields inside it: <code>:has(:user-invalid)</code>, <code>:not(:has(:invalid))</code>, <code>:has(:checked)</code>. The whole card reacts with no script.</p>
+  <p class="why"><b>Why</b> A red card border, a "Ready" badge and a section that opens used to need a script listening to every field, and the look broke whenever a field was added and the script wasn't updated. The browser already tracks each field's state; <code>:has()</code> lets the parent read it.</p>
+  <figure class="demo">
+    <div class="stage">
+      <div class="hs-form">
+        <div class="hs-head"><b>Create account</b><span class="hs-ready"></span></div>
+        <div class="hs-field"><label for="hs-mail">Email</label><input id="hs-mail" type="email" required autocomplete="off" placeholder="type in me"><small>Needs an @ and a domain</small></div>
+        <div class="hs-field"><label for="hs-name">Display name</label><input id="hs-name" type="text" required minlength="3" autocomplete="off" placeholder="3 or more letters"><small>At least 3 characters</small></div>
+        <label class="hs-check" for="hs-team"><input id="hs-team" type="checkbox"> Signing up a team</label>
+        <div class="hs-team hs-field"><label for="hs-tname">Team name (optional)</label><input id="hs-tname" type="text" autocomplete="off"></div>
+        <button class="hs-go" type="button">Create account</button>
+      </div>
+    </div>
+    <figcaption>Type <code>abc</code> in Email and press Tab: the card, the header and that label turn red. Fill both fields properly: the badge flips to Ready and the button turns green. Tick the box: a section opens.</figcaption>
+  </figure>
+  <pre><code class="css">/* a field the user got wrong: card goes red */
+.card:has(:user-invalid) {
+  border-color: crimson;
+}
+/* label comes first: only :has() reaches it */
+.field:has(:user-invalid) label {
+  color: crimson;
+}
+/* nothing invalid left */
+.card:not(:has(:invalid)) .badge::before {
+  content: "Ready";
+}
+/* box ticked: open the extra section */
+.card:has(#team:checked) .team {
+  display: grid;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>.card:has(:valid)</code> is not "all valid": it matches as soon as one field is valid. Ask "none invalid" with <code>:not(:has(:invalid))</code>. A <code>required</code> field inside a closed section still counts as invalid, which is why the team name here is optional.</p>
+</article>
+
+<article class="tip" data-needs="api: CSSScopeRule">
+  <h3><code>@scope</code> with a lower boundary</h3>
+  <p><code>@scope (.card) to (.content)</code> applies rules inside <code>.card</code> but stops at <code>.content</code>: a donut with a hole where other content goes.</p>
+  <p class="why"><b>Why</b> A rule like <code>.card p</code> also hits every paragraph in whatever is dropped into the card (a comment, a CMS article), so pasted text suddenly looks like your card caption. A lower boundary keeps the card's rules out of the slot.</p>
+  <figure class="demo">
+    <div class="pane" data-label=".card p · leaks into the slot" data-tone="bad"><div class="stage hs-leak">
+      <div class="hs-sc"><p>Card caption</p><div class="hs-content"><p>Pasted comment text</p></div></div>
+    </div></div>
+    <div class="pane" data-label="@scope … to (.content) · stops" data-tone="good"><div class="stage hs-donut">
+      <div class="hs-sc"><p>Card caption</p><div class="hs-content"><p>Pasted comment text</p></div></div>
+    </div></div>
+    <figcaption>The dashed box is <code>.content</code>, the lower boundary. Left: both paragraphs get the pink caption style. Right: the paragraph inside the boundary stays plain.</figcaption>
+  </figure>
+  <pre><code class="css">@scope (.card) to (.content) {
+  p {
+    color: deeppink;
+    text-transform: uppercase;
+  }
+}
+
+/* proximity: a p in .light inside .dark is black.
+   Same specificity, so the nearer root beats the later rule */
+@scope (.light) { p { color: black; } }
+@scope (.dark)  { p { color: white; } }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> In every major browser only since Firefox 146 (December 2025); older browsers skip the whole <code>@scope</code> block, so the right pane shows plain text. A fallback that works everywhere: <code>.card p:not(.card .content p)</code>. Proximity only breaks ties: a more specific selector still wins.</p>
+</article>
+</section>
     <section class="ch" id="cq" data-level="mod"><header><h2>Container Queries</h2></header>
-      <p class="planned">Planned: size queries · cqi units · style queries · missing container-type</p></section>
+<p class="ch-intro">Media queries ask how wide the window is. Container queries ask how wide the box around a component is, so one card fits a sidebar and a main column. The Responsive chapter borrowed the drag box as a container; here you make your own.</p>
+
+<article class="tip">
+  <h3>Size queries</h3>
+  <p><code>container-type: inline-size</code> turns a box into a container; <code>@container (min-width: …)</code> then styles its children by that box's width, not the window's.</p>
+  <p class="why"><b>Why</b> The same card in a narrow sidebar and a wide main column should look different, but <code>@media</code> only knows the window width, which is the same for both. You'd end up with <code>.card--sidebar</code> classes and have to remember which goes where.</p>
+  <figure class="demo" data-resize>
+    <div class="stage cq-vs">
+      <p class="cq-lab cq-lab-ok">@container (min-width: 180px) · each card reads its slot</p>
+      <div class="cq-page cq-byc">
+        <div class="cq-slot" data-slot="sidebar"><div class="cq-card"><i class="cq-pic"></i><div><b>Trail shoes</b><small>$89 · 4.8★</small></div></div></div>
+        <div class="cq-slot" data-slot="main"><div class="cq-card"><i class="cq-pic"></i><div><b>Trail shoes</b><small>$89 · 4.8★</small></div></div></div>
+      </div>
+      <p class="cq-lab cq-lab-no">@media (min-width: 700px) · both read the window</p>
+      <div class="cq-page cq-bym">
+        <div class="cq-slot" data-slot="sidebar"><div class="cq-card"><i class="cq-pic"></i><div><b>Trail shoes</b><small>$89 · 4.8★</small></div></div></div>
+        <div class="cq-slot" data-slot="main"><div class="cq-card"><i class="cq-pic"></i><div><b>Trail shoes</b><small>$89 · 4.8★</small></div></div></div>
+      </div>
+    </div>
+    <figcaption>Drag the corner. Top row: each card checks its own slot, so the sidebar card stays stacked while the main card goes side by side once its slot is 180px wide. Bottom row: dragging changes nothing, because <code>@media</code> only sees the browser window; both cards switch together when the window crosses 700px, even in a sidebar far too narrow for it. Below 360px the slots stack (the drag box is itself a container named <code>demo</code>).</figcaption>
+  </figure>
+  <pre><code class="css">.slot {
+  container-type: inline-size;
+}
+.card { display: grid; gap: 8px; }
+
+/* reads the slot: each card on its own */
+@container (min-width: 180px) {
+  .card { grid-template-columns: 64px 1fr; }
+}
+
+/* reads the window: every card at once */
+@media (min-width: 700px) {
+  .card { grid-template-columns: 64px 1fr; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A container can't query itself: inside <code>@container</code>, a rule that styles the container element measures the next container up, never its own size. That's why the card sits inside a <code>.slot</code> wrapper.</p>
+</article>
+
+<article class="tip">
+  <h3><code>cqi</code> units</h3>
+  <p><code>1cqi</code> is 1% of the nearest container's inline size (its width, in horizontal text). Set font sizes and spacing in <code>cqi</code> and a component scales with its slot.</p>
+  <p class="why"><b>Why</b> Text sized in <code>vw</code> follows the window, so a banner in a 300px sidebar gets desktop-sized text and overflows. <code>cqi</code> follows the box the banner sits in, and <code>clamp()</code> keeps it between a readable floor and a sensible ceiling.</p>
+  <figure class="demo" data-resize>
+    <div class="stage cq-flush">
+      <div class="cq-bw"><div class="cq-ban"><b>Weekend trail run</b><span>Saturday, 8 am · all levels</span><small class="cq-now"></small></div></div>
+    </div>
+    <figcaption>Drag the corner. Title and padding grow with the banner's own container. The label says which part of <code>clamp(1rem, 8cqi, 2rem)</code> is in charge: the floor below 12.5rem (200px) wide, the ceiling above 25rem (400px).</figcaption>
+  </figure>
+  <pre><code class="css">.slot { container-type: inline-size; }
+
+.banner {
+  padding: clamp(.75rem, 5cqi, 2rem);
+}
+.banner h2 {
+  /* 8% of the slot, never under 1rem or over 2rem */
+  font-size: clamp(1rem, 8cqi, 2rem);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>cqi</code> measures the nearest container <em>above</em> the element, so on the container itself it measures the next one up. With no container anywhere it falls back to the small viewport size, behaving like <code>svi</code>, so it quietly acts like a window unit.</p>
+</article>
+
+<article class="tip">
+  <h3>Style queries</h3>
+  <p><code>@container style(--variant: compact)</code> checks a custom property's value on the container instead of its size.</p>
+  <p class="why"><b>Why</b> Switching a card's look usually means modifier classes on the card and on each of its parts. With a style query you set one variable on any wrapper (even from a page theme) and every rule that cares checks it.</p>
+  <figure class="demo" data-sel=".wrap">
+    <div class="ctl" data-prop="--variant" data-values="default|compact|featured"></div>
+    <div class="stage cq-sqs">
+      <div class="cq-sq" data-target>
+        <div class="cq-sc"><i class="cq-pic"></i><div><b>Trail shoes</b><p>Light, grippy and waterproof.</p><span class="cq-buy">Add to cart</span></div></div>
+      </div>
+      <p class="cq-nosq">This browser ignores <code>style()</code> queries: the chips change nothing here.</p>
+    </div>
+    <figcaption>The chips set <code>--variant</code> on the wrapper only. <code>compact</code> drops the text and goes side by side; <code>featured</code> adds a ribbon and a pink frame.</figcaption>
+  </figure>
+  <pre><code class="css">.wrap { --variant: compact; }
+
+@container style(--variant: compact) {
+  .card { grid-template-columns: 48px 1fr; }
+  .card p { display: none; }
+}
+@container style(--variant: featured) {
+  .card { border-color: deeppink; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> In every major browser only since Firefox 151 (May 2026; Chrome 111, Safari 18), and there's no <code>@supports</code> test for it, so make the default look complete on its own: older browsers skip these blocks. Only custom properties can be queried so far, and the query reads the container, an ancestor, so set the variable on a wrapper, not on the card.</p>
+</article>
+
+<article class="tip">
+  <h3>Missing <code>container-type</code></h3>
+  <p>An <code>@container</code> rule needs an ancestor with <code>container-type</code>. Without one it never matches, and nothing tells you.</p>
+  <p class="why"><b>Why</b> No error appears anywhere: the card just keeps its narrow layout however wide it gets, and it looks as if the numbers in the query are wrong.</p>
+  <figure class="demo">
+    <div class="pane" data-label="no container-type · never matches" data-tone="bad"><div class="stage"><div class="cq-mw">
+      <div class="cq-mc"><i class="cq-pic"></i><div><b>Trail shoes</b><small>$89</small></div></div>
+    </div></div></div>
+    <div class="pane" data-label="container-type: inline-size · matches" data-tone="good"><div class="stage"><div class="cq-mw cq-ct">
+      <div class="cq-mc"><i class="cq-pic"></i><div><b>Trail shoes</b><small>$89</small></div></div>
+    </div></div></div>
+    <div class="pane" data-label="container in an inline-block · 0px wide" data-tone="bad"><div class="stage"><div class="cq-ib"><div class="cq-mw cq-ct">
+      <div class="cq-mc"><i class="cq-pic"></i><div><b>Trail shoes</b><small>$89</small></div></div>
+    </div></div></div></div>
+    <figcaption>Same card and same <code>@container (min-width: 200px)</code> rule in every pane. Right: an inline-block sizes to its content, but <code>inline-size</code> containment tells it the container has none, so the container is 0px wide (the red dashed line) and the card spills out.</figcaption>
+  </figure>
+  <pre><code class="css">/* no container above the card: never matches */
+@container (min-width: 200px) {
+  .card { grid-template-columns: 56px 1fr; }
+}
+
+/* fix: make an ancestor a container */
+.card-wrap {
+  container-type: inline-size;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A container's width can't come from its content. If it, or its parent, sizes to fit content (an inline-block, a float, a flex item that doesn't grow), it collapses to 0. Give that box a real width: a fixed or percentage <code>width</code> on the shrink-to-fit box, <code>flex: 1</code> when the container is the flex item, or a grid track. <code>container-type: size</code> also ignores content height, so it collapses to 0 tall unless you set a height.</p>
+</article>
+</section>
     <section class="ch" id="ly" data-level="mod"><header><h2>Layers &amp; Nesting</h2></header>
-      <p class="planned">Planned: @layer order · unlayered wins · nesting &amp; · revert-layer</p></section>
+<p class="ch-intro">Specificity Deep Dive showed how selectors fight. Cascade layers let you decide the winner by group instead, and nesting keeps a component's rules in one block.</p>
+
+<article class="tip">
+  <h3>@layer beats specificity</h3>
+  <p>Between two layers, the later layer wins, however heavy the selectors in the earlier one are.</p>
+  <p class="why"><b>Why</b> Without layers, one <code>#id</code> rule in a base file beats every class you write later, so you end up adding ids or <code>!important</code> to win. Put the base styles in an earlier layer and a plain <code>button</code> rule in a later layer overrides it.</p>
+  <figure class="demo">
+    <div class="pane" data-label="no layers · specificity decides" data-tone="bad"><div class="stage ly-stage"><ly-u id="ly-u1">button#buy</ly-u></div></div>
+    <div class="pane" data-label="@layer base, theme · order decides" data-tone="good"><div class="stage ly-stage"><ly-l id="ly-l1">button#buy</ly-l></div></div>
+    <figcaption>Same two rules in both panes: <code>#buy</code> blue (1,0,0), then <code>button</code> orange (0,0,1). On the right, <code>#buy</code> sits in layer <code>base</code> and <code>button</code> in the later layer <code>theme</code>.</figcaption>
+  </figure>
+  <pre><code class="css">/* first mention sets the order */
+@layer base, theme;
+
+@layer base {
+  /* (1,0,0) */
+  #buy { background: blue; }
+}
+@layer theme {
+  /* (0,0,1), later layer: wins */
+  button { background: orange; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Specificity still decides between two rules in the same layer. Layers only settle fights between different layers.</p>
+</article>
+
+<article class="tip">
+  <h3>Unlayered styles win</h3>
+  <p>Styles that are not in any layer beat every layered style, whatever the selectors.</p>
+  <p class="why"><b>Why</b> Put your own CSS in layers but leave a third-party stylesheet unlayered, and its bare <code>button</code> rule beats your <code>#buy</code>. Turn it around: import the library into a layer and your plain unlayered classes win without a fight.</p>
+  <figure class="demo">
+    <div class="pane" data-label="yours in @layer · library unlayered" data-tone="bad"><div class="stage ly-stage"><ly-p id="ly-p1">button#buy</ly-p></div></div>
+    <div class="pane" data-label="library in @layer · yours unlayered" data-tone="good"><div class="stage ly-stage"><ly-q id="ly-q1" class="ly-mine">button#buy.buy</ly-q></div></div>
+    <figcaption>Grey dashed = the library's look, blue = yours. Left: your <code>#buy</code> (1,0,0) is layered, the library's <code>button</code> (0,0,1) is not. Right: the library's <code>#buy</code> is layered, your <code>.buy</code> (0,1,0) is not.</figcaption>
+  </figure>
+  <pre><code class="css">/* library goes into a layer... */
+@import url(library.css) layer(library);
+
+/* ...so plain unlayered rules beat it */
+.buy { background: blue; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>!important</code> flips the layer order (Specificity Deep Dive showed it flipping the contest). A base layer's <code>!important</code> beats an <code>!important</code> in any later layer or in unlayered CSS, so a reset can lock a value against everything later in your stylesheets.</p>
+</article>
+
+<article class="tip">
+  <h3>Native nesting: the <code>&amp;</code> selector</h3>
+  <p>Write rules inside rules, as in Sass. <code>&amp;</code> stands for the parent selector, wherever you put it.</p>
+  <p class="why"><b>Why</b> A button's hover, its neighbours and its themed variant stay in one block, so renaming the class is one edit and nothing gets left behind in another part of the file. No build step needed.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="parent" data-class="none|ly-alt" data-labels="no class|.alt"></div>
+    <div class="stage ly-crumbs"><span class="ly-crumb">Home</span><span class="ly-crumb">Docs</span><span class="ly-crumb">CSS</span></div>
+    <figcaption>Hover a crumb for <code>&amp;:hover</code>. Every crumb after the first gets its <code>›</code> from <code>&amp; + &amp;</code>. The chip adds <code>.alt</code> to the parent for <code>.alt &amp;</code>.</figcaption>
+  </figure>
+  <pre><code class="css">.crumb {
+  background: lightblue;
+
+  /* .crumb + .crumb */
+  &amp; + &amp;::before { content: "›"; }
+  /* .alt .crumb */
+  .alt &amp; { background: plum; }
+  /* .crumb:hover — last, it ties with .alt &amp; */
+  &amp;:hover { background: orange; }
+  /* .crumb span: no &amp; needed */
+  span { font-weight: 700; }
+}
+/* &amp; scores like :is(), so
+   #a, .b { &amp; p {} } is (1,0,1) */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>&amp;</code> is a whole selector, not text: Sass's <code>&amp;__title</code> to build <code>.crumb__title</code> doesn't work. Bare element names like <code>span</code> nest without <code>&amp;</code> in current Chrome, Firefox and Safari; the first 2023 versions of Chrome and Safari needed <code>&amp; span</code>.</p>
+</article>
+
+<article class="tip">
+  <h3>revert-layer</h3>
+  <p><code>revert-layer</code> throws away this layer's value and falls back to the one from the layer before.</p>
+  <p class="why"><b>Why</b> A theme layer can switch one style off and get the base design back, without copying the base value. <code>revert</code> goes much further, back to the browser's built-in style, and <code>unset</code> / <code>initial</code> wipe the value completely.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="theme sets background" data-class="none|ly-k-rl|ly-k-r|ly-k-u|ly-k-i" data-labels="pink|revert-layer|revert|unset|initial"></div>
+    <div class="stage ly-stage"><mark class="ly-rv" data-target>&lt;mark&gt;</mark></div>
+    <figcaption>Layer <code>base</code> paints it green, the later layer <code>theme</code> pink. Each chip changes only the <code>theme</code> value. The browser's own style for <code>&lt;mark&gt;</code> is yellow.</figcaption>
+  </figure>
+  <pre><code class="css">@layer base, theme;
+@layer base {
+  mark { background: green; }
+}
+@layer theme {
+  mark { background: pink; }
+  /* back to base: green */
+  mark.plain { background: revert-layer; }
+  /* revert: browser yellow
+     unset, initial: transparent */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>unset</code> and <code>initial</code> look the same here because <code>background</code> isn't inherited. On an inherited property like <code>color</code>, <code>unset</code> takes the parent's value instead.</p>
+</article>
+</section>
     <section class="ch" id="gx" data-level="mod"><header><h2>Grid Next</h2></header>
-      <p class="planned">Planned: subgrid · align-content on block · masonry</p></section>
+<p class="ch-intro">The Grid chapter built single grids. These newer tools line up rows across separate cards, centre content in a plain block, and pack uneven tiles like bricks.</p>
+
+<article class="tip">
+  <h3>subgrid</h3>
+  <p><code>grid-template-rows: subgrid</code> lets a card use its parent grid's rows instead of making its own.</p>
+  <p class="why"><b>Why</b> Cards side by side each size their own title, text and button. One long title pushes that card's text and button lower, so the row looks ragged. With <code>subgrid</code> every card shares the same three rows, so the tallest title sets the height for all of them.</p>
+  <figure class="demo">
+    <div class="pane" data-label="own rows · ragged" data-tone="bad"><div class="stage"><div class="gx-cards">
+      <div class="gx-card"><b>Mug</b><p>Holds 350ml. Dishwasher safe.</p><i>Buy</i></div>
+      <div class="gx-card"><b>Stoneware travel mug with lid</b><p>Keeps tea hot.</p><i>Buy</i></div>
+    </div></div></div>
+    <div class="pane" data-label="grid-template-rows: subgrid" data-tone="good"><div class="stage"><div class="gx-cards gx-sub">
+      <div class="gx-card"><b>Mug</b><p>Holds 350ml. Dishwasher safe.</p><i>Buy</i></div>
+      <div class="gx-card"><b>Stoneware travel mug with lid</b><p>Keeps tea hot.</p><i>Buy</i></div>
+    </div></div></div>
+    <figcaption>Both cards span three rows of the outer grid. On the left each card stacks its parts from the top; on the right title, text and button rows line up across cards.</figcaption>
+  </figure>
+  <pre><code class="css">.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(160px, 1fr));
+}
+.card {
+  display: grid;
+  grid-row: span 3;            /* title, text, button */
+  grid-template-rows: subgrid; /* .cards' rows */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The card must span as many parent rows as it has parts (<code>grid-row: span 3</code>), or the extra parts pile into the last row and overlap. <code>subgrid</code> works in all current browsers (Baseline widely available since March 2026).</p>
+</article>
+
+<article class="tip">
+  <h3>align-content on a plain block</h3>
+  <p><code>align-content: center</code> now centres content vertically inside an ordinary block, with no flex or grid.</p>
+  <p class="why"><b>Why</b> Centring text in a fixed-height box used to mean turning it into a flex or grid container, which changes how the children lay out (margins stop collapsing, inline bits become items). Now one line does it and the children stay normal blocks.</p>
+  <figure class="demo">
+    <div class="pane" data-label="display: block" data-tone="bad"><div class="stage"><div class="gx-box"><b>Sale</b><span>ends Sunday</span></div></div></div>
+    <div class="pane" data-label="display: block; align-content: center" data-tone="good"><div class="stage"><div class="gx-box gx-ac"><b>Sale</b><span>ends Sunday</span></div></div></div>
+    <figcaption>Both boxes are 120px tall plain blocks with two block children.</figcaption>
+  </figure>
+  <pre><code class="css">.banner {
+  min-height: 120px;
+  align-content: center; /* no display: flex needed */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Blocks gained it in 2024 (Chrome and Edge 123, Firefox 125, Safari 17.4) and it has been Baseline widely available since October 2026. The box also becomes its own formatting context (like <code>display: flow-root</code>), so a child's top margin stays inside it instead of poking out; margins between the children still collapse. Older browsers leave the content at the top, which is a safe fallback. <code>@supports</code> can't detect it: the property already existed for flex and grid.</p>
+</article>
+
+<article class="tip" data-needs="display: grid-lanes">
+  <h3>Masonry with grid-lanes</h3>
+  <p><code>display: grid-lanes</code> drops each tile into whichever column is shortest, like a Pinterest wall, with no JavaScript.</p>
+  <p class="why"><b>Why</b> In a normal grid each row is as tall as its tallest tile, so short tiles leave holes under them. Grid lanes keeps the columns but drops the rows, so tiles stack tight. Until every browser has it, CSS multi-column gives a similar wall everywhere.</p>
+  <figure class="demo" data-resize>
+    <div class="stage gx-two">
+      <p class="gx-lbl gx-lbl-lanes">display: grid-lanes</p>
+      <div class="gx-lanes"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div>
+      <p class="gx-lbl">fallback: columns: 60px <span>· every browser</span></p>
+      <div class="gx-cols"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div>
+    </div>
+    <figcaption>Drag the corner. The top wall says whether your browser packs it or shows the plain-grid fallback. Numbers show the order: grid lanes fills across, columns fill downwards.</figcaption>
+  </figure>
+  <pre><code class="css">.wall {
+  display: grid;       /* fallback */
+  display: grid-lanes; /* if supported */
+  grid-template-columns:
+    repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+}
+/* or a multi-column fallback */
+@supports not (display: grid-lanes) {
+  .wall { display: block; columns: 160px; }
+  .wall > * { break-inside: avoid; margin-bottom: 1rem; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Still being finished: CSS Grid Level 3 is a draft, Safari 26.4+ ships it, and Chrome, Edge and Firefox have it only behind flags. Older articles show <code>grid-template-rows: masonry</code>, an earlier draft syntax. Multi-column reads down each column, so tiles 1, 2, 3 are not side by side.</p>
+</article>
+</section>
     <section class="ch" id="co" data-level="mod"><header><h2>Modern Colour</h2></header>
-      <p class="planned">Planned: oklch vs hsl · color-mix() · relative colour · light-dark()</p></section>
+<p class="ch-intro">Colour &amp; Backgrounds covered hex, rgb and hsl. Newer colour functions keep lightness honest, mix colours, build variants from one token and follow light or dark mode by themselves.</p>
+
+<article class="tip">
+  <h3>oklch vs hsl</h3>
+  <p><code>oklch(L C H)</code> is lightness, chroma (how colourful) and hue, measured the way eyes see them. HSL's lightness is just maths on red, green and blue.</p>
+  <p class="why"><b>Why</b> In HSL, yellow and blue at the same "50% lightness" look nothing alike: yellow glows, blue looks dark. A palette made by only changing the hue comes out uneven, and white text passes contrast on one colour but fails on the next. In OKLCH the same L looks close to equally light.</p>
+  <figure class="demo" data-sel=".swatch">
+    <div class="ctl" data-var="--l" data-min="50" data-max="80" data-unit="%" data-value="60"></div>
+    <div class="ctl" data-var="--hue" data-min="0" data-max="360" data-unit="deg" data-value="0"></div>
+    <div class="ctl" data-name="view" data-class="none|co-grey" data-labels="colour|greyscale"></div>
+    <div class="stage co-strip">
+      <span class="co-rl">hsl(H 100% L)</span>
+      <div class="co-row co-hsl"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i></div>
+      <span class="co-rl">oklch(L 0.085 H)</span>
+      <div class="co-row co-ok"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i></div>
+    </div>
+    <figcaption>Each row steps the hue 30° at a time, starting from <code>--hue</code>; both use the same L number. OKLCH looks calmer only because its chroma is kept low enough for every hue to fit the screen. Switch to greyscale: the HSL row turns into light and dark greys, the OKLCH row into nearly one grey.</figcaption>
+  </figure>
+  <pre><code class="css">/* same L: yellow glows, blue is dark */
+.a { background: hsl(60 100% 50%); }
+.b { background: hsl(240 100% 50%); }
+
+/* same L: both look equally light */
+.a { background: oklch(70% 0.1 100); }
+.b { background: oklch(70% 0.1 265); }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The hue numbers differ (yellow is about 110 in OKLCH, 60 in HSL). Chroma has no fixed maximum: past about 0.1, some hues at some lightnesses are outside what a normal screen can show, and the browser pulls them back to the nearest colour it can, so the row stops looking even. This demo uses 0.085, which fits every hue from L 50% to 80%.</p>
+</article>
+
+<article class="tip">
+  <h3>color-mix()</h3>
+  <p><code>color-mix(in oklch, A, B 30%)</code> blends two colours: here 70% of A and 30% of B.</p>
+  <p class="why"><b>Why</b> One brand token gives you a hover shade, a pale background tint and a see-through border without hand-picking new hex codes. Change the token and every variant follows.</p>
+  <figure class="demo" data-sel=".swatch">
+    <div class="ctl" data-var="--p" data-min="0" data-max="100" data-unit="%" data-value="40"></div>
+    <div class="stage co-mix">
+      <div class="co-sw"><i style="background:var(--co-brand)"></i><code>brand</code></div>
+      <div class="co-sw"><i class="co-tint"></i><code>+ white</code></div>
+      <div class="co-sw"><i class="co-shade"></i><code>+ black</code></div>
+      <div class="co-sw"><i class="co-edge"></i><code>+ transparent</code></div>
+      <div class="co-sw"><i class="co-by-srgb"></i><code>blue + yellow in srgb</code></div>
+      <div class="co-sw"><i class="co-by-ok"></i><code>blue + yellow in oklch</code></div>
+    </div>
+    <figcaption><code>--p</code> is how much of the second colour goes in. The last two mix the same blue and yellow: <code>srgb</code> averages the red, green and blue numbers and lands on a muddy grey, <code>oklch</code> travels round the colour wheel and stays vivid.</figcaption>
+  </figure>
+  <pre><code class="css">.btn:hover { /* shade */
+  background: color-mix(in oklch, var(--brand), black 20%);
+}
+.note { /* pale tint */
+  background: color-mix(in oklch, var(--brand), white 85%);
+}
+.card { /* see-through border */
+  border: 2px solid
+    color-mix(in srgb, var(--brand), transparent 60%);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The colour space matters most when you mix two different hues: <code>srgb</code> greys out in the middle, <code>oklch</code> keeps the colour. For tints and shades, <code>in oklab</code> or <code>in oklch</code> give the most even steps.</p>
+</article>
+
+<article class="tip" data-needs="color: oklch(from red l c h)">
+  <h3>Relative colour syntax</h3>
+  <p><code>oklch(from var(--brand) l c h)</code> takes a colour apart into channels you can change with <code>calc()</code>.</p>
+  <p class="why"><b>Why</b> "The brand colour, a bit lighter" or "the brand colour at 40% opacity" becomes one line that follows the token. With plain hex you'd store every variant as another hard-coded colour that goes stale when the brand changes.</p>
+  <figure class="demo" data-sel=".swatch">
+    <div class="ctl" data-var="--d" data-min="-0.2" data-max="0.2" data-step="0.02" data-value="0.1"></div>
+    <div class="stage co-mix">
+      <div class="co-sw"><i style="background:var(--co-brand)"></i><code>brand</code></div>
+      <div class="co-sw"><i class="co-rel co-rel-l"></i><code>calc(l + var(--d)) c h</code></div>
+      <div class="co-sw"><i class="co-rel co-rel-h"></i><code>l c calc(h + 180)</code></div>
+      <div class="co-sw"><i class="co-rel co-rel-a"></i><code>l c h / 40%</code></div>
+    </div>
+    <figcaption>All three variants start from the same <code>--brand</code>. The slider only moves the second: positive is lighter, negative darker.</figcaption>
+  </figure>
+  <pre><code class="css">.btn {
+  background: var(--brand);
+  &amp;:hover {
+    background: oklch(from var(--brand) calc(l + 0.1) c h);
+  }
+}
+.ring {
+  outline-color: oklch(from var(--brand) l c h / 40%);
+}
+.badge {
+  background: oklch(from var(--brand) l c calc(h + 180));
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Not Baseline widely available until about March 2027. A plain colour on the line before is <em>not</em> a fallback here: a line with <code>var()</code> is kept by every browser and fails later, so the property falls back to its default (transparent for <code>background</code>). Wrap it in <code>@supports (color: oklch(from red l c h))</code>. Also, <code>l</code> is a number from 0 to 1, so <code>l + 10%</code> is invalid.</p>
+</article>
+
+<article class="tip">
+  <h3>light-dark()</h3>
+  <p><code>light-dark(A, B)</code> gives colour A in a light colour scheme and B in a dark one.</p>
+  <p class="why"><b>Why</b> Dark mode used to mean writing every colour twice, once more inside a <code>prefers-color-scheme</code> media query. With <code>light-dark()</code> both values sit on one line and switch automatically, including inside a section you force to one scheme.</p>
+  <figure class="demo" data-sel=".panel">
+    <div class="ctl" data-prop="color-scheme" data-values="light|dark|light dark"></div>
+    <div class="stage">
+      <div class="co-ld" data-target><b>Order shipped</b><span>Arrives Tuesday.</span><i>Track</i></div>
+    </div>
+    <figcaption>Every colour in the panel is a <code>light-dark()</code> pair; the chips only change <code>color-scheme</code>. <code>light dark</code> follows your device setting, not this page's theme button.</figcaption>
+  </figure>
+  <pre><code class="css">:root { color-scheme: light dark; } /* required */
+
+.panel {
+  background: light-dark(white, #1e1e24);
+  color: light-dark(#1a1a1f, #ececf1);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Without a <code>color-scheme</code> on the element or an ancestor, <code>light-dark()</code> always picks the light value. Baseline widely available since November 2026; for older browsers put a plain colour on the line before.</p>
+</article>
+</section>
     <section class="ch" id="mo" data-level="mod"><header><h2>Motion Next</h2></header>
-      <p class="planned">Planned: @starting-style · allow-discrete · interpolate-size · @property · view transitions · scroll-driven</p></section>
+<p class="ch-intro">Motion that used to need JavaScript: fading in and out of <code>display: none</code>, sliding to <code>height: auto</code>, typed custom properties, whole-layout moves and scroll-linked animation. Builds on Transitions and Keyframe Animation.</p>
+
+<article class="tip" data-needs="api: CSSStartingStyleRule">
+  <h3>Animate in with <code>@starting-style</code></h3>
+  <p><code>@starting-style</code> gives an element a "before" style for its very first frame, so it can transition in when it appears.</p>
+  <p class="why"><b>Why</b> A transition blends an old value into a new one. An element that was <code>display: none</code>, or just added to the page, has no old value, so it is drawn straight in its final state: it pops in. <code>@starting-style</code> supplies the old value.</p>
+  <figure class="demo" data-slowmo>
+    <div class="ctl" data-name="card" data-class="none|mo-on" data-labels="hidden|shown"></div>
+    <div class="pane" data-label="transition only" data-tone="bad"><div class="stage mo-st"><p class="mo-card">Saved to your list</p></div></div>
+    <div class="pane" data-label="+ @starting-style" data-tone="good"><div class="stage mo-st mo-ss"><p class="mo-card">Saved to your list</p></div></div>
+    <figcaption>Click <b>shown</b>: without it the card pops in; with it, the card fades and slides up. Hiding snaps in both; the next tip fixes that.</figcaption>
+  </figure>
+  <pre><code class="css">.toast {
+  display: none;
+  transition: opacity .3s, translate .3s;
+}
+.toast.open { display: block; }
+
+/* after the rule: it adds no specificity */
+@starting-style {
+  .toast.open { opacity: 0; translate: 0 16px; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Browsers without it skip the block and show the element at once, so it is safe to add today. It only covers the way in.</p>
+</article>
+
+<article class="tip" data-needs="transition-behavior: allow-discrete">
+  <h3>Animate out with <code>allow-discrete</code></h3>
+  <p><code>transition-behavior: allow-discrete</code> lets <code>display</code> take part in a transition, so a fade-out finishes before <code>display: none</code> applies.</p>
+  <p class="why"><b>Why</b> <code>display</code> can't blend, only flip. Normally it flips to <code>none</code> the instant the class goes, so the element vanishes before its fade-out is seen. With <code>allow-discrete</code> it stays visible for the whole fade, then disappears.</p>
+  <figure class="demo" data-slowmo>
+    <div class="ctl" data-name="card" data-class="none|mo-on" data-labels="hidden|shown"></div>
+    <div class="pane" data-label="opacity, translate" data-tone="bad"><div class="stage mo-st mo-ss mo-fd"><p class="mo-card">Saved to your list</p></div></div>
+    <div class="pane" data-label="+ display allow-discrete" data-tone="good"><div class="stage mo-st mo-ss mo-fd mo-ad"><p class="mo-card">Saved to your list</p></div></div>
+    <figcaption>Both use <code>@starting-style</code>. Click <b>shown</b>, then <b>hidden</b>: only the <code>allow-discrete</code> card fades out.</figcaption>
+  </figure>
+  <pre><code class="css">.toast {
+  display: none;
+  opacity: 0;
+  transition: opacity .3s,
+    display .3s allow-discrete;
+}
+.toast.open {
+  display: block;
+  opacity: 1;
+}
+@starting-style {
+  .toast.open { opacity: 0; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Firefox accepts <code>allow-discrete</code> but doesn't animate <code>display</code> yet: the card fades in but still vanishes at once. A closing popover or dialog also needs <code>overlay .3s allow-discrete</code> to stay on top while it fades; <code>overlay</code> is Chromium-only so far.</p>
+</article>
+
+<article class="tip" data-needs="interpolate-size: allow-keywords">
+  <h3>Transition to <code>auto</code> with <code>interpolate-size</code></h3>
+  <p><code>interpolate-size: allow-keywords</code> lets sizes transition to and from <code>auto</code>, <code>min-content</code> and <code>fit-content</code>.</p>
+  <p class="why"><b>Why</b> Old pages rely on <code>height: auto</code> snapping, so browsers can't just start animating it. You opt in once, usually on <code>:root</code> (it is inherited), and then a plain <code>height: 0 → auto</code> accordion slides.</p>
+  <figure class="demo" data-slowmo>
+    <div class="ctl" data-name="panel" data-class="none|mo-open" data-labels="closed|open"></div>
+    <div class="pane" data-label="height: 0 → auto" data-tone="bad"><div class="stage mo-acc">
+      <div class="mo-head">Shipping</div><div class="mo-body"><p>Free over $50. Ships in 1–2 business days. Free returns within 30 days.</p></div></div></div>
+    <div class="pane" data-label="+ interpolate-size: allow-keywords" data-tone="good"><div class="stage mo-acc mo-is">
+      <div class="mo-head">Shipping</div><div class="mo-body"><p>Free over $50. Ships in 1–2 business days. Free returns within 30 days.</p></div></div></div>
+  </figure>
+  <pre><code class="css">:root { interpolate-size: allow-keywords; }
+
+.panel {
+  height: 0;
+  overflow: hidden;
+  transition: height .3s;
+}
+.panel.open { height: auto; }
+
+/* or one value at a time, no opt-in: */
+.panel.open { height: calc-size(auto, size); }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chromium only (Chrome, Edge) as of late 2026, <code>calc-size()</code> too. Elsewhere the panel just snaps, which still works. If the slide matters everywhere, use the <code>grid-template-rows: 0fr → 1fr</code> trick from Transitions.</p>
+</article>
+
+<article class="tip" data-needs="api: CSSPropertyRule">
+  <h3>Animate custom properties with <code>@property</code></h3>
+  <p><code>@property</code> registers a custom property with a type, such as <code>&lt;angle&gt;</code>, so the browser knows how to blend it.</p>
+  <p class="why"><b>Why</b> A normal custom property is just text to the browser, and text can't be halfway between two values, so it jumps. Once <code>--angle</code> is typed, a transition can glide it, and everything that uses it (here a <code>conic-gradient</code> ring) moves smoothly.</p>
+  <figure class="demo" data-animate>
+    <div class="pane" data-label="--mo-raw: plain custom property" data-tone="bad"><div class="stage mo-pies mo-raw"><span class="mo-pie">0 → 270°</span></div></div>
+    <div class="pane" data-label="--mo-angle: @property &lt;angle&gt;" data-tone="good"><div class="stage mo-pies mo-reg"><span class="mo-pie">0 → 270°</span></div></div>
+    <figcaption>Same <code>transition</code> on both. The plain property jumps to the end; the registered one fills the ring.</figcaption>
+  </figure>
+  <pre><code class="css">@property --angle {
+  syntax: "&lt;angle&gt;";
+  inherits: false;
+  initial-value: 0deg;
+}
+.ring {
+  background: conic-gradient(
+    #69db7c var(--angle), #eee 0);
+  transition: --angle 1.6s;
+}
+.ring.done { --angle: 270deg; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>syntax</code> and <code>inherits</code> are required, and so is <code>initial-value</code> unless the syntax is <code>"*"</code>; miss one and the rule is ignored. Without support both rings jump.</p>
+</article>
+
+<article class="tip" data-needs="api: ViewTransition">
+  <h3>View transitions</h3>
+  <p>A view transition snapshots the page, lets you change the DOM, then animates every element with a <code>view-transition-name</code> from its old box to its new one.</p>
+  <p class="why"><b>Why</b> Layout changes normally teleport: grid placement and <code>order</code> only switch, they never glide, so cards jump to their new spots and the eye loses track. A view transition glides them, even across a full reflow. Same page: one line of JS. Between pages: one CSS rule.</p>
+  <figure class="demo" data-vt>
+    <div class="ctl" data-name="layout" data-class="none|mo-big|mo-rev" data-labels="A B C|C expands|C B A"></div>
+    <div class="stage mo-vt"><p class="mo-tile mo-ta">A</p><p class="mo-tile mo-tb">B</p><p class="mo-tile mo-tc">C <small>Expanded: spans the row</small></p></div>
+    <figcaption>Each chip click runs inside <code>document.startViewTransition()</code>. Without support the cards just jump.</figcaption>
+  </figure>
+  <pre><code class="css">.a { view-transition-name: card-a; }
+.c { view-transition-name: card-c; }
+
+/* same page: one line of JS
+   document.startViewTransition(
+     () => grid.classList.toggle('big')); */
+
+/* between pages: CSS, on both pages */
+@view-transition { navigation: auto; }
+
+::view-transition-group(card-c) {
+  animation-duration: .5s;
+}
+/* C changes shape: fill its box */
+::view-transition-old(card-c),
+::view-transition-new(card-c) {
+  height: 100%;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Names must be unique on the page, or the transition is skipped. Same-page works in all current browsers; page-to-page (<code>@view-transition</code>) is Chrome, Edge and Safari, while Firefox is still working on it. Without support the change still happens, instantly.</p>
+</article>
+
+<article class="tip" data-needs="animation-timeline: scroll()">
+  <h3>Scroll-driven animations</h3>
+  <p><code>animation-timeline</code> swaps the clock for a scroll position: <code>scroll()</code> follows a scroller's progress, <code>view()</code> follows an element crossing it.</p>
+  <p class="why"><b>Why</b> Reading bars and reveal-on-scroll effects used to need scroll listeners firing on every frame, which can stutter. Here the browser ties the animation to the scroll itself: no JS, never out of step.</p>
+  <figure class="demo">
+    <div class="stage mo-feed"><div class="mo-bar"><i></i></div><p>Scroll this box ↓</p><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><p>End</p></div>
+    <figcaption>Top bar: <code>scroll()</code> progress. Boxes: <code>view()</code>, sliding in as each one enters.</figcaption>
+  </figure>
+  <pre><code class="css">@keyframes grow { from { scale: 0 1; } }
+@keyframes reveal {
+  from { opacity: 0; translate: -40px 0; }
+}
+
+.progress {
+  animation: grow linear both;
+  /* nearest scroller */
+  animation-timeline: scroll();
+}
+.item {
+  animation: reveal linear both;
+  animation-timeline: view();
+  /* only while it enters */
+  animation-range: entry;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Write <code>animation-timeline</code> after the <code>animation</code> shorthand, which resets it. Wrap both in <code>@supports (animation-timeline: scroll())</code>: without support the bar here stays empty and the boxes just show, instead of everything jumping to its last frame.</p>
+</article>
+</section>
     <section class="ch" id="ux" data-level="mod"><header><h2>UI Primitives</h2></header>
-      <p class="planned">Planned: anchor positioning · popover · field-sizing · text-wrap balance / pretty</p></section>
+<p class="ch-intro">Pieces of interface that used to need a JavaScript library: a tooltip that stays attached to its button, a popup that closes itself, a text box that grows as you type, and headings that break into even lines.</p>
+
+<article class="tip" data-needs="anchor-name: --a">
+  <h3>Anchor positioning</h3>
+  <p><code>anchor-name</code> marks an element as an anchor; <code>position-anchor</code> and <code>position-area</code> pin an absolutely positioned element to one of its sides.</p>
+  <p class="why"><b>Why</b> A tooltip used to need JavaScript to measure the button and reposition on every scroll and resize, or it drifted away. Now the browser keeps it attached, and <code>position-try-fallbacks</code> flips it to the other side when it would be cut off.</p>
+  <figure class="demo" data-sel=".tooltip">
+    <div class="ctl" data-prop="position-area" data-values="top|right|bottom|left|top span-right"></div>
+    <div class="ctl" data-name="button" data-class="none|ux-edge" data-labels="centred|at top edge"></div>
+    <div class="stage ux-anc"><span class="ux-btn">Share</span><span class="ux-tip" data-target>Copied</span></div>
+    <figcaption>Move the button to the top edge with <b>top</b> picked: there's no room above, so <code>flip-block</code> puts the tooltip below.</figcaption>
+  </figure>
+  <pre><code class="css">.share { anchor-name: --share; }
+
+.tooltip {
+  position: absolute;
+  position-anchor: --share;
+  position-area: top;
+  margin: 6px;
+  position-try-fallbacks: flip-block, flip-inline;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Put it inside <code>@supports (anchor-name: --a)</code>: without support the tooltip here just sits under the button in normal flow. Anchor names are global, so two buttons with the same name confuse it: the last one wins.</p>
+</article>
+
+<article class="tip" data-needs="selector(:popover-open)">
+  <h3><code>popover</code> and <code>::backdrop</code></h3>
+  <p>The HTML <code>popover</code> attribute plus a <code>popovertarget</code> button gives a working popup with no JavaScript. Style it with CSS, and the page behind it with <code>::backdrop</code>.</p>
+  <p class="why"><b>Why</b> Hand-made popups need code to open, close on Esc, close on an outside click, and a <code>z-index</code> fight to stay on top, and they still get clipped by an <code>overflow: hidden</code> parent. A popover opens in the <strong>top layer</strong>, above every <code>z-index</code>, and light-dismisses itself.</p>
+  <figure class="demo">
+    <div class="stage ux-pp">
+      <button type="button" class="ux-open" popovertarget="ux-pop">Open popover</button>
+      <div id="ux-pop" class="ux-pop" popover>
+        <p><b>Top layer</b><br>This box sits inside a demo with <code>overflow: hidden</code>, yet nothing clips it. Press Esc or click outside to close.</p>
+        <button type="button" class="ux-open" popovertarget="ux-pop" popovertargetaction="hide">Close</button>
+      </div>
+    </div>
+  </figure>
+  <pre><code class="css">/* &lt;button popovertarget="menu"&gt;Menu&lt;/button&gt;
+   &lt;div id="menu" popover&gt;…&lt;/div&gt; */
+
+[popover] {
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+[popover]::backdrop {
+  background: rgb(0 0 0 / .3);
+  backdrop-filter: blur(2px);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>popover</code> (same as <code>"auto"</code>) light-dismisses; <code>popover="manual"</code> only closes from its button or script (no Esc, no outside click). Older browsers ignore the attribute and show the box inline. To fade it in and out, add <code>@starting-style</code> and <code>allow-discrete</code> from Motion Next.</p>
+</article>
+
+<article class="tip" data-needs="field-sizing: content">
+  <h3><code>field-sizing: content</code></h3>
+  <p><code>field-sizing: content</code> sizes a textarea, input or select to fit what's typed in it, instead of a fixed number of rows or characters.</p>
+  <p class="why"><b>Why</b> A fixed textarea shows two lines and hides the rest behind a small scrollbar, so people can't reread what they wrote. Auto-grow used to need JS measuring the text on every keystroke.</p>
+  <figure class="demo">
+    <div class="pane" data-label="default (fixed)" data-tone="bad"><div class="stage ux-fs">
+      <label>Name <input value="Ada"></label>
+      <label>Note <textarea rows="2">Please leave it at the side door.
+The front bell is broken, so knock twice.
+Thanks!</textarea></label></div></div>
+    <div class="pane" data-label="field-sizing: content" data-tone="good"><div class="stage ux-fs ux-grow">
+      <label>Name <input value="Ada"></label>
+      <label>Note <textarea rows="2">Please leave it at the side door.
+The front bell is broken, so knock twice.
+Thanks!</textarea></label></div></div>
+    <figcaption>Type in both. With <code>field-sizing</code> the input widens and the textarea grows with each new line.</figcaption>
+  </figure>
+  <pre><code class="css">textarea, input {
+  field-sizing: content;
+}
+input {
+  min-width: 8ch;
+  max-width: 100%;
+}
+textarea {
+  width: 100%; /* only height grows */
+  min-height: 3lh;
+  max-height: 12lh; /* then scrolls */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A fixed <code>height</code> brings back the fixed size; limit growth with <code>min-</code>/<code>max-</code> sizes instead. Browsers without it keep the default size, so give the textarea a sensible <code>rows</code> anyway.</p>
+</article>
+
+<article class="tip" data-needs="text-wrap: pretty">
+  <h3><code>text-wrap: balance</code> and <code>pretty</code></h3>
+  <p><code>balance</code> evens out the lines of a short block, like a heading. <code>pretty</code> avoids a lonely last word in a paragraph.</p>
+  <p class="why"><b>Why</b> Normal wrapping packs each line as full as it can, so a heading can end with one short word on a line of its own, and a paragraph with a lone last word (an orphan). Both look accidental and slow down reading.</p>
+  <figure class="demo" data-resize>
+    <div class="stage ux-tw">
+      <small>text-wrap: wrap</small><b class="ux-wrap">Fixing the layout bugs that keep breaking your pages on phones</b>
+      <small>text-wrap: balance</small><b class="ux-bal">Fixing the layout bugs that keep breaking your pages on phones</b>
+      <small>text-wrap: wrap</small><p class="ux-wrap">Normal wrapping fills each line as far as it can. That often leaves the last line of a paragraph holding one short word on its own, which looks wrong.</p>
+      <small>text-wrap: pretty</small><p class="ux-pretty">Normal wrapping fills each line as far as it can. That often leaves the last line of a paragraph holding one short word on its own, which looks wrong.</p>
+    </div>
+  </figure>
+  <pre><code class="css">h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>balance</code> works everywhere but only on short blocks (a few lines), so keep it to headings and captions. <code>pretty</code> is Chrome, Edge and Safari; Firefox ignores it and wraps normally, which is harmless.</p>
+</article>
+</section>
 
     <!-- L5 Toolbox -->
     <section class="ch" id="dt" data-level="tool"><header><h2>DevTools Tricks</h2></header>

@@ -136,7 +136,8 @@ pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;pa
 .demo-note{padding:0 20px 14px;font-size:.85rem;color:var(--muted);margin:0}
 
 /* resize: user drags the right edge; width shown live */
-.resize-box{resize:horizontal;overflow:auto;min-width:200px;max-width:100%;border:2px dashed var(--line);border-radius:8px;padding:10px;background:var(--surface)}
+/* named size container: responsive demos use @container demo (…) and cqi, since @media and vw only see the window */
+.resize-box{container:demo / inline-size;resize:horizontal;overflow:auto;min-width:200px;max-width:100%;border:2px dashed var(--line);border-radius:8px;padding:10px;background:var(--surface)}
 .resize-w{font:500 .75rem/1 var(--f-mono);color:var(--muted)}
 
 /* ---------- stage helpers lessons can reuse ---------- */
@@ -337,3 +338,928 @@ sel-tag{background:var(--box-1);--sel-w:"p wins · 0,0,1"}
 /* Play: bar shown → scrolled away → back, twice */
 @keyframes un-bar{0%,12%{height:34px}38%,62%{height:0}88%,100%{height:34px}}
 .is-playing .un-url{animation:un-bar calc(3200ms * var(--speed)) ease-in-out 2}
+
+/* ch: fx */
+/* justify vs align: small boxes and a fixed height leave free space on both axes */
+.fx-axis{display:flex;gap:8px;height:200px}
+.fx-axis .box{min-width:32px;min-height:32px;padding:4px}
+
+/* flex 1 / auto / none: dashed frame shows the container's leftover space */
+.fx-row{display:flex;gap:6px;padding:4px;border-radius:6px;outline:2px dashed var(--muted);outline-offset:-2px}
+.fx-i{padding:8px 6px;border-radius:6px;background:var(--box-4);color:var(--box-ink);font:700 12px/1.3 var(--f-mono);text-align:center}
+.fx-i:nth-child(2){background:var(--box-2)} .fx-i:nth-child(3){background:var(--box-3)}
+.fx-f1>.fx-i{flex:1} .fx-fa>.fx-i{flex:auto} .fx-fn>.fx-i{flex:none}
+
+/* min-width: 0. Body wraps the name: overflow on the item itself would already zero its minimum */
+.fx-clip{overflow:hidden}
+.fx-file{display:flex;align-items:center;gap:8px;width:160px;max-width:100%;padding:6px;border:2px solid var(--ink);border-radius:8px;background:var(--surface)}
+.fx-ico{flex:none;padding:8px 6px;border-radius:5px;background:var(--box-1);color:var(--box-ink);font:700 10px/1 var(--f-mono);font-style:normal}
+.fx-body{flex:1;line-height:1.3}
+.fx-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12px/1.3 var(--f-mono);color:var(--ink)}
+.fx-body small{font:500 11px/1.3 var(--f-mono);color:var(--muted)}
+.fx-del{flex:none;padding:8px;border-radius:5px;background:var(--accent);color:var(--on-accent);font:700 11px/1 var(--f-mono)}
+
+/* margin auto push */
+.fx-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border-radius:8px;background:var(--sunk)}
+.fx-nav>span{padding:8px;border-radius:6px;background:var(--surface);color:var(--ink);font:600 11px/1 var(--f-mono)}
+.fx-nav>.fx-logo{background:var(--box-5);color:var(--box-ink)}
+.fx-nav>.fx-login{background:var(--accent);color:var(--on-accent)}
+
+/* gap vs margins: fixed 200px so both panes wrap at any width */
+.fx-tags{display:flex;flex-wrap:wrap;width:200px;max-width:100%;border-radius:4px;outline:2px dashed var(--muted);outline-offset:3px}
+.fx-tag{padding:6px 10px;border-radius:999px;background:var(--box-3);color:var(--box-ink);font:600 12px/1 var(--f-mono)}
+.fx-mg>.fx-tag+.fx-tag{margin-left:10px}
+.fx-gap{gap:10px}
+
+/* ch: gr */
+/* shared: stage clips overflow so a blown-out grid can't paint over the next pane */
+.gr-clip{overflow:hidden}
+
+/* fr vs %: grid sits 48px short of the stage edge so the overflow (2 × max gap) stays in view */
+.gr-fr{display:grid;gap:var(--gap);margin-right:48px;border-radius:4px;outline:2px dashed var(--ink);outline-offset:3px}
+.gr-pct{grid-template-columns:25% 25% 50%}
+.gr-frs{grid-template-columns:1fr 1fr 2fr}
+.gr-c{padding:10px 4px;border-radius:6px;background:var(--box-4);color:var(--box-ink);font:700 11px/1 var(--f-mono);font-style:normal;text-align:center}
+.gr-c:nth-child(2){background:var(--box-2)} .gr-c:nth-child(3){background:var(--box-3)}
+
+/* auto-fit minmax: grid reacts to its own width, so no container query needed */
+.gr-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr))}
+
+/* auto-fit vs auto-fill */
+.gr-af{display:grid;gap:6px;border-radius:4px;outline:2px dashed var(--muted);outline-offset:3px}
+.gr-fill{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+.gr-fit{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+
+/* template areas: columns come from the areas string, sized by grid-auto-columns */
+.gr-areas{display:grid;gap:6px;grid-auto-columns:minmax(0,1fr);min-height:220px}
+.gr-areas>b{display:grid;place-items:center;min-height:36px;padding:6px;border-radius:6px;color:var(--box-ink);font:700 12px/1 var(--f-mono)}
+.gr-h{grid-area:head;background:var(--box-4)} .gr-m{grid-area:main;background:var(--box-3)}
+.gr-s{grid-area:side;background:var(--box-2)} .gr-f{grid-area:foot;background:var(--box-5)}
+
+/* minmax(0, 1fr): fixed 160px grid so the blow-out (and notes column) stays in view at any width */
+.gr-blow{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:160px;border-radius:4px;outline:2px dashed var(--ink);outline-offset:3px}
+.gr-blow.gr-safe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.gr-cell{padding:8px;border-radius:6px;background:var(--box-4);color:var(--box-ink);font:600 12px/1.3 var(--f-mono)}
+.gr-cell+.gr-cell{background:var(--box-2)}
+.gr-url{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ch: tr */
+/* easing race: each lane is a size container, so the dot travels the lane width (fits 360px). Dashed line = finish; the 14% right padding leaves room for the ~11% overshoot */
+.tr-race{display:grid;gap:8px}
+.tr-lane{position:relative;container-type:inline-size;padding-right:14%}
+.tr-lane::after{content:"";position:absolute;top:0;bottom:0;right:14%;border-right:2px dashed var(--muted)}
+.tr-lane span{display:block;font:600 11px/1.4 var(--f-mono);color:var(--muted)}
+.tr-dot{display:block;width:26px;height:26px;border-radius:50%;background:var(--box-1);
+  transition:transform calc(1400ms * var(--speed)) var(--ease,ease)}
+.tr-lane:nth-child(2) .tr-dot{background:var(--box-2)} .tr-lane:nth-child(3) .tr-dot{background:var(--box-3)}
+.tr-lane:nth-child(4) .tr-dot{background:var(--box-4)} .tr-lane:nth-child(5) .tr-dot{background:var(--box-5)}
+.is-playing .tr-dot{transform:translateX(calc(100cqi - 100%))}
+
+/* left vs transform: same path, same timing; rail is the container for cqi */
+.tr-rail{position:relative;height:44px;margin-bottom:10px;container-type:inline-size;border-radius:8px;background:var(--sunk)}
+.tr-car{position:absolute;top:6px;left:0;width:84px;height:32px;display:grid;place-items:center;border-radius:6px;
+  background:var(--box-4);color:var(--box-ink);font:700 11px/1 var(--f-mono)}
+.tr-left .tr-car{transition:left calc(1200ms * var(--speed)) ease-in-out}
+.is-playing .tr-left .tr-car{left:calc(100% - 84px)}
+.tr-tf .tr-car{background:var(--box-3);transition:transform calc(1200ms * var(--speed)) ease-in-out}
+.is-playing .tr-tf .tr-car{transform:translateX(calc(100cqi - 100%))}
+.tr-pipe{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font:600 11px/1 var(--f-mono);color:var(--muted)}
+.tr-pipe b,.tr-pipe s{padding:5px 8px;border-radius:999px;border:1px solid currentColor;font-weight:700}
+.tr-pipe s{border-style:dashed;opacity:.7}
+.tr-left .tr-pipe b{color:var(--bad)} .tr-tf .tr-pipe b{color:var(--good)}
+
+/* hover in vs out: chip adds .tr-on to the stage; box colours stay readable with --box-ink in both themes */
+.tr-hv{display:grid;justify-items:center;align-content:center;gap:10px}
+.tr-btn{position:relative;isolation:isolate;overflow:hidden;padding:12px 22px;border-radius:999px;
+  background:var(--box-4);color:var(--box-ink);font:700 14px/1 var(--f-mono)}
+.tr-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--box-5);transform:scaleX(0);transform-origin:left}
+.tr-on .tr-btn::before{transform:scaleX(1)}
+.tr-note{font:600 11px/1.3 var(--f-mono);color:var(--muted)}
+/* a: transition only on the hovered state, so leaving snaps */
+.tr-on.tr-a .tr-btn::before{transition:transform calc(300ms * var(--speed)) ease-out}
+/* b: base rule times the way out, hovered rule the way in */
+.tr-b .tr-btn::before{transition:transform calc(800ms * var(--speed)) ease-in-out}
+.tr-on.tr-b .tr-btn::before{transition-duration:calc(300ms * var(--speed))}
+
+/* height: auto vs 0fr → 1fr accordion; chip adds .tr-open to the stage */
+.tr-acc{min-height:190px}
+.tr-head{padding:10px 12px;border-radius:8px 8px 0 0;background:var(--box-4);color:var(--box-ink);font:700 13px/1.2 var(--f-mono)}
+.tr-head::after{content:" ▸"}
+.tr-open .tr-head::after{content:" ▾"}
+.tr-body{border:2px solid var(--box-4);border-top:0;border-radius:0 0 8px 8px;background:var(--surface)}
+.tr-body>div{overflow:hidden}
+.tr-body p{margin:0;padding:10px 12px;font-size:14px;line-height:1.5}
+.tr-h .tr-body>div{height:0;transition:height calc(600ms * var(--speed)) ease}
+.tr-open.tr-h .tr-body>div{height:auto}
+.tr-g .tr-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows calc(600ms * var(--speed)) ease}
+.tr-open.tr-g .tr-body{grid-template-rows:1fr}
+
+/* ch: rs */
+/* resize demos query the drag box (container "demo") with cqi / @container: @media and vw only see the window */
+.rs-tag{display:block;font:600 11px/1.4 var(--f-mono);color:var(--muted)}
+.rs-h{margin:2px 0 14px;font-family:var(--f-display);font-weight:800;line-height:1.1;color:var(--ink)}
+.rs-fixed{font-size:2.5rem}
+.rs-fluid{margin-bottom:0;font-size:clamp(1.25rem, .5rem + 6cqi, 2.5rem)}
+
+/* mobile-first: label shows which rule is active */
+.rs-rule{margin:0 0 10px;font:600 12px/1.3 var(--f-mono);color:var(--accent)}
+.rs-rule::before{content:"base CSS: 1 column"}
+.rs-cards{display:grid;gap:8px}
+@container demo (min-width: 220px){
+  .rs-cards{grid-template-columns:1fr 1fr}
+  .rs-rule::before{content:"min-width: 220px → 2 columns"}
+}
+@container demo (min-width: 420px){
+  .rs-cards{grid-template-columns:1fr 1fr 1fr}
+  .rs-rule::before{content:"min-width: 420px → 3 columns"}
+}
+
+/* aspect-ratio: capped so 16:9 stays a sensible height on desktop */
+.rs-video{display:grid;place-items:center;width:100%;max-width:400px;border-radius:8px;
+  background:linear-gradient(135deg,var(--box-4),var(--box-5));color:var(--box-ink);font-size:28px}
+.rs-below{max-width:400px;margin:8px 0 0;padding:8px 10px;border-radius:6px;background:var(--box-2);color:var(--box-ink);font:600 12px/1.3 var(--f-mono)}
+
+/* object-fit: slot is taller than the 2:1 picture; --sunk shows through the contain bands */
+.rs-photo{display:block;width:200px;max-width:100%;height:170px;margin-inline:auto;border-radius:6px;outline:2px dashed var(--muted);background:var(--sunk)}
+
+/* ch: ps */
+/* position values: frame has contain: layout so "fixed" pins to it; inner scroller is position: relative so "absolute" scrolls away */
+.ps-frame{contain:layout;padding:0;overflow:hidden}
+.ps-scroll{position:relative;height:190px;overflow:auto;padding:8px 12px}
+.ps-row{margin:0 0 6px;padding:6px 10px;border-radius:6px;background:var(--sunk);color:var(--muted);font:500 .78rem/1.2 var(--f-mono)}
+.ps-me{z-index:1;top:16px;width:min(190px,70%);margin-bottom:6px;padding:10px;border-radius:6px;background:var(--box-1);color:var(--box-ink);
+  font:700 .78rem/1.2 var(--f-mono);box-shadow:0 0 0 2px var(--surface)}
+
+/* containing block: badge corner shows which box it measured from */
+.ps-card{width:150px;max-width:70%;height:84px;margin:36px 0 0 12px;padding:10px;border-radius:8px;background:var(--box-4);color:var(--box-ink);font:700 .8rem/1 var(--f-mono)}
+.ps-badge{position:absolute;top:0;right:0;padding:5px 8px;border-radius:6px;background:var(--accent);color:var(--on-accent);font:700 .7rem/1 var(--f-mono)}
+
+/* sticky vs overflow: the wrapper's overflow is set inline per pane */
+.ps-sc{height:170px;overflow:auto;border-radius:8px;background:var(--surface);outline:1px solid var(--line)}
+.ps-wrap{margin:8px;border-radius:10px;border:2px solid var(--box-4)}
+.ps-wrap .ps-row{margin:6px 8px}
+.ps-head{position:sticky;top:0;margin:0;padding:8px 10px;background:var(--box-4);color:var(--box-ink);font:700 .8rem/1.2 var(--f-mono)}
+
+/* inset: overlay over a card */
+.ps-host{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-content:center;max-width:240px;min-height:120px;padding:14px;border-radius:8px;outline:2px dashed var(--muted);outline-offset:-2px}
+.ps-ov{position:absolute;display:grid;place-items:center;border-radius:8px;border:2px solid var(--accent);
+  background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--ink);font:700 .8rem/1 var(--f-mono);padding:6px}
+.ps-ov span{padding:4px 7px;border-radius:5px;background:var(--surface)}
+
+/* ch: st */
+/* z-index needs position: B is relative, so it paints over a static A */
+.st-a,.st-b{width:150px;max-width:72%;height:76px;padding:8px;border-radius:8px;box-shadow:0 0 0 2px var(--surface);color:var(--box-ink);font:700 .74rem/1.25 var(--f-mono)}
+.st-a{z-index:10;background:var(--box-4)}
+.st-b{position:relative;margin:-46px 0 0 auto;display:flex;align-items:flex-end;justify-content:flex-end;text-align:right;background:var(--box-2)}
+
+/* z-index 9999 still loses. Classes land on the stage: st-op | st-tf | st-iso | st-pz (parent's trigger), st-boom (exploded drawing).
+   Live boxes and the drawing share one geometry (% of the scene width) so the cross-fade lines up. */
+.st-trap{--st-ctx:"parent: no stacking context";--st-d:calc(600ms * var(--speed))}
+.st-trap.st-op{--st-ctx:"parent: opacity: .99 \2192  stacking context"}
+.st-trap.st-tf{--st-ctx:"parent: transform: scale(1) \2192  stacking context"}
+.st-trap.st-iso{--st-ctx:"parent: isolation: isolate \2192  stacking context"}
+.st-trap.st-pz{--st-ctx:"parent: position: relative; z-index: 0 \2192  stacking context"}
+.st-op .st-par{opacity:.99}
+.st-tf .st-par{transform:scale(1)}
+.st-iso .st-par{isolation:isolate}
+.st-pz .st-par{position:relative;z-index:0}
+
+.st-view{display:grid}
+.st-view>*{grid-area:1/1}
+.st-live{position:relative;height:150px;transition:opacity var(--st-d),visibility var(--st-d)}
+.st-par{width:58%;height:116px;border-radius:8px;background:var(--box-4);color:var(--box-ink)}
+.st-par>b{display:block;height:26px;padding:6px 8px;font:700 .72rem/14px var(--f-mono)}
+:is(.st-op,.st-tf,.st-iso,.st-pz) .st-par{outline:2px dashed var(--accent);outline-offset:3px}
+.st-kid{position:relative;z-index:9999;width:116%;height:60px;margin:26px 0 0 14%;padding:6px 8px;border-radius:8px;
+  background:var(--box-1);color:var(--box-ink);font:700 .7rem/1.3 var(--f-mono);box-shadow:0 0 0 2px var(--surface)}
+.st-sib{position:absolute;z-index:1;left:52%;right:0;top:24px;height:120px;padding:6px 8px;border-radius:8px;display:flex;align-items:flex-end;justify-content:flex-end;text-align:right;
+  background:var(--box-3);color:var(--box-ink);font:700 .7rem/1.3 var(--f-mono);box-shadow:0 0 0 2px var(--surface)}
+
+.st-ctx{margin:10px 0 2px;font:500 .78rem/1.3 var(--f-mono);color:var(--muted)}
+.st-ctx::before{content:var(--st-ctx)}
+.st-verdict{margin:0;font:800 1.05rem/1.3 var(--f-mono)}
+.st-win{color:var(--good)}
+.st-lose{color:var(--bad);display:none}
+:is(.st-op,.st-tf,.st-iso,.st-pz) .st-win{display:none}
+:is(.st-op,.st-tf,.st-iso,.st-pz) .st-lose{display:inline}
+
+/* exploded drawing: separate empty planes + a flat stacking-order key; never the live boxes */
+.st-view{max-width:320px}
+.st-x{position:relative;height:150px;perspective:900px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--st-d),visibility var(--st-d)}
+.st-boom .st-x{opacity:1;visibility:visible;height:170px}
+.st-boom .st-live{opacity:0;visibility:hidden}
+.st-x-note{position:absolute;top:-4px;left:0;z-index:1;font:600 .66rem/1 var(--f-mono);color:var(--muted)}
+.st-x-scene{position:absolute;inset:0;transform-style:preserve-3d;transition:transform var(--st-d)}
+.st-boom .st-x-scene{transform:translate(-21%,30px) rotateX(58deg) rotateZ(-20deg) scale(.56)}
+.st-x-scene>i{position:absolute;border-radius:8px;box-shadow:0 0 0 2px color-mix(in srgb,var(--box-ink) 40%,transparent);
+  transform:translateZ(0);transition:transform var(--st-d),opacity var(--st-d)}
+.st-x-par{left:0;top:0;width:58%;height:116px;background:var(--box-4)}
+.st-x-kid{left:8.12%;top:52px;width:67.28%;height:60px;background:var(--box-1)}
+.st-x-sib{left:52%;right:0;top:24px;height:120px;background:var(--box-3)}
+.st-x-lid{left:-8px;top:-8px;width:calc(75.4% + 16px);height:132px;opacity:0;outline:3px dashed var(--accent);outline-offset:-3px;
+  background:color-mix(in srgb,var(--accent) 22%,transparent)}
+/* not trapped: child highest, sibling between */
+.st-boom .st-x-kid{transform:translateZ(76px)}
+.st-boom .st-x-sib{transform:translateZ(38px)}
+/* trapped: child stays just above its parent, under the group's lid; the sibling floats over the whole group */
+.st-boom:is(.st-op,.st-tf,.st-iso,.st-pz) .st-x-kid{transform:translateZ(18px)}
+.st-boom:is(.st-op,.st-tf,.st-iso,.st-pz) .st-x-lid{opacity:1;transform:translateZ(36px)}
+.st-boom:is(.st-op,.st-tf,.st-iso,.st-pz) .st-x-sib{transform:translateZ(76px)}
+
+/* key: paint order top to bottom; the group box appears only when trapped */
+.st-x-key{position:absolute;right:0;top:14px;width:40%;display:flex;flex-direction:column;gap:5px;font:700 .68rem/1.2 var(--f-mono);color:var(--ink)}
+.st-x-key>b{font-weight:500;color:var(--muted)}
+.st-k{display:block;padding:4px 6px;border-radius:5px;border-left:10px solid var(--box-1);background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.st-k-sib{order:2;border-left-color:var(--box-3)}
+.st-k-kid{order:1}
+.st-k-par{order:3;border-left-color:var(--box-4)}
+.st-k-grp{display:contents}
+:is(.st-op,.st-tf,.st-iso,.st-pz) .st-k-sib{order:1}
+:is(.st-op,.st-tf,.st-iso,.st-pz) .st-k-grp{order:2;display:flex;flex-direction:column;gap:5px;padding:4px;border:2px dashed var(--accent);border-radius:7px}
+:is(.st-op,.st-tf,.st-iso,.st-pz) .st-k-grp::before{content:"parent's group";color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.st-live,.st-x,.st-x-scene,.st-x-scene>i{transition:none}}
+
+/* isolation: blob with z-index -1; the dashed spot marks where it should show */
+.st-card{position:relative;width:200px;max-width:100%;height:110px;padding:12px;border-radius:10px;background:var(--box-4);color:var(--box-ink);font:500 .78rem/1.4 var(--f-mono)}
+.st-card b{display:block;font-size:1rem}
+.st-blob,.st-spot{position:absolute;right:14px;bottom:10px;width:64px;height:64px;border-radius:50%}
+.st-blob{z-index:-1;background:var(--box-2)}
+.st-spot{outline:2px dashed var(--box-ink);outline-offset:-2px}
+
+/* ch: sh */
+/* shadow colour: always-dark ink; stronger in dark themes so it still shows */
+#sh{--sh-k:24%;--sh-c:color-mix(in srgb,var(--box-ink) var(--sh-k),transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sh{--sh-k:70%}}
+:root[data-theme="dark"] #sh{--sh-k:70%}
+/* pale "desk" so dark shadows read in both themes */
+.sh-desk{background-color:color-mix(in srgb,var(--box-4) 45%,var(--surface))}
+
+/* layered box-shadow: both cards scale from --e */
+.sh-pair{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;padding:28px 12px 36px}
+.sh-card{display:grid;place-items:center;width:96px;height:80px;border-radius:10px;background:var(--surface);color:var(--ink);font:700 .8rem/1 var(--f-mono)}
+.sh-one{box-shadow:0 var(--e) calc(var(--e) * 2) color-mix(in srgb,var(--box-ink) calc(var(--sh-k) * 1.4),transparent)}
+.sh-layer{box-shadow:
+  0 1px 2px color-mix(in srgb,var(--box-ink) calc(var(--sh-k) * 1.4),transparent),
+  0 calc(var(--e) / 4) calc(var(--e) / 2) color-mix(in srgb,var(--box-ink) calc(var(--sh-k) * .8),transparent),
+  0 var(--e) calc(var(--e) * 2) color-mix(in srgb,var(--box-ink) calc(var(--sh-k) * .5),transparent)}
+
+/* drop-shadow vs box-shadow: same shadow values set inline per pane */
+.sh-row{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;padding-block:20px 30px}
+.sh-shape{display:flex}
+.sh-star{display:block;fill:var(--box-2)}
+.sh-bub{position:relative;padding:12px 16px;border-radius:12px;background:var(--surface);color:var(--ink);font:700 .9rem/1 var(--f-mono)}
+.sh-bub::after{content:"";position:absolute;left:14px;top:100%;width:18px;height:14px;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+
+/* backdrop-filter over a busy backdrop */
+.sh-bd{display:grid;place-items:center;min-height:180px;overflow:hidden;
+  background-image:repeating-linear-gradient(135deg,var(--box-1) 0 12px,var(--box-2) 12px 24px,var(--box-4) 24px 36px)}
+.sh-behind{position:absolute;top:46px;left:14px;font:800 1.6rem/1 var(--f-display);color:var(--box-ink);letter-spacing:.02em}
+.sh-dot{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--box-5);right:16%;bottom:16px}
+.sh-dot+.sh-dot{width:44px;height:44px;background:var(--box-3);left:22%;right:auto;bottom:auto;top:52px}
+.sh-glass{position:relative;width:min(220px,90%);padding:16px;border-radius:12px;color:var(--ink);font:700 .95rem/1.3 var(--f-body);
+  background:color-mix(in srgb,var(--surface) 40%,transparent);border:1px solid color-mix(in srgb,var(--surface) 70%,transparent);
+  -webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur))}
+
+/* ch: sp */
+/* Competing rules use only chapter-unique names (.sp-card, #sp-btn, sp-n1 = a stand-in for p), so no scope class is added
+   and each selector scores exactly the triple on its label. Each rule also sets --sp-w, so the visible label is the real winner. */
+.sp-stage{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+:where(.sp-lead,.sp-lt,.sp-btn,sp-n1,sp-n2,sp-n3){display:grid;gap:6px;justify-items:center;max-width:100%;margin:0;padding:14px 18px;border-radius:8px;
+  color:var(--box-ink);font:700 1.1rem/1.2 var(--f-mono);text-align:center}
+:where(.sp-lead,.sp-lt,.sp-btn,sp-n1,sp-n2,sp-n3)::after{content:var(--sp-w);font-size:.76rem;font-weight:500}
+
+/* :is() */
+:is(#sp-hero,.sp-card) p{background:var(--box-1);--sp-w:"A wins · (1,0,1)"}
+.sp-card2 p{background:var(--box-1);--sp-w:"A wins · (0,1,1)"}
+.sp-card p.sp-lead,.sp-card2 p.sp-lead{background:var(--box-3);--sp-w:"B wins · (0,2,1)"}
+
+/* :where(): the library look is neutral, yours is blue */
+.sp-lib .sp-lt{background:var(--sunk);color:var(--muted);outline:2px dashed var(--line);--sp-w:"library wins · (0,2,0)"}
+:where(.sp-wlib .sp-lt){background:var(--sunk);color:var(--muted);outline:2px dashed var(--line);--sp-w:"library wins · (0,0,0)"}
+.sp-mine{background:var(--box-4);color:var(--box-ink);--sp-w:".mine wins · (0,1,0)"}
+
+/* !important: state class on the stage (sp-i1|sp-i2|sp-i3) toggles which rules are important.
+   The state class is a prefix on important rules only, and it never decides a fight: important vs normal ignores weight,
+   and in sp-i2 both important rules carry it, so the id rule still out-weighs the class rule. */
+#sp-btn,#sp-btn2{background:var(--box-4);--sp-w:"#btn wins · (1,0,0)"}
+.sp-btn{background:var(--box-2);--sp-w:".btn wins · (0,1,0)"}
+.sp-i1 .sp-btn{background:var(--box-2)!important;--sp-w:".btn !important wins · (0,1,0)"!important}
+.sp-i2 .sp-btn{background:var(--box-2)!important;--sp-w:".btn !important · (0,1,0)"!important}
+.sp-i2 #sp-btn{background:var(--box-4)!important;--sp-w:"#btn !important wins · (1,0,0)"!important}
+.sp-i3 .sp-btn{background:var(--box-2)!important;--sp-w:".btn !important beats inline"!important}
+.sp-twin,.sp-i3 #sp-btn,.sp-src-inl{display:none}
+.sp-i3 .sp-twin{display:grid}
+.sp-i3 .sp-src-inl{display:list-item}
+.sp-src{margin:0;padding-left:1.8em;font:500 .8rem/1.7 var(--f-mono);color:var(--muted)}
+.sp-src span{display:none;color:var(--bad);font-weight:700}
+:is(.sp-i1,.sp-i3) .sp-src-cl,.sp-i2 :is(.sp-src-id,.sp-src-cl){display:inline}
+
+/* :not(): sp-n1..3 stand in for p, (0,0,1) each like p */
+sp-n1:not(#sp-x){background:var(--sunk);color:var(--muted);outline:2px dashed var(--line);--sp-w:":not(#x) wins · (1,0,1)"}
+sp-n2:not(.sp-a,#sp-x){background:var(--sunk);color:var(--muted);outline:2px dashed var(--line);--sp-w:":not(.a, #x) wins · (1,0,1)"}
+sp-n3:not(.sp-a){background:var(--sunk);color:var(--muted);outline:2px dashed var(--line);--sp-w:":not(.a) · (0,1,1)"}
+sp-n1.sp-note,sp-n2.sp-note,sp-n3.sp-note{background:var(--box-3);color:var(--box-ink);outline:0;--sp-w:"p.note wins · (0,1,1)"}
+
+/* ch: cv */
+.cv-stage{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+
+/* scoped tokens: --cv-brand set on the stage, redefined by the theme class on one card */
+.cv-stage{--cv-brand:var(--box-1)}
+.cv-ocean{--cv-brand:var(--box-4)}
+.cv-forest{--cv-brand:var(--box-3)}
+.cv-ui{display:grid;gap:8px;justify-items:start;width:140px;padding:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);font:600 .78rem/1 var(--f-mono)}
+.cv-top{justify-self:stretch;padding:10px 12px;font-size:.85rem}
+.cv-badge{margin-inline:12px;padding:4px 8px;border-radius:999px}
+.cv-btn{margin-inline:12px;padding:8px 12px;border-radius:6px}
+.cv-top,.cv-badge,.cv-btn{background:var(--cv-brand);color:var(--box-ink)}
+
+/* fallback chain: state classes set --cv-a / --cv-b on the box itself; --cv-w is the label */
+.cv-fb{display:grid;gap:6px;justify-items:center;min-width:180px;padding:18px;border-radius:8px;outline:2px dashed var(--line);
+  color:var(--box-ink);font:700 1.1rem/1.2 var(--f-mono);text-align:center;
+  background:var(--cv-a,var(--cv-b,var(--box-2)));--cv-w:"neither set → orange"}
+.cv-fb::after{content:var(--cv-w);font-size:.76rem;font-weight:500}
+.cv-b{--cv-b:var(--box-4);--cv-w:"--b set → blue"}
+.cv-ab{--cv-a:var(--box-3);--cv-b:var(--box-4);--cv-w:"--a set → green"}
+.cv-bad{--cv-a:20px;--cv-b:var(--box-4);color:var(--ink);--cv-w:"--a: 20px → transparent"}
+
+/* invalid at computed time: orange ring = padding, blue = content */
+.cv-pad{border-radius:8px;background:var(--box-2);outline:2px dashed var(--line)}
+.cv-pad>span{display:block;padding:10px 14px;border-radius:6px;background:var(--box-4);color:var(--box-ink);font:700 .9rem/1 var(--f-mono)}
+.cv-pv{--cv-size:red;padding:24px;padding:var(--cv-size)}
+/* deliberate parse error: the lesson is that this line gets dropped */
+.cv-pp{padding:24px;padding:red}
+
+/* space toggle: off = initial (guaranteed-invalid), on = empty */
+.cv-tg{--cv-on:initial;padding:16px 26px;border-radius:10px;background:var(--box-5);color:var(--box-ink);font:700 1.1rem/1.3 var(--f-mono);text-align:center;
+  border:var(--cv-on) 4px solid var(--accent);opacity:var(--cv-on,.4);filter:var(--cv-on,grayscale(1))}
+.cv-tg.cv-on{--cv-on: ;}
+.cv-tg>b{display:block}
+.cv-tg::before{content:var(--cv-on) "var(--on) → on";display:block;font-size:.76rem;font-weight:500}
+.cv-tg::after{content:var(--cv-on,"var(--on, …) → off");display:block;font-size:.76rem;font-weight:500}
+
+/* ch: an */
+/* fill-mode: each lane is a size container so the slide fits any width. Grey square = own style, blue = keyframe applied.
+   Track ::before / ::after are dashed ghosts of the from (40% of the way) and to (end) frames */
+.an-lanes{display:grid;gap:10px}
+.an-lane{container-type:inline-size}
+.an-lane>span,.an-st>span{display:block;font:600 11px/1.4 var(--f-mono);color:var(--muted)}
+.an-lane b,.an-st b{color:var(--ink)}
+.an-track{position:relative;height:28px;border-radius:6px;background:var(--sunk)}
+.an-track::before,.an-track::after{content:"";position:absolute;top:0;width:28px;height:28px;border-radius:6px;border:2px dashed var(--box-4)}
+.an-track::before{left:calc((100% - 28px) * .4)}
+.an-track::after{right:0}
+.an-sq{position:relative;display:block;width:28px;height:28px;border-radius:6px;background:var(--muted)}
+@keyframes an-slide{
+  from{translate:calc((100cqi - 100%) * .4) 0;background:var(--box-4)}
+  to{translate:calc(100cqi - 100%) 0;background:var(--box-4)}
+}
+/* fill mode is set inline per lane, so the shorthand here can't reset it */
+.is-playing .an-sq{animation:an-slide calc(1400ms * var(--speed)) ease-in-out calc(1200ms * var(--speed))}
+
+/* negative delay: bars rest short, scale up from the bottom; delays scale with Slow-mo so the phase gaps stay the same */
+.an-eq{display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:96px}
+.an-eq i{flex:1;max-width:22px;height:72px;border-radius:4px;background:var(--box-4);transform-origin:bottom;scale:1 .2}
+.an-pos i{background:var(--box-2)}
+@keyframes an-wave{50%{scale:1 1}}
+.is-playing .an-eq i{animation:an-wave calc(1000ms * var(--speed)) ease-in-out 3}
+.is-playing .an-neg i{animation-delay:calc(var(--i) * -125ms * var(--speed))}
+.is-playing .an-pos i{animation-delay:calc(var(--i) * 125ms * var(--speed))}
+
+/* steps(): --n comes from the slider (unitless). Ticks sit under the dot centre, every travel / n, both ends included */
+.an-steps{display:grid;gap:12px}
+.an-st{container-type:inline-size}
+.an-rail{position:relative;height:24px;border-radius:999px;background:var(--sunk)}
+.an-ticks{position:absolute;inset:0 auto 0 11px;width:calc(100% - 22px);
+  background:linear-gradient(to right,var(--muted) 2px,transparent 2px) 0 0 / calc((100% - 2px) / var(--n)) 100% repeat-x}
+.an-dot{position:relative;display:block;width:24px;height:24px;border-radius:50%;background:var(--box-1)}
+.an-step .an-dot{background:var(--box-5)}
+.an-n{counter-reset:an-n var(--n)}
+.an-n::after{content:counter(an-n)}
+@keyframes an-go{from{translate:0 0}to{translate:calc(100cqi - 100%) 0}}
+.is-playing .an-dot{animation:an-go calc(3000ms * var(--speed)) linear 2}
+.is-playing .an-step .an-dot{animation-timing-function:steps(var(--n))}
+
+/* reduced motion: .an-calm stands in for the media query. Spinner runs 3 turns, then the toast arrives (backwards fill hides it during the delay) */
+.an-app{display:grid;gap:14px;align-content:start;min-height:104px;overflow:hidden}
+.an-app p{margin:0}
+.an-busy{display:flex;align-items:center;gap:10px;font:600 13px/1 var(--f-mono);color:var(--muted)}
+.an-spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent)}
+.an-toast{justify-self:end;padding:10px 14px;border-radius:8px;background:var(--box-3);color:var(--box-ink);font:700 13px/1 var(--f-mono)}
+@keyframes an-spin{to{rotate:1turn}}
+@keyframes an-pulse{50%{opacity:.25}}
+@keyframes an-in{from{translate:calc(100% + 24px) 0}to{translate:0 0}}
+@keyframes an-fade{from{opacity:0}}
+.is-playing .an-spin{animation:an-spin calc(800ms * var(--speed)) linear 3}
+.is-playing .an-toast{animation:an-in calc(500ms * var(--speed)) cubic-bezier(.3,1.4,.6,1) calc(2400ms * var(--speed)) backwards}
+.is-playing .an-calm .an-spin{animation-name:an-pulse;animation-timing-function:ease-in-out}
+.is-playing .an-calm .an-toast{animation-name:an-fade;animation-timing-function:ease-out}
+
+/* ch: tf */
+/* transform-origin: ghost = untransformed footprint. Origin dot: a layer that inherits the origin and is scaled to 1%,
+   so it collapses onto the origin point; its 1600px circle ends up ~12px across (error under 1px) */
+.tf-or{display:grid;place-items:center;min-height:250px}
+.tf-or>*{grid-area:1/1}
+.tf-ghost{width:110px;height:110px;border-radius:8px;outline:2px dashed var(--muted);outline-offset:-2px}
+.tf-sq{position:relative;display:grid;place-items:center;width:110px;height:110px;border-radius:8px;background:var(--box-4);
+  color:var(--box-ink);font:700 16px/1 var(--f-mono);transform:rotate(30deg) scale(.75)}
+.tf-pin{position:absolute;inset:0;transform-origin:inherit;scale:.01;pointer-events:none}
+.tf-pin::after{content:"";position:absolute;left:50%;top:50%;width:1600px;height:1600px;margin:-800px 0 0 -800px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 300px var(--surface)}
+
+/* order matters: box starts at 24px/24px; path = the 96px translate, turned 45deg in the second pane */
+.tf-ord{min-height:190px}
+.tf-ord>i{position:absolute}
+.tf-start,.tf-mv{top:24px;left:24px;width:56px;height:56px;border-radius:8px}
+.tf-start{outline:2px dashed var(--muted);outline-offset:-2px}
+.tf-path{top:51px;left:52px;width:96px;border-top:2px dashed var(--muted);transform-origin:0 1px}
+.tf-rot .tf-path{rotate:45deg}
+.tf-mv{display:grid;place-items:center;background:var(--box-2);color:var(--box-ink);font:700 22px/1 var(--f-mono);font-style:normal}
+
+/* individual properties: Play stands in for hover. The transform version interpolates translateX(96px) → scale(1.3), so it slides back to 0 */
+.tf-ind{min-height:110px}
+.tf-ind>i{position:absolute;top:28px;left:12px;width:56px;height:56px;border-radius:8px}
+.tf-zero{display:grid;place-items:center;outline:2px dashed var(--muted);outline-offset:-2px;color:var(--muted);font:600 11px/1 var(--f-mono);font-style:normal}
+.tf-want{translate:96px 0}
+.tf-mover{background:var(--box-3)}
+.tf-old .tf-mover{background:var(--box-1);transform:translateX(96px);transition:transform calc(700ms * var(--speed)) ease}
+.is-playing .tf-old .tf-mover{transform:scale(1.3)}
+.tf-new .tf-mover{translate:96px 0;transition:scale calc(700ms * var(--speed)) ease}
+.is-playing .tf-new .tf-mover{scale:1.3}
+
+/* perspective flip: --p from the slider feeds perspective on the scene */
+.tf-scene{display:grid;place-items:center;min-height:210px;perspective:var(--p)}
+.tf-card{position:relative;width:150px;height:96px;transform-style:preserve-3d;transform:rotateY(-40deg)}
+.tf-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;backface-visibility:hidden;
+  color:var(--box-ink);font:700 15px/1 var(--f-mono)}
+.tf-front{background:var(--box-4)}
+.tf-back{background:var(--box-5);transform:rotateY(180deg)}
+@keyframes tf-flip{to{transform:rotateY(320deg)}}
+.is-playing .tf-card{animation:tf-flip calc(2400ms * var(--speed)) ease-in-out}
+
+/* ch: sc */
+/* scroll-snap: cards are 75% wide so the next one peeks in; chips set scroll-snap-type inline on the strip */
+.sc-frame{padding:12px 0}
+.sc-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 12px 12px;scroll-padding-inline:12px}
+.sc-card{flex:0 0 min(75%,220px);display:grid;place-items:center;height:110px;border-radius:10px;scroll-snap-align:start;
+  background:var(--box-4);color:var(--box-ink);font:700 1rem/1.2 var(--f-mono)}
+.sc-card:nth-child(2){background:var(--box-2)} .sc-card:nth-child(3){background:var(--box-3)}
+.sc-card:nth-child(4){background:var(--box-5)} .sc-card:nth-child(5){background:var(--box-1)}
+.sc-mid>.sc-card{scroll-snap-align:center}
+
+/* scroll-margin: static snapshot of the viewport after an anchor jump; header is see-through on purpose */
+.sc-shot{display:grid;gap:8px}
+.sc-view{position:relative;height:150px;overflow:hidden;border:2px solid var(--ink);border-radius:8px;background:var(--surface)}
+.sc-bar{position:absolute;inset:0 0 auto;z-index:1;height:40px;margin:0;padding:0 10px;display:flex;align-items:center;justify-content:flex-end;
+  background:color-mix(in srgb,var(--box-4) 72%,transparent);color:var(--box-ink);font:700 .75rem/1 var(--f-mono)}
+.sc-gap{display:block;height:48px;padding:5px 8px;outline:2px dashed var(--accent);outline-offset:-2px;
+  color:var(--accent);font:700 .7rem/1 var(--f-mono)}
+.sc-h{margin:0;padding:4px 10px;font:800 1.3rem/1.3 var(--f-display);color:var(--ink)}
+.sc-txt{margin:0;padding:0 10px;font-size:.85rem;line-height:1.5;color:var(--muted)}
+.sc-say{margin:0;font:700 .8rem/1.3 var(--f-mono)}
+.sc-no{color:var(--bad)} .sc-ok{color:var(--good)}
+
+/* overscroll: a small "page" box holding a smaller scroller */
+.sc-outer{height:180px;overflow-y:auto;padding:8px;border-radius:8px;background:var(--surface);outline:2px solid var(--line)}
+.sc-ln{margin:0 0 8px;padding:6px 10px;border-radius:6px;background:var(--sunk);color:var(--muted);font:500 .78rem/1.2 var(--f-mono)}
+.sc-inner{height:90px;overflow-y:auto;margin:0 0 8px;border-radius:8px;border:2px solid var(--box-4);background:var(--surface)}
+.sc-inner p{margin:0;padding:5px 10px;font:600 .78rem/1.3 var(--f-mono);color:var(--ink)}
+.sc-inner p:first-child{background:var(--box-4);color:var(--box-ink)}
+.sc-inner p:last-child{color:var(--accent)}
+
+/* scrollbar-gutter: prices sit at the right edge, so a narrower box moves them out of line */
+.sc-pair{display:grid;gap:4px}
+.sc-tag{font:600 .72rem/1.3 var(--f-mono);color:var(--muted)}
+.sc-tag+.sc-list+.sc-tag{margin-top:6px}
+.sc-list{height:96px;overflow-y:auto;margin:0;padding:0;list-style:none;border-radius:8px;outline:2px solid var(--line);background:var(--surface)}
+.sc-list li{display:flex;justify-content:space-between;padding:5px 10px;border-bottom:1px solid var(--line);font:500 .8rem/1.3 var(--f-mono);color:var(--ink)}
+.sc-list b{padding:0 6px;border-radius:4px;background:var(--box-2);color:var(--box-ink)}
+
+/* ch: pe */
+/* content required: same ::before rule on both; only .pe-on adds content */
+.pe-row{display:flex;align-items:center;min-height:80px}
+.pe-dot{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--sunk);color:var(--ink);font:700 1rem/1 var(--f-body)}
+.pe-dot::before{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.pe-on::before{content:""}
+
+/* ::after overlay: chips add .pe-scrim or .pe-stretch to the card */
+.pe-card{position:relative;max-width:260px;overflow:hidden;border-radius:10px;background:var(--surface);outline:1px solid var(--line)}
+.pe-pic{position:relative;display:flex;align-items:flex-end;height:130px;padding:10px 12px;
+  background:repeating-linear-gradient(135deg,var(--box-1) 0 14px,var(--box-2) 14px 28px,var(--box-4) 28px 42px,var(--box-5) 42px 56px)}
+.pe-title{margin:0;font:800 1.15rem/1.2 var(--f-display);color:var(--ink)}
+.pe-body{margin:0;padding:10px 12px;font-size:.85rem;line-height:1.5;color:var(--muted)}
+.pe-btn{margin-left:4px;padding:5px 10px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 .75rem/1 var(--f-mono);cursor:pointer}
+/* scrim fades to the surface colour, so the ink caption reads in light and dark themes */
+.pe-scrim .pe-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,var(--surface) 92%)}
+.pe-scrim .pe-title{position:relative;z-index:1}
+/* stretched: the button is static, so its ::after measures from the card */
+.pe-stretch .pe-btn::after{content:"";position:absolute;inset:0;border-radius:10px;outline:2px dashed var(--accent);outline-offset:-4px}
+.pe-stretch .pe-btn:hover::after{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.pe-stretch .pe-btn:focus-visible{outline:none}
+.pe-stretch .pe-btn:focus-visible::after{outline:3px solid var(--accent)}
+
+/* ::marker: chips set list-style-type on the list; .pe-mk styles the markers */
+.pe-list{margin:0;padding-left:2.2em;font-size:1rem;line-height:1.8;color:var(--ink)}
+.pe-mk ::marker{color:var(--accent);font-size:1.3em;font-weight:700}
+
+/* ::selection: the box and every element inside it */
+.pe-txt{margin:0;font-size:1.05rem;line-height:1.6;color:var(--ink)}
+.pe-txt a{color:var(--accent);text-decoration:underline}
+.pe-sel::selection,.pe-sel ::selection{background-color:var(--accent);color:var(--on-accent)}
+
+/* ch: fm */
+/* focus: same buttons; left pane rings on :focus, right on :focus-visible */
+.fm-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;min-height:100px}
+.fm-btn{padding:10px 18px;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:700 .9rem/1 var(--f-body);cursor:pointer}
+.fm-f .fm-btn:focus,.fm-fv .fm-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* user-invalid: message shows only in the error state */
+.fm-field{display:grid;gap:6px;align-content:start}
+.fm-field label{font:600 .85rem/1.2 var(--f-body);color:var(--ink)}
+.fm-field input{width:100%;padding:9px 10px;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:1rem/1.2 var(--f-body)}
+.fm-msg{display:none;font:600 .78rem/1.2 var(--f-mono);color:var(--bad)}
+.fm-early input:invalid,.fm-late input:user-invalid{border-color:var(--bad);background:var(--bad-soft)}
+.fm-early input:invalid+.fm-msg,.fm-late input:user-invalid+.fm-msg{display:block}
+
+/* accent-color: inherited from the stage; the computed hsl is the demo subject */
+.fm-ac{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center;accent-color:hsl(var(--fm-h,150) 70% 45%)}
+.fm-ac>label.fm-opt:first-child,.fm-ac>span.fm-opt{grid-column:1/-1}
+.fm-opt{font:600 .85rem/1.2 var(--f-mono);color:var(--ink)}
+.fm-ac input[type="checkbox"],.fm-ac input[type="radio"]{width:20px;height:20px;vertical-align:middle;margin:0 4px 0 0}
+.fm-ac input[type="range"],.fm-ac progress{width:100%;max-width:220px}
+
+/* appearance: none */
+.fm-cbs{display:grid;gap:10px;align-content:center}
+.fm-cbs label{display:flex;align-items:center;gap:10px;font:600 .95rem/1.2 var(--f-body);color:var(--ink);cursor:pointer}
+.fm-cbs input{width:20px;height:20px;margin:0}
+.fm-bare input,.fm-own input{appearance:none}
+.fm-own input{display:inline-grid;place-content:center;width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;background:var(--surface);cursor:pointer}
+.fm-own input::before{content:"";width:12px;height:12px;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%);background:var(--on-accent);scale:0}
+.fm-own input:checked{background:var(--accent);border-color:var(--accent)}
+.fm-own input:checked::before{scale:1}
+.fm-own input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ch: hs */
+/* parent selector: chips put a class on one child; every visual change is a :has() rule on the card */
+.hs-card{position:relative;display:grid;gap:4px 12px;max-width:320px;margin:10px auto 0;padding:14px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.hs-slot{display:none}
+.hs-slot.hs-badge{display:block;position:absolute;top:-11px;right:12px;padding:5px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 .7rem/1 var(--f-mono)}
+.hs-slot.hs-badge::before{content:"NEW"}
+.hs-slot.hs-pic{display:block;grid-row:span 2;aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,var(--box-4),var(--box-3))}
+.hs-txt{display:grid;gap:2px;min-width:0}
+.hs-txt b{font:800 1.1rem/1.2 var(--f-display);color:var(--ink)}
+.hs-txt small{color:var(--muted)}
+.hs-match{margin:0;font:600 .72rem/1.3 var(--f-mono);color:var(--muted)}
+.hs-match::before{content:"no :has() rule matches"}
+.hs-card:has(> .hs-badge){border-color:var(--accent);background:var(--accent-soft)}
+.hs-card:has(> .hs-badge) .hs-match{color:var(--accent)}
+.hs-card:has(> .hs-badge) .hs-match::before{content:".card:has(> .badge) → pink"}
+.hs-card:has(> .hs-pic){grid-template-columns:72px minmax(0,1fr)}
+.hs-card:has(> .hs-pic) .hs-match::before{content:".card:has(img) → 2 columns"}
+
+/* quantity query: the chip shows one of three real lists; the rule only counts <li> */
+.hs-q{display:none;gap:8px;margin:0;padding:0;list-style:none;counter-reset:box}
+.hs-n3 .hs-q3,.hs-n5 .hs-q5,.hs-n8 .hs-q8{display:grid}
+.hs-q::before{content:"under 5 items → 1 column";grid-column:1/-1;font:600 .75rem/1.3 var(--f-mono);color:var(--muted)}
+.hs-q>li{min-height:36px}
+.hs-q:has(> li:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.hs-q:has(> li:nth-child(5))::before{content:"5th item exists → 3 columns";color:var(--accent)}
+
+/* :has() live form: card border, header, badge, button and team section all read child state */
+.hs-form{display:grid;gap:12px;max-width:340px;margin-inline:auto;padding:0 14px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.hs-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin-inline:-14px;padding:10px 14px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.hs-head b{font:800 1.05rem/1.2 var(--f-display);color:var(--ink)}
+.hs-ready{padding:5px 9px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font:700 .72rem/1 var(--f-mono)}
+.hs-ready::before{content:"Not ready"}
+.hs-field{display:grid;gap:4px}
+.hs-field label{font:600 .85rem/1.2 var(--f-body);color:var(--ink)}
+.hs-field input{width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:1rem/1.2 var(--f-body)}
+.hs-field small{display:none;font:600 .75rem/1.2 var(--f-mono);color:var(--bad)}
+.hs-check{display:flex;gap:8px;align-items:center;font:600 .85rem/1.2 var(--f-body);color:var(--ink);cursor:pointer}
+.hs-check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.hs-form .hs-team{display:none;padding:10px;border-radius:8px;background:var(--accent-soft)}
+.hs-go{padding:10px;border:0;border-radius:8px;background:var(--muted);color:var(--surface);font:700 .9rem/1 var(--f-body);cursor:pointer}
+
+.hs-field:has(:user-invalid) label{color:var(--bad)}
+.hs-field:has(:user-invalid) input{border-color:var(--bad);background:var(--bad-soft)}
+.hs-field:has(:user-invalid) small{display:block}
+.hs-form:has(:user-invalid){border-color:var(--bad)}
+.hs-form:has(:user-invalid) .hs-head{background:var(--bad-soft)}
+.hs-form:has(:user-invalid) .hs-ready{background:var(--bad);color:var(--surface)}
+.hs-form:has(:user-invalid) .hs-ready::before{content:"Check the red field"}
+.hs-form:not(:has(:invalid)){border-color:var(--good)}
+.hs-form:not(:has(:invalid)) .hs-head{background:var(--good-soft)}
+.hs-form:not(:has(:invalid)) .hs-ready{background:var(--good);color:var(--surface)}
+.hs-form:not(:has(:invalid)) .hs-ready::before{content:"Ready ✓"}
+.hs-form:not(:has(:invalid)) .hs-go{background:var(--good)}
+.hs-form:has(#hs-team:checked) .hs-team{display:grid}
+
+/* @scope: same markup in both panes; left uses a plain descendant rule, right a donut scope */
+/* base look is inherited or zero-specificity: scoped "p" weighs only 0,0,1 */
+.hs-sc{display:grid;gap:10px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 .95rem/1.3 var(--f-body)}
+:where(.hs-sc) p{margin:0}
+.hs-content{padding:10px;border:2px dashed var(--muted);border-radius:8px}
+.hs-content::before{content:".content (boundary)";display:block;margin-bottom:6px;font:600 .7rem/1 var(--f-mono);color:var(--muted)}
+.hs-leak .hs-sc p{color:var(--accent);font-weight:800;text-transform:uppercase}
+@scope (.hs-donut .hs-sc) to (.hs-content){
+  p{color:var(--accent);font-weight:800;text-transform:uppercase}
+}
+
+/* ch: cq */
+/* shared stand-in picture */
+.cq-pic{display:block;aspect-ratio:16/9;max-height:110px;border-radius:6px;background:linear-gradient(135deg,var(--box-4),var(--box-3))}
+
+/* container vs media: page = sidebar + main inside the drag box ("demo"); slots in the top row are named containers.
+   Sidebar is 170px (154px inside), so its card always stacks; main flips near a 400px box. Stacked page (box < 360px): sidebar min(60%, 170px) */
+.cq-lab{margin:0 0 6px;font:600 .75rem/1.3 var(--f-mono)}
+.cq-lab-ok{color:var(--good)}
+.cq-lab-no{margin-top:16px;color:var(--bad)}
+.cq-lab-no::after{content:" · window < 700px: off"}
+.cq-page{display:grid;gap:8px}
+.cq-page>[data-slot="sidebar"]{width:min(60%, 170px)}
+@container demo (min-width: 360px){
+  .cq-page{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+  .cq-page>[data-slot="sidebar"]{width:auto}
+}
+.cq-slot{min-width:0;padding:6px;border:2px dashed var(--line);border-radius:8px;background:var(--sunk)}
+.cq-slot::before{content:attr(data-slot);display:block;margin-bottom:4px;font:600 .7rem/1 var(--f-mono);color:var(--muted)}
+.cq-byc .cq-slot{container:cq-slot / inline-size}
+.cq-card{display:grid;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.cq-card div{min-width:0}
+.cq-card b{display:block;font:800 .95rem/1.2 var(--f-display)}
+.cq-card small{color:var(--muted)}
+.cq-card::after{content:"stacked";grid-column:1/-1;font:600 .68rem/1 var(--f-mono);color:var(--muted)}
+@container cq-slot (min-width: 180px){
+  .cq-byc .cq-card{grid-template-columns:64px minmax(0,1fr)}
+  .cq-byc .cq-pic{aspect-ratio:1}
+  .cq-byc .cq-card::after{content:"side by side";color:var(--good)}
+}
+@media (min-width: 700px){
+  .cq-lab-no::after{content:" · window ≥ 700px: on"}
+  .cq-bym .cq-card{grid-template-columns:64px minmax(0,1fr)}
+  .cq-bym .cq-pic{aspect-ratio:1}
+  .cq-bym .cq-card::after{content:"side by side";color:var(--bad)}
+}
+
+/* cqi: the banner's wrapper is its own container; label thresholds are where 8cqi hits 1rem / 2rem */
+.cq-flush{padding:0}
+.cq-bw{container:cq-bw / inline-size}
+.cq-ban{display:grid;gap:4px;padding:clamp(.75rem, 5cqi, 2rem);border-radius:10px;background:linear-gradient(135deg,var(--box-5),var(--box-4));color:var(--box-ink)}
+.cq-ban b{font:800 clamp(1rem, 8cqi, 2rem)/1.1 var(--f-display)}
+.cq-ban span{font-size:.85rem}
+.cq-now{font:600 .7rem/1.3 var(--f-mono)}
+.cq-now::before{content:"title: 8cqi (fluid)"}
+@container cq-bw (width < 12.5rem){ .cq-now::before{content:"title: 1rem (floor)"} }
+@container cq-bw (width > 25rem){ .cq-now::before{content:"title: 2rem (ceiling)"} }
+
+/* style queries: chips set --variant inline on .cq-sq; rules query the nearest ancestor (every element is a style container) */
+.cq-sqs{--cq-probe:on}
+.cq-sq{max-width:320px;margin-inline:auto}
+.cq-sc{position:relative;display:grid;gap:10px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.cq-sc b{font:800 1.05rem/1.2 var(--f-display)}
+.cq-sc p{margin:2px 0 8px;color:var(--muted);font-size:.9rem}
+.cq-buy{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 .75rem/1 var(--f-mono)}
+.cq-nosq{margin:10px 0 0;font:600 .78rem/1.3 var(--f-mono);color:var(--warn)}
+@container style(--cq-probe: on){ .cq-nosq{display:none} }
+@container style(--variant: compact){
+  .cq-sc{grid-template-columns:48px minmax(0,1fr);align-items:center;font-size:.85rem}
+  .cq-sc .cq-pic{aspect-ratio:1}
+  .cq-sc p{display:none}
+  .cq-buy{margin-top:4px}
+}
+@container style(--variant: featured){
+  .cq-sc{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .cq-sc::before{content:"★ Featured";position:absolute;top:-10px;left:12px;z-index:1;padding:4px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 .7rem/1 var(--f-mono)}
+  .cq-sc b{font-size:1.35rem}
+}
+
+/* missing container-type: same unnamed query in every pane; only .cq-ct wrappers are containers */
+.cq-ct{container-type:inline-size}
+.cq-mc{display:grid;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.cq-mc b{display:block;font:800 .95rem/1.2 var(--f-display)}
+.cq-mc small{color:var(--muted)}
+.cq-mc::after{content:"query: no match";grid-column:1/-1;font:600 .68rem/1 var(--f-mono);color:var(--bad)}
+@container (min-width: 200px){
+  .cq-mc{grid-template-columns:56px minmax(0,1fr)}
+  .cq-mc .cq-pic{aspect-ratio:1}
+  .cq-mc::after{content:"query: matched (≥ 200px)";color:var(--good)}
+}
+.cq-ib{display:inline-block;min-height:60px;outline:2px dashed var(--bad);outline-offset:2px}
+
+/* ch: ly */
+/* The site CSS is unlayered, so every layered rule here loses to any unlayered rule that matches the same element.
+   Layered rules only touch ly- elements/classes no other rule styles, and only background, outline and --ly-w (the label),
+   which the unlayered shared look below never sets. Layer names are page-global, hence the ly- prefix. */
+@layer ly-base, ly-theme, ly-lib, ly-app;
+
+.ly-stage{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+:where(ly-u,ly-l,ly-p,ly-q,.ly-rv){display:grid;gap:6px;justify-items:center;max-width:100%;margin:0;padding:14px 18px;border-radius:8px;
+  color:var(--box-ink);font:700 1.1rem/1.2 var(--f-mono);text-align:center}
+:where(ly-u,ly-l,ly-p,ly-q,.ly-rv)::after{content:var(--ly-w);font-size:.76rem;font-weight:500}
+
+/* @layer beats specificity: left pane unlayered (specificity decides), right pane layered (order decides) */
+#ly-u1{background:var(--box-4);--ly-w:"#buy wins · (1,0,0)"}
+ly-u{background:var(--box-2);--ly-w:"button wins · (0,0,1)"}
+@layer ly-base{#ly-l1{background:var(--box-4);--ly-w:"#buy wins · base layer"}}
+@layer ly-theme{ly-l{background:var(--box-2);--ly-w:"button wins · later layer"}}
+
+/* unlayered wins. Left: yours layered, library's bare type selector unlayered */
+@layer ly-app{#ly-p1{background:var(--box-4);--ly-w:"yours wins · #buy in a layer"}}
+ly-p{background:var(--sunk);color:var(--muted);outline:2px dashed var(--line);--ly-w:"library wins · unlayered button"}
+/* right: library's id layered, your class unlayered */
+@layer ly-lib{#ly-q1{background:var(--sunk);outline:2px dashed var(--line);--ly-w:"library wins · #buy in a layer"}}
+.ly-mine{background:var(--box-4);outline:0;--ly-w:"yours wins · unlayered .buy"}
+
+/* nesting: real native nesting; hover last so it still shows under .ly-alt */
+.ly-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:center}
+.ly-crumb{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;cursor:default;
+  background:var(--box-4);color:var(--box-ink);font:600 .9rem/1 var(--f-mono);
+  & + &::before{content:"›";font-size:1.2rem}
+  .ly-alt &{background:var(--box-5)}
+  &:hover{background:var(--box-2)}
+}
+
+/* revert-layer: chip classes live in the theme layer. The revert-layer chip also reverts --ly-w, so the label proves which layer won */
+@layer ly-base{.ly-rv{background:var(--box-3);--ly-w:"base layer: green"}}
+@layer ly-theme{
+  .ly-rv{background:var(--box-1);--ly-w:"theme layer: pink"}
+  .ly-rv.ly-k-rl{background:revert-layer;--ly-w:revert-layer}
+  .ly-rv.ly-k-r{background:revert;--ly-w:"revert → browser yellow"}
+  .ly-rv.ly-k-u{background:unset;--ly-w:"unset → transparent"}
+  .ly-rv.ly-k-i{background:initial;--ly-w:"initial → transparent"}
+}
+/* transparent cases sit on the stage, so switch to page ink (unlayered colour is not the lesson) */
+.ly-rv.ly-k-u,.ly-rv.ly-k-i{color:var(--ink);outline:2px dashed var(--muted)}
+
+/* ch: gx */
+/* subgrid: both cards span the outer grid's 3 rows; without subgrid each card stacks its own rows from the top */
+/* fixed 230px so the long title wraps at any page width */
+.gx-cards{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;width:min(100%,230px);margin-inline:auto}
+.gx-card{display:grid;grid-row:span 3;align-content:start;gap:6px;padding:6px;border-radius:8px;background:var(--surface);outline:1px solid var(--line);min-width:0}
+.gx-sub .gx-card{grid-template-rows:subgrid}
+.gx-card b{padding:6px;border-radius:5px;background:var(--box-4);color:var(--box-ink);font:700 12px/1.25 var(--f-mono)}
+.gx-card p{margin:0;font-size:12px;line-height:1.35;color:var(--ink)}
+.gx-card i{padding:6px;border-radius:5px;background:var(--box-2);color:var(--box-ink);font:700 11px/1 var(--f-mono);font-style:normal;text-align:center}
+
+/* align-content on a block: still display:block, children stay blocks */
+.gx-box{display:block;min-height:120px;padding:0 12px;border-radius:8px;outline:2px dashed var(--muted);outline-offset:-2px}
+.gx-box b{display:block;font:800 1.3rem/1.2 var(--f-display);color:var(--ink)}
+.gx-box span{display:block;font:500 .85rem/1.3 var(--f-mono);color:var(--muted)}
+.gx-ac{align-content:center}
+
+/* grid-lanes: plain grid where unsupported (second display is dropped); multicol fallback below; label reports which one you see */
+.gx-two{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}
+.gx-lbl{margin:4px 0 0;font:600 11px/1.4 var(--f-mono);color:var(--accent)}
+.gx-lbl span{color:var(--muted)}
+.gx-lbl-lanes::after{content:" · not supported here: plain grid, holes under short tiles";color:var(--warn)}
+@supports (display:grid-lanes){.gx-lbl-lanes::after{content:" · supported: tiles pack into the shortest column";color:var(--good)}}
+.gx-lanes{display:grid;display:grid-lanes;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px}
+.gx-cols{columns:60px;column-gap:6px}
+.gx-cols>.box{break-inside:avoid;margin-bottom:6px}
+/* capped at 400px so the wall has 2+ rows even on desktop */
+.gx-lanes,.gx-cols{counter-reset:box;max-width:400px}
+:is(.gx-lanes,.gx-cols)>.box{min-width:0;min-height:0;height:56px}
+:is(.gx-lanes,.gx-cols)>.box:nth-child(2){height:88px} :is(.gx-lanes,.gx-cols)>.box:nth-child(3){height:40px}
+:is(.gx-lanes,.gx-cols)>.box:nth-child(4){height:72px} :is(.gx-lanes,.gx-cols)>.box:nth-child(6){height:96px}
+:is(.gx-lanes,.gx-cols)>.box:nth-child(7){height:44px} :is(.gx-lanes,.gx-cols)>.box:nth-child(8){height:64px}
+:is(.gx-lanes,.gx-cols)>.box:nth-child(9){height:80px} :is(.gx-lanes,.gx-cols)>.box:nth-child(10){height:48px}
+
+/* ch: co */
+/* literal colours below are the lesson (colour functions). Text never sits on a computed swatch; the light-dark() panel sets its own text pair */
+
+/* oklch vs hsl: --l and --hue come from the sliders, --n (0..11) from each swatch; chroma 0.085 stays in sRGB for every hue at L 50–80% */
+.co-strip{display:grid;gap:6px;align-content:start}
+.co-rl{font:600 11px/1.3 var(--f-mono);color:var(--muted)}
+.co-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.co-row i{height:44px;border-radius:4px}
+.co-hsl i{background:hsl(calc(var(--hue) + var(--n) * 30deg) 100% var(--l))}
+.co-ok i{background:oklch(var(--l) 0.085 calc(var(--hue) + var(--n) * 30deg))}
+.co-grey .co-row{filter:grayscale(1)}
+
+/* swatch grid shared by color-mix() and relative colour */
+.co-mix{--co-brand:#2563EB;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.co-sw{display:grid;gap:6px;align-content:start;min-width:0}
+.co-sw i{display:block;height:44px;border-radius:8px;outline:1px solid var(--line)}
+.co-sw code{font:.72rem/1.3 var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+
+/* color-mix(): --p is the share of the second colour */
+.co-tint{background:color-mix(in oklch,var(--co-brand),white var(--p))}
+.co-shade{background:color-mix(in oklch,var(--co-brand),black var(--p))}
+.co-sw .co-edge{outline:0;border:8px solid color-mix(in srgb,var(--co-brand),transparent var(--p))}
+.co-by-srgb{background:color-mix(in srgb,#2563EB,#FACC15 var(--p))}
+.co-by-ok{background:color-mix(in oklch,#2563EB,#FACC15 var(--p))}
+
+/* relative colour: var() keeps the declaration at parse time, so the fallback has to be @supports, not a line before */
+.co-rel-l{background:oklch(from var(--co-brand) calc(l + var(--d)) c h)}
+.co-rel-h{background:oklch(from var(--co-brand) l c calc(h + 180))}
+.co-rel-a{background:oklch(from var(--co-brand) l c h / 40%)}
+@supports not (color:oklch(from red l c h)){
+  .co-rel{background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 12px)}
+}
+
+/* light-dark(): chips set color-scheme on the panel; every colour below is a light/dark pair */
+.co-ld{display:grid;gap:6px;justify-items:start;max-width:260px;padding:14px 16px;border-radius:10px;
+  background:light-dark(#FFFFFF,#1E1E24);color:light-dark(#1A1A1F,#ECECF1);border:1px solid light-dark(#D8D8E0,#3A3A44)}
+.co-ld b{font:700 1rem/1.2 var(--f-body)}
+.co-ld span{font-size:.9rem;color:light-dark(#5E5B66,#A29FAD)}
+.co-ld i{padding:7px 14px;border-radius:999px;font:700 .8rem/1 var(--f-mono);font-style:normal;
+  background:light-dark(#2563EB,#93B4FF);color:light-dark(#FFFFFF,#0B1020)}
+
+/* ch: mo */
+/* @starting-style / allow-discrete: chip adds .mo-on to each pane's stage; the card is display:none until then */
+.mo-st{min-height:110px;display:grid;align-content:start}
+.mo-card{display:none;margin:0;padding:12px 14px;border-radius:8px;background:var(--box-4);color:var(--box-ink);font:700 13px/1.3 var(--f-mono);
+  transition:opacity calc(500ms * var(--speed)) ease-out,translate calc(500ms * var(--speed)) ease-out}
+.mo-on .mo-card{display:block}
+/* tip 2: hidden state is faded down, so a leaving card has somewhere to go */
+.mo-fd .mo-card{opacity:0;translate:0 16px}
+.mo-fd.mo-on .mo-card{opacity:1;translate:0 0}
+.mo-ad .mo-card{transition:opacity calc(500ms * var(--speed)) ease-out,translate calc(500ms * var(--speed)) ease-out,display calc(500ms * var(--speed)) allow-discrete}
+/* after the rules above: @starting-style adds no specificity */
+@starting-style{.mo-ss.mo-on .mo-card{opacity:0;translate:0 16px}}
+
+/* interpolate-size: same accordion as Transitions, but a real height: 0 → auto */
+.mo-acc{min-height:170px}
+.mo-head{padding:10px 12px;border-radius:8px 8px 0 0;background:var(--box-4);color:var(--box-ink);font:700 13px/1.2 var(--f-mono)}
+.mo-head::after{content:" ▸"}
+.mo-open .mo-head::after{content:" ▾"}
+.mo-body{height:0;overflow:hidden;border:2px solid var(--box-4);border-top:0;border-radius:0 0 8px 8px;background:var(--surface);
+  transition:height calc(600ms * var(--speed)) ease}
+.mo-open .mo-body{height:auto}
+.mo-body p{margin:0;padding:10px 12px;font-size:14px;line-height:1.5}
+.mo-is{interpolate-size:allow-keywords}
+
+/* @property: --mo-raw stays unregistered (text, so it can only jump); --mo-angle is typed and glides */
+@property --mo-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.mo-pies{display:grid;place-items:center;min-height:150px}
+.mo-pie{position:relative;isolation:isolate;display:grid;place-items:center;width:120px;aspect-ratio:1;border-radius:50%;font:700 12px/1 var(--f-mono);color:var(--ink)}
+.mo-pie::before{content:"";position:absolute;inset:18%;z-index:-1;border-radius:50%;background:var(--surface)}
+.mo-raw .mo-pie{--mo-raw:0deg;background:conic-gradient(var(--box-1) var(--mo-raw),var(--sunk) 0);transition:--mo-raw calc(1600ms * var(--speed)) ease-in-out}
+.mo-reg .mo-pie{background:conic-gradient(var(--box-3) var(--mo-angle),var(--sunk) 0);transition:--mo-angle calc(1600ms * var(--speed)) ease-in-out}
+.is-playing .mo-raw .mo-pie{--mo-raw:270deg}
+.is-playing .mo-reg .mo-pie{--mo-angle:270deg}
+
+/* view transitions: names are page-global, so mo- prefixed; group durations can't read --speed */
+.mo-vt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;min-height:180px}
+.mo-tile{margin:0;min-height:64px;padding:10px;border-radius:8px;background:var(--box-4);color:var(--box-ink);font:700 15px/1.3 var(--f-mono)}
+.mo-tile small{display:none;font:500 12px/1.3 var(--f-mono)}
+.mo-ta{view-transition-name:mo-ta}
+.mo-tb{view-transition-name:mo-tb;background:var(--box-2)}
+.mo-tc{view-transition-name:mo-tc;background:var(--box-5)}
+.mo-big .mo-tc{grid-column:1/-1;order:-1;min-height:100px}
+.mo-big .mo-tc small{display:block}
+.mo-rev .mo-ta{order:3} .mo-rev .mo-tc{order:-1}
+::view-transition-group(mo-ta),::view-transition-group(mo-tb),::view-transition-group(mo-tc){animation-duration:.6s}
+/* stretch C's snapshots to the morphing box instead of letterboxing them */
+::view-transition-old(mo-tc),::view-transition-new(mo-tc){height:100%}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(mo-ta),::view-transition-group(mo-tb),::view-transition-group(mo-tc){animation:none}
+}
+
+/* scroll-driven: the stage is the scroller; scroll() and view() both find it as the nearest one */
+.mo-feed{height:220px;overflow:auto;overscroll-behavior:contain;padding-top:0;display:grid;gap:10px;align-content:start}
+.mo-feed p{margin:0;font:600 12px/1.3 var(--f-mono);color:var(--muted)}
+.mo-bar{position:sticky;top:0;z-index:1;height:8px;margin-inline:-12px;background:var(--line)}
+.mo-bar i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;scale:0 1}
+@keyframes mo-grow{to{scale:1 1}}
+@keyframes mo-reveal{from{opacity:0;translate:-40px 0}}
+@supports (animation-timeline:scroll()){
+  .mo-bar i{animation:mo-grow linear both;animation-timeline:scroll()}
+  .mo-feed .box{animation:mo-reveal linear both;animation-timeline:view();animation-range:entry}
+}
+@media (prefers-reduced-motion:reduce){.mo-feed .box{animation:none}}
+
+/* ch: ux */
+/* anchor: chips style the tooltip; the class chip lands on it too, so :has() moves the button. flip-block needs a real position-area value (inherit doesn't flip) */
+.ux-anc{display:grid;place-items:center;align-content:center;gap:6px;min-height:200px}
+.ux-anc:has(.ux-edge){align-content:start}
+.ux-btn{anchor-name:--ux-share;padding:10px 18px;border-radius:999px;background:var(--box-4);color:var(--box-ink);font:700 13px/1 var(--f-mono)}
+.ux-tip{padding:6px 10px;border-radius:6px;background:var(--ink);color:var(--surface);font:600 12px/1.2 var(--f-mono);white-space:nowrap}
+@supports (anchor-name:--a){
+  .ux-tip{position:absolute;position-anchor:--ux-share;position-area:top;margin:6px;position-try-fallbacks:flip-block,flip-inline}
+}
+
+/* popover: lives in the top layer, so it escapes the demo's overflow:hidden; tokens still inherit through the DOM */
+.ux-pp{display:grid;place-items:center}
+.ux-open{font:600 .85rem/1 var(--f-mono);padding:10px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.ux-pop{width:min(300px,calc(100vw - 32px));padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);color:var(--ink);font:15px/1.5 var(--f-body);box-shadow:0 12px 32px color-mix(in srgb,var(--box-ink) 30%,transparent)}
+.ux-pop p{margin:0 0 14px}
+.ux-pop::backdrop{background:color-mix(in srgb,var(--paper) 55%,transparent);backdrop-filter:blur(2px)}
+
+/* field-sizing: same markup both panes; only the right one sizes to content */
+.ux-fs{display:grid;gap:12px;align-content:start}
+.ux-fs label{display:grid;gap:4px;justify-items:start;font:600 .78rem/1.2 var(--f-mono);color:var(--muted)}
+.ux-fs input,.ux-fs textarea{max-width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:15px/1.4 var(--f-body)}
+.ux-fs textarea{width:100%;resize:none}
+.ux-grow input,.ux-grow textarea{field-sizing:content}
+.ux-grow input{min-width:8ch}
+.ux-grow textarea{min-height:3lh;max-height:12lh}
+
+/* text-wrap: the site's h1-h3 already balance, so the demo uses <b>/<p> and sets every value explicitly */
+.ux-tw{display:grid;gap:2px;align-content:start}
+.ux-tw small{margin-top:10px;font:600 11px/1.3 var(--f-mono);color:var(--muted)}
+.ux-tw small:first-child{margin-top:0}
+.ux-tw b{font:800 1.35rem/1.15 var(--f-display);color:var(--ink)}
+.ux-tw p{margin:0;font-size:.95rem;line-height:1.5}
+.ux-tw b,.ux-tw p{max-width:31rem;outline:1px dashed var(--line);outline-offset:2px}
+.ux-wrap{text-wrap:wrap} .ux-bal{text-wrap:balance} .ux-pretty{text-wrap:pretty}

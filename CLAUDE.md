@@ -24,7 +24,7 @@ declarative markup. Plan, curriculum and phases: `PLAN.md` (read it before addin
 | `tools/merge-drafts.js` | `node tools/merge-drafts.js <dir> <id>...`: swaps `<dir>/<id>.html` into the chapter's section and `<dir>/<id>.css` into its `/* ch: <id> */` block (writer subagents draft into a scratch dir) |
 
 GitHub: the folder is the repo root. `.github/workflows/pages.yml` publishes `index.html`, `kit.html`, `css/`, `js/` to Pages;
-a new top-level site file must be added to its `cp` line. Upload copy: `others/github-uploads/css-field-guide.zip` (rebuild after changes; excludes `dist/`).
+a new top-level site file must be added to its `cp` line. Upload copy: `others/github-uploads/css-field-guide.zip` (rebuild after changes; excludes `dist/` and `.git/`).
 No git commands from Claude (root CLAUDE.md rule): the user uploads.
 
 Preview: `css-field-guide` server in `Code/.claude/launch.json` (port 8766). The browser caches `/`; load `/index.html?v=<n>` to see fresh edits.

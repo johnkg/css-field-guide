@@ -3,7 +3,7 @@
 Static, visual explainer of CSS tips, tricks, properties and techniques, beginner → advanced.
 Every tip has a live demo so the difference is *seen*, not described.
 
-Status: **Phase 1 (Beginner, 6 chapters, 24 tips) done.** Phases 2–6 pending.
+Status: **Phases 1–3 done** (Beginner + Intermediate + Advanced, 20 chapters, 80 tips). Phases 4–6 pending.
 
 ---
 
@@ -41,14 +41,15 @@ css-field-guide/
 | **class chips** | `.ctl[data-class="none\|a\|b"][data-name][data-labels]` | Click chips; one class swapped on the target (selector / multi-property demos) |
 | **slider** | `.ctl[data-var="--x"][data-min][data-max][data-unit]` | Drag; custom property set on the figure, stage reads `var(--x)` |
 | **compare** | 2+ `.pane[data-label][data-tone]` | Read side-by-side before/after |
-| **animate** | `figure[data-animate]` | ▶ Play / ↻ Replay adds `.is-playing`; Slow-mo sets `--speed: 4` |
-| **resize** | `figure[data-resize]` | Drag container edge; live px width readout |
+| **animate** | `figure[data-animate]` | ▶ Play / ↻ Replay adds `.is-playing`; Slow-mo sets `--speed: 4`. `data-slowmo` alone = Slow-mo only (chip-driven transitions) |
+| **resize** | `figure[data-resize]` | Drag container edge; live px width readout. The box is a size container named `demo`: responsive demos use `@container demo (…)` + `cqi` |
+| **view transition** | `figure[data-vt]` + chips | Chip changes run inside `document.startViewTransition()` when supported (else instant); give moving parts a `view-transition-name` |
 
 Controls combine freely (chips + slider + animate on one figure). A live code **readout** under each
 interactive demo shows the exact CSS currently applied.
 
 Helpers: `.stage` (dotted grid canvas), `.box` (auto-numbered coloured blocks), `.ghost` (dashed outline),
-`.why`, `.gotcha`, `data-needs="prop: value"` (support check).
+`.why`, `.gotcha`, `data-needs` support check: `"prop: value"`, `"selector(:has(a))"`, or `"api: CSSScopeRule"` for at-rules.
 
 ### Chapter-specific demo CSS
 
@@ -81,7 +82,7 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 ### L2 · Intermediate
 - **`fx` Flexbox** — justify/align [play] · flex 1 vs auto vs none [compare] · min-width: 0 [compare] · margin-left: auto push [play] · gap vs margins [compare]
 - **`gr` Grid** — fr units [slider] · repeat(auto-fit, minmax()) [resize] · auto-fit vs auto-fill [compare] · template areas [play] · minmax(0, 1fr) [compare]
-- **`ps` Positioning** — relative/absolute/fixed/sticky [play] · containing block [compare] · sticky dies in overflow: hidden [compare] · inset: 0 [code]
+- **`ps` Positioning** — relative/absolute/fixed/sticky [play] · containing block [compare] · sticky dies in overflow: hidden [compare] · inset shorthand [play]
 - **`st` Stacking Context** — z-index needs position [compare] · new context traps children [play] · isolation: isolate [compare]
 - **`tr` Transitions** — easing race [animate] · transform not top/left [animate] · hover in vs out timing [animate] · height: auto + 0fr→1fr trick [animate]
 - **`rs` Responsive** — clamp() fluid type [resize] · mobile-first min-width [resize] · aspect-ratio [resize] · object-fit [play]
@@ -102,7 +103,7 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 - **`ly` Layers & Nesting** — @layer beats specificity [compare] · unlayered wins [compare] · nesting & [code] · revert-layer [play]
 - **`gx` Grid Next** — subgrid [compare] · align-content on block [compare] · masonry / grid-lanes (ltd) [resize]
 - **`co` Modern Colour** — oklch vs hsl [slider] · color-mix() [slider] · relative colour (ltd) [slider] · light-dark() [play]
-- **`mo` Motion Next** — @starting-style (ltd) · allow-discrete (ltd) · interpolate-size (ltd) · @property (ltd) · view transitions (ltd) · scroll-driven (ltd) — all [animate]
+- **`mo` Motion Next** — @starting-style (ltd) · allow-discrete (ltd) · interpolate-size (ltd) · @property (ltd) · view transitions (ltd) [data-vt chips] · scroll-driven (ltd) [own scroller] — rest [class chips + slow-mo / animate]
 - **`ux` UI Primitives** — anchor positioning (ltd) [play] · popover + ::backdrop [play] · field-sizing (ltd) [compare] · text-wrap balance [resize] / pretty (ltd) [compare]
 
 ### L5 · Toolbox
@@ -125,8 +126,8 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 |---|---|---|
 | 0 | Scaffold: shell, engine, kit, template, build tool | ✅ kit.html works light/dark, 400px |
 | 1 | L1 Beginner (6 chapters) | ✅ 24 tips, fact-checked, 375px / light / dark checked |
-| 2 | L2 Intermediate (7) | same |
-| 3 | L3 Advanced (7) | same |
+| 2 | L2 Intermediate (7) | ✅ 28 tips, fact-checked, 375px / light / dark checked |
+| 3 | L3 Advanced (7) | ✅ 28 tips, fact-checked, 375px / light / dark checked |
 | 4 | L4 Modern (7) + support badges / fallbacks | same + `data-needs` on every (ltd) tip |
 | 5 | L5 Toolbox (5) | same |
 | 6 | Learning extras: search (Ctrl K), 3-question quiz per chapter, glossary tooltips | optional, reuse dotnet-field-guide patterns |
