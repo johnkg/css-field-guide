@@ -1263,3 +1263,313 @@ ly-p{background:var(--sunk);color:var(--muted);outline:2px dashed var(--line);--
 .ux-tw p{margin:0;font-size:.95rem;line-height:1.5}
 .ux-tw b,.ux-tw p{max-width:31rem;outline:1px dashed var(--line);outline-offset:2px}
 .ux-wrap{text-wrap:wrap} .ux-bal{text-wrap:balance} .ux-pretty{text-wrap:pretty}
+
+/* ch: dt */
+/* mock DevTools panel shared by the illustrations; live element on the left, panel on the right (wraps under at 360px) */
+.dt-split{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.dt-panel{flex:1 1 200px;max-width:280px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);
+  box-shadow:0 1px 0 var(--line);font:500 11.5px/1.5 var(--f-mono);color:var(--ink)}
+.dt-panel p{margin:0}
+.dt-panel i{float:right;font-style:normal;color:var(--muted)}
+.dt-panel s{color:var(--muted)}
+.dt-tabs{display:flex;gap:12px;margin:-2px 0 6px!important;border-bottom:1px solid var(--line)}
+.dt-tabs span{padding-bottom:3px;color:var(--muted)}
+.dt-t-sty,.dt-comp .dt-t-cmp{color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
+.dt-comp .dt-t-sty{color:var(--muted);box-shadow:none}
+.dt-rule{padding:4px 0;border-bottom:1px solid var(--line)}
+.dt-sel{color:var(--syn-sel)}
+.dt-cmp,.dt-comp .dt-sty{display:none}
+.dt-comp .dt-cmp{display:block}
+.dt-filter{margin-bottom:6px!important;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+.dt-prop{display:flex;justify-content:space-between;color:var(--syn-prop)}
+.dt-prop b{color:var(--ink)}
+.dt-open{background:var(--accent-soft)}
+.dt-src{padding:2px 0 4px 14px;color:var(--muted)}
+
+/* computed pane: the live button's real values match the mock (padding 10px 18px, font-size 14px) */
+.dt-card{padding:12px;border-radius:8px;background:var(--box-4)}
+.dt-btn{display:inline-block;padding:8px 12px;border-radius:6px;background:var(--accent);color:var(--on-accent);font:700 14px/1.2 var(--f-mono)}
+.dt-card .dt-btn{padding:10px 18px}
+
+/* force state: dt-fh / dt-ff on the stage copy the :hover / :focus-visible rules */
+.dt-hwrap{position:relative;display:inline-grid;justify-items:center;padding-top:34px}
+.dt-hbtn{padding:10px 16px;border:0;border-radius:999px;background:var(--box-4);color:var(--box-ink);font:700 14px/1 var(--f-mono);cursor:pointer}
+.dt-tt{position:absolute;top:0;padding:5px 8px;border-radius:6px;background:var(--ink);color:var(--surface);font:600 12px/1.2 var(--f-mono);white-space:nowrap;
+  opacity:0;translate:0 4px;transition:opacity .15s,translate .15s}
+.dt-hwrap:hover .dt-tt,.dt-fh .dt-tt{opacity:1;translate:0}
+.dt-hwrap:hover .dt-hbtn,.dt-fh .dt-hbtn{background:var(--box-5)}
+.dt-hbtn:focus-visible,.dt-ff .dt-hbtn{outline:3px solid var(--accent);outline-offset:3px}
+.dt-hov{float:right;padding:0 4px;border-radius:3px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.dt-box{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:2px 10px;white-space:nowrap}
+.dt-box span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--muted);border-radius:2px}
+.dt-fh .dt-c-h::before,.dt-ff .dt-c-fv::before{border-color:var(--accent);background:var(--accent)}
+.dt-fh .dt-c-h,.dt-ff .dt-c-fv{font-weight:700}
+@media (prefers-reduced-motion:reduce){.dt-tt{transition:none}}
+
+/* overlays: grid and drawn overlay share one geometry (3 cols, 36px rows, 12px gap).
+   Overlay cells are opaque, so the hatched background shows only in the gaps */
+.dt-gwrap{position:relative;display:grid;margin:16px 0 0 18px}
+.dt-gwrap>:not(.dt-n){grid-area:1/1}
+.dt-grid,.dt-cells{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:36px;gap:12px}
+.dt-grid .box{min-width:0;min-height:0}
+.dt-cells{background:repeating-linear-gradient(45deg,var(--box-5) 0 1.5px,transparent 1.5px 6px)}
+.dt-cells i{background:var(--surface);outline:1.5px dashed var(--accent)}
+.dt-ov .dt-grid .box{opacity:.85}
+.dt-n{position:absolute;translate:-50% -50%;min-width:15px;padding:1px 3px;border-radius:3px;background:var(--accent);color:var(--on-accent);
+  font:700 10px/1.2 var(--f-mono);text-align:center}
+.dt-c1,.dt-c2,.dt-c3,.dt-c4{top:-9px}
+.dt-c1{left:0} .dt-c2{left:calc((100% - 24px) / 3 + 6px)} .dt-c3{left:calc((100% - 24px) * 2 / 3 + 18px)} .dt-c4{left:100%}
+.dt-r1,.dt-r2,.dt-r3{left:-10px}
+.dt-r1{top:0} .dt-r2{top:42px} .dt-r3{top:84px}
+/* end labels sit inside the corner so the two "1"s don't collide */
+.dt-c1{translate:0 -50%} .dt-c4{translate:-100% -50%} .dt-r1{translate:-50% 0} .dt-r3{translate:-50% -100%}
+
+/* layout shift: fixed-height stage is the "screen", so the demo itself never grows */
+.dt-feed{height:170px;overflow:hidden}
+.dt-h{display:block;margin-bottom:8px;font:700 13px/1.2 var(--f-mono);color:var(--ink)}
+.dt-img{position:relative;width:100%;max-width:240px;aspect-ratio:3 / 1;border-radius:6px;background:linear-gradient(135deg,var(--box-4),var(--box-5))}
+.dt-txt{margin:8px 0 0;padding:4px 6px;border-radius:4px;font-size:14px;line-height:1.4}
+.dt-txt u{color:var(--accent)}
+/* bad: no height until the image arrives (0 overrides the ratio), then it jumps open */
+.dt-late{height:0}
+.is-playing .dt-late{height:auto;animation:dt-wait calc(700ms * var(--speed))}
+@keyframes dt-wait{from,to{height:0}}
+.is-playing .dt-late+.dt-txt{animation:dt-flash calc(900ms * var(--speed)) calc(700ms * var(--speed))}
+@keyframes dt-flash{from{background:color-mix(in srgb,var(--box-5) 50%,transparent);outline:2px solid var(--box-5)}}
+/* good: the ratio holds the space; a placeholder covers it until the image arrives */
+.dt-keep::after{content:"loading…";position:absolute;inset:0;display:grid;place-items:center;border-radius:6px;
+  background:var(--sunk);outline:2px dashed var(--line);outline-offset:-2px;color:var(--muted);font:600 11px/1 var(--f-mono)}
+.is-playing .dt-keep::after{opacity:0;transition:opacity calc(200ms * var(--speed)) calc(700ms * var(--speed))}
+
+/* ch: db */
+/* outline everything: db-ol / db-bd on the stage. The tag row is exactly 4 × 46px, so a 1px border on it makes the last tag wrap */
+.db-ord{display:grid;gap:10px;width:max-content;max-width:100%;padding:10px;border-radius:8px;background:var(--sunk)}
+.db-head{display:flex;align-items:center;gap:8px;font:700 14px/1.2 var(--f-mono);color:var(--ink)}
+.db-ico{width:24px;height:24px}
+.db-tags{display:flex;flex-wrap:wrap;width:184px}
+.db-tags span{flex:none;width:46px;padding:5px 0;border-radius:999px;background:var(--box-3);color:var(--box-ink);font:600 11px/1 var(--f-mono);text-align:center}
+.db-tags span:nth-child(2){background:var(--box-4)} .db-tags span:nth-child(3){background:var(--box-2)} .db-tags span:nth-child(4){background:var(--box-5)}
+.db-ol *{outline:1px solid var(--accent)}
+.db-ol * *{outline-color:var(--box-4)}
+.db-ol * * *{outline-color:var(--good)}
+.db-ol .db-ico{outline:2px solid var(--bad);background:var(--bad-soft)}
+.db-bd *{border:1px solid var(--accent)}
+.db-note{margin:10px 0 0;font:600 12px/1.4 var(--f-mono);color:var(--muted)}
+.db-note::before{content:"Why is the title pushed right?"}
+.db-ol .db-note::before{content:"outline: an empty 24px icon slot (red). Nothing moved."}
+.db-bd .db-note::before{content:"border: 2px of the 184px row went to the border, so the last tag wrapped."}
+.db-bd .db-note{color:var(--bad)}
+.db-ol .db-note{color:var(--good)}
+
+/* horizontal overflow: each mini page scrolls by itself, so the guide never scrolls sideways */
+.db-vp{width:220px;max-width:100%;height:130px;overflow:auto;border:2px solid var(--ink);border-radius:8px;background:var(--surface)}
+.db-pg{padding:8px}
+.db-vp *{outline:1px solid var(--box-4)}
+.db-vp .db-bug{outline:2px solid var(--bad);outline-offset:-2px}
+.db-ban{display:block;width:260px;padding:10px 8px;border-radius:6px;background:var(--box-2);color:var(--box-ink);font:700 12px/1.2 var(--f-mono)}
+.db-row{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;font:500 12px/1.4 var(--f-mono)}
+.db-row b{flex:none;padding:1px 5px;border-radius:4px;background:var(--box-4);color:var(--box-ink)}
+/* break-word doesn't lower min-content, so the flex item still refuses to shrink */
+.db-url{overflow-wrap:break-word;color:var(--accent)}
+
+/* specificity calculator: the chip class on the stage shows its pre-scored row and turns on rule A.
+   Every rule A starts with :where(.db-sN), which scores 0, so each scores exactly its row */
+.db-calc{display:grid;gap:8px}
+.db-row3{display:none;grid-template-columns:1.6em repeat(3,minmax(0,1fr));gap:2px 8px;align-items:center;margin:0;font:700 12px/1.3 var(--f-mono);color:var(--ink)}
+.db-hd,.db-rb,.db-s1 .db-r1,.db-s2 .db-r2,.db-s3 .db-r3,.db-s4 .db-r4,.db-s5 .db-r5,.db-s6 .db-r6{display:grid}
+.db-hd{font-weight:500;color:var(--muted)}
+.db-row3 small{grid-column:2/-1;font-weight:500;color:var(--muted)}
+.db-row3 b{display:flex;align-items:center;gap:6px}
+.db-row3 b::before{content:"";width:calc(var(--n) * 12px);height:12px;background:repeating-linear-gradient(90deg,var(--c) 0 9px,transparent 9px 12px)}
+.db-row3 b:nth-of-type(1){--c:var(--box-1)} .db-row3 b:nth-of-type(2){--c:var(--box-4)} .db-row3 b:nth-of-type(3){--c:var(--box-3)}
+.db-rb{padding-top:6px;border-top:1px dashed var(--line)}
+:where(db-main){display:block;margin-top:4px}
+:where(db-art){display:flex;align-items:center;gap:8px}
+:where(db-h){display:block;padding:8px 12px;border-radius:6px;color:var(--box-ink);font:700 14px/1.2 var(--f-mono)}
+:where(db-h)::after{content:" · " var(--db-w)}
+:where(db-img){width:28px;height:20px;border-radius:4px;background:var(--box-2)}
+:where(.db-s1) db-h{background:var(--box-4);--db-w:"A wins"}
+:where(.db-s2) db-art:has(> db-img) db-h{background:var(--box-4);--db-w:"A wins"}
+:where(.db-s3) :where(#db-main) db-h{background:var(--box-4);--db-w:"A wins"}
+:where(.db-s4) [data-x] db-h:first-child{background:var(--box-4);--db-w:"A wins"}
+:where(.db-s5) db-main * > .db-title{background:var(--box-4);--db-w:"A wins"}
+:where(.db-s6) #db-main db-h{background:var(--box-4);--db-w:"A wins"}
+/* rule B (0,1,1), last so it takes ties */
+.db-card db-h{background:var(--box-3);--db-w:"B wins"}
+
+/* stacking finder: db-on1..3 picks the wrapper, db-op..db-z picks the trigger (custom properties inherit; only the picked wrapper reads them) */
+.db-op{--db-op:.99;--db-t:"opacity: .99"}
+.db-tf{--db-tf:scale(1);--db-t:"transform: scale(1)"}
+.db-fl{--db-fl:blur(0);--db-t:"filter: blur(0)"}
+.db-iso{--db-iso:isolate;--db-t:"isolation: isolate"}
+.db-wc{--db-wc:transform;--db-t:"will-change: transform"}
+.db-z{--db-z:0;--db-t:"z-index: 0"}
+.db-w{position:relative;padding:20px 8px 8px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.db-w1{background:var(--sunk)} .db-w2{background:var(--surface)}
+.db-w3{min-height:44px;background:var(--box-4)}
+.db-w>span{position:absolute;top:5px;left:8px;font:600 10px/1 var(--f-mono);color:var(--muted)}
+.db-w3>span{color:var(--box-ink)}
+:is(.db-on1 .db-w1,.db-on2 .db-w2,.db-on3 .db-w3){opacity:var(--db-op,1);transform:var(--db-tf,none);filter:var(--db-fl,none);isolation:var(--db-iso,auto);
+  will-change:var(--db-wc,auto);z-index:var(--db-z,auto);outline:2px dashed var(--bad);outline-offset:1px}
+:is(.db-on1 .db-w1,.db-on2 .db-w2,.db-on3 .db-w3)::after{content:var(--db-t);position:absolute;top:5px;right:8px;font:700 10px/1 var(--f-mono);color:var(--bad)}
+.db-on3 .db-w3::after{color:var(--box-ink)}
+.db-menu{position:absolute;z-index:999;left:40%;top:20px;width:55%;height:90px;padding:6px;border-radius:6px;background:var(--box-1);color:var(--box-ink);
+  font:700 11px/1.3 var(--f-mono);box-shadow:0 0 0 2px var(--surface)}
+.db-foot{position:relative;z-index:1;height:64px;margin-top:8px;padding:6px 8px;display:flex;align-items:flex-end;border-radius:8px;background:var(--box-3);color:var(--box-ink);font:700 11px/1.2 var(--f-mono)}
+.db-verdict{margin:10px 0 0;font:800 1rem/1.3 var(--f-mono)}
+.db-ok{color:var(--good)}
+.db-trap{display:none;color:var(--bad)}
+:is(.db-on1,.db-on2,.db-on3) .db-ok{display:none}
+:is(.db-on1,.db-on2,.db-on3) .db-trap{display:inline}
+
+/* ch: pf */
+/* will-change: the menu (z-index 10) hangs out of Card 1 over Card 2. .pf-all gives every card will-change: transform,
+   which makes each a stacking context, so the later Card 2 paints over the trapped menu */
+.pf-wc{display:grid;gap:10px;align-content:start}
+.pf-card{position:relative;padding:10px 12px;border-radius:8px;background:var(--box-4);color:var(--box-ink);font:700 .85rem/1.2 var(--f-mono)}
+.pf-card+.pf-card{background:var(--box-3);min-height:56px}
+.pf-all .pf-card{will-change:transform}
+.pf-menu{position:absolute;z-index:10;left:24px;top:calc(100% - 6px);padding:8px 10px;border-radius:6px;
+  background:var(--box-2);color:var(--box-ink);font:600 .72rem/1.2 var(--f-mono);box-shadow:0 0 0 2px var(--surface)}
+/* layer strip: a drawing, not measured */
+.pf-lay{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 0;font:600 .7rem/1 var(--f-mono);color:var(--muted)}
+.pf-lay i{width:16px;height:12px;border-radius:3px;border:1.5px solid currentColor;background:var(--sunk)}
+.pf-all .pf-lay i{border-color:var(--bad)}
+
+/* contain: badge sits at top/right -8px of its containing block. Stage is relative, the widget is not */
+.pf-ct{display:grid;gap:10px;align-content:start;padding:20px 16px 12px}
+.pf-w{display:grid;gap:4px;margin-inline:8px;padding:10px 12px;border-radius:8px;background:var(--box-5);color:var(--box-ink);font:500 .8rem/1.3 var(--f-mono)}
+.pf-badge{position:absolute;top:-8px;right:-8px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  background:var(--box-1);color:var(--box-ink);font:700 .75rem/1 var(--f-mono);box-shadow:0 0 0 2px var(--surface)}
+.pf-next{margin:0;padding:6px 10px;border-radius:6px;outline:2px dashed var(--line);font:500 .72rem/1.2 var(--f-mono);color:var(--muted)}
+
+/* content-visibility: sections 3-5 are frozen in the skipped state with content-visibility: hidden (skips like auto off screen).
+   Height comes from the text (line-height), not a fixed height: a skipped box keeps only its padding (14px).
+   contain-intrinsic-size sets the content box, so 58px + 14px padding = the real 72px */
+.pf-cv{display:grid;gap:6px;align-content:start}
+.pf-sec{padding:7px 10px;border-radius:8px;background:var(--box-4);color:var(--box-ink);font:700 .8rem/58px var(--f-mono)}
+.pf-skip{content-visibility:hidden;background:var(--sunk);outline:2px dashed var(--muted);outline-offset:-2px}
+.pf-cis .pf-sec{contain-intrinsic-size:auto 58px}
+.pf-fold{margin:2px 0;padding-top:4px;border-top:2px dashed var(--accent);font:600 .7rem/1.2 var(--f-mono);color:var(--accent)}
+
+/* pipeline: one row per property; Play moves the dot and lights the steps that repeat each frame */
+.pf-pipe{display:grid;gap:6px;padding:8px;font:600 10px/1.2 var(--f-mono);color:var(--muted)}
+.pf-row{display:grid;grid-template-columns:minmax(0,1fr) 40px 32px 56px;align-items:center;gap:4px;justify-items:center}
+.pf-head{padding-bottom:2px;border-bottom:1px solid var(--line)}
+.pf-head span:first-child,.pf-track{justify-self:stretch}
+.pf-track{position:relative;container-type:inline-size;height:34px;border-radius:6px;background:var(--sunk)}
+.pf-track span{position:absolute;left:6px;top:3px;z-index:1;color:var(--ink)}
+.pf-track i{position:absolute;left:0;bottom:3px;width:16px;height:16px;border-radius:4px;background:var(--box-4)}
+.pf-row b{width:16px;height:16px;border-radius:50%;border:2px dashed var(--line)}
+.pf-row b:nth-of-type(1){--pf-c:var(--bad)} .pf-row b:nth-of-type(2){--pf-c:var(--warn)} .pf-row b:nth-of-type(3){--pf-c:var(--good)}
+.is-playing .pf-row b.pf-on{border:2px solid var(--pf-c);background:var(--pf-c);
+  animation:pf-blink calc(200ms * var(--speed)) 16 alternate}
+@keyframes pf-blink{to{opacity:.35}}
+.pf-tf i{background:var(--box-3)} .pf-op i{background:var(--box-3)}
+.is-playing .pf-tf i{animation:pf-tf calc(1600ms * var(--speed)) 2 alternate ease-in-out}
+.is-playing .pf-op i{animation:pf-op calc(1600ms * var(--speed)) 2 alternate ease-in-out}
+.is-playing .pf-sh i{animation:pf-sh calc(1600ms * var(--speed)) 2 alternate ease-in-out}
+.is-playing .pf-wd i{animation:pf-wd calc(1600ms * var(--speed)) 2 alternate ease-in-out}
+.is-playing .pf-lf i{animation:pf-lf calc(1600ms * var(--speed)) 2 alternate ease-in-out}
+@keyframes pf-tf{to{transform:translateX(calc(100cqi - 100%))}}
+@keyframes pf-op{to{opacity:.1}}
+@keyframes pf-sh{to{box-shadow:0 0 0 7px var(--box-2)}}
+@keyframes pf-wd{to{width:100%}}
+@keyframes pf-lf{to{left:calc(100% - 16px)}}
+@media (prefers-reduced-motion:reduce){.is-playing .pf-row b.pf-on{animation:none}}
+
+/* ch: a11 */
+/* contrast: the slider sets --grey (0–204, steps of 17 = #000 … #ccc) on the figure. Colours here are the subject, so they are
+   fixed (white card, grey text), not theme tokens. Ratios are precomputed (WCAG 2); thresholds sit halfway between steps:
+   AAA 7:1 passes up to 85 (#555), AA 4.5:1 up to 102 (#666), AA large 3:1 up to 136 (#888) */
+.a11-ct{display:grid;gap:12px}
+.a11-card{padding:12px 14px;border-radius:8px;background:#fff;color:rgb(var(--grey) var(--grey) var(--grey));box-shadow:0 0 0 1px var(--line)}
+.a11-card p{margin:0;font:400 16px/1.5 var(--f-body)}
+.a11-card .a11-lg{font-size:24px;line-height:1.25;margin-bottom:4px}
+.a11-res{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 .75rem/1 var(--f-mono)}
+/* lookup: every step's label is stacked in one cell; only the one whose --at equals --grey is opaque */
+.a11-ratio{display:inline-grid;margin-right:4px;color:var(--ink)}
+.a11-ratio>span{grid-area:1/1;opacity:clamp(0,1 - max(var(--grey) - var(--at),var(--at) - var(--grey)),1)}
+/* badge: --p is 1 when --grey is below the threshold --t, else 0 */
+.a11-b{--p:clamp(0,var(--t) - var(--grey),1);display:inline-grid;grid-template-columns:auto auto;gap:6px;padding:5px 8px;border-radius:999px;
+  border:2px solid color-mix(in srgb,var(--good) calc(var(--p) * 100%),var(--bad));color:var(--ink)}
+.a11-b i{grid-area:1/2;font-style:normal;color:var(--good);opacity:var(--p)}
+.a11-b i+i{color:var(--bad);opacity:calc(1 - var(--p))}
+/* strip: one swatch per slider step, current one outlined; zones show the best level each step reaches */
+.a11-ruler{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px 2px;font:600 9px/1 var(--f-mono);color:var(--muted)}
+.a11-ruler i{height:18px;border-radius:3px;background:rgb(var(--at) var(--at) var(--at));box-shadow:0 0 0 1px var(--line);
+  outline:calc(clamp(0,1 - max(var(--grey) - var(--at),var(--at) - var(--grey)),1) * 3px) solid var(--accent);outline-offset:1px}
+.a11-ruler b{grid-row:2;padding-top:4px;border-top:3px solid var(--good);text-align:center;white-space:nowrap}
+.a11-z3{grid-column:1/7} .a11-z2{grid-column:7/8} .a11-ruler .a11-z1{grid-column:8/10;border-top-color:var(--warn)} .a11-ruler .a11-z0{grid-column:10/14;border-top-color:var(--bad)}
+
+/* forced colours: left shows state with background + box-shadow, right with a (transparent) border, a ✓ and an outline */
+.a11-fcs{display:grid;gap:16px;justify-items:start;align-content:center}
+.a11-pick{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px}
+.a11-pick span{min-width:44px;padding:8px 10px;border-radius:7px;text-align:center;font:700 .85rem/1 var(--f-mono);color:var(--ink)}
+.a11-pick .a11-on{background:var(--box-4);color:var(--box-ink)}
+.a11-ok .a11-on{padding:6px 8px;border:2px solid transparent}
+.a11-ok .a11-on::before{content:"✓ "}
+.a11-btn{padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 .85rem/1 var(--f-body)}
+.a11-ring{box-shadow:0 0 0 3px var(--accent)}
+.a11-ok .a11-ring{box-shadow:none;outline:3px solid var(--accent);outline-offset:2px}
+/* simulation of what the browser forces; placed after the look above and (0,2,0) so it wins like the real override */
+.a11-fcs.a11-fc{background:Canvas;color:CanvasText}
+.a11-fcs.a11-fc *{background-color:Canvas;color:CanvasText;border-color:CanvasText;outline-color:CanvasText;box-shadow:none}
+/* the author's fix, the same rule as the @media block below */
+.a11-fcs.a11-fc.a11-ok .a11-on{border-color:Highlight}
+@media (forced-colors:active){.a11-ok .a11-on{border-color:Highlight}}
+
+/* .sr-only: icon button, hidden label, focus-revealed skip link */
+.a11-sr{display:grid;gap:10px;justify-items:start;align-content:start}
+.a11-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+.a11-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.a11-says{margin:0;font:600 .78rem/1.35 var(--f-mono);color:var(--muted)}
+.a11-skip{padding:7px 10px;border-radius:6px;background:var(--accent);color:var(--on-accent);font:600 .8rem/1 var(--f-mono)}
+.a11-vh,.a11-skip:not(:focus):not(:focus-within){position:absolute;padding:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ch: rf */
+/* reset: same card twice. .rf-ua undoes this site's own border-box reset to show raw browser defaults; .rf-rs applies the reset */
+.rf-ua,.rf-rs{overflow:hidden}
+.rf-card{display:flex;flex-direction:column;width:100%;padding:12px;border:2px solid var(--box-4);border-radius:8px;background:var(--surface);color:var(--ink)}
+.rf-card button{align-self:start}
+.rf-pic{align-self:start;background:var(--box-1)}
+.rf-pic rect{fill:var(--box-4)} .rf-pic path{fill:var(--box-3)}
+.rf-ua .rf-card{box-sizing:content-box}
+.rf-rs .rf-card{gap:8px}
+.rf-rs *{margin:0}
+.rf-rs svg{display:block;max-width:100%}
+.rf-rs button{font:inherit}
+.rf-rs p{overflow-wrap:break-word}
+
+/* logical vs physical twin; direction / writing-mode chips land on the stage */
+/* max-height is physical on purpose: in vertical-rl it caps the inline size (column height) instead of the page-tall default */
+.rf-lp{display:grid;gap:12px;align-content:start;max-height:300px}
+.rf-lc{position:relative;padding-block:10px;border-radius:8px;background:var(--box-4);color:var(--box-ink);font:500 .78rem/1.35 var(--f-mono)}
+.rf-lc b{display:block;font-weight:700}
+.rf-log{margin-inline-start:24px;padding-inline:12px 44px;border-inline-start:6px solid var(--accent);text-align:start}
+.rf-phy{margin-left:24px;padding-left:12px;padding-right:44px;border-left:6px solid var(--accent);text-align:left;background:var(--box-2)}
+.rf-tag{position:absolute;padding:3px 6px;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .65rem/1 var(--f-mono)}
+.rf-log .rf-tag{inset-block-start:6px;inset-inline-end:8px}
+.rf-phy .rf-tag{top:6px;right:8px}
+
+/* @layer architecture. The site CSS is unlayered and beats every layer, so layered rules touch only <rf-btn>, which no
+   unlayered rule styles, and only background + --rf-w (the label). Names are page-global, hence the rf- prefix */
+@layer rf-reset, rf-vendor, rf-base, rf-components, rf-utilities;
+@layer rf-reset{rf-btn{background:none;--rf-w:"reset"}}
+@layer rf-vendor{#rf-buy{background:var(--sunk);--rf-w:"vendor"}}
+@layer rf-base{rf-btn{background:var(--box-3);--rf-w:"base"}}
+@layer rf-components{.rf-card2 .rf-btn{background:var(--box-4);--rf-w:"components"}}
+@layer rf-utilities{.rf-u-pink{background:var(--box-1);--rf-w:"utilities"}}
+
+.rf-arch{display:grid;gap:12px;justify-items:start}
+rf-btn{display:inline-block;padding:10px 16px;border-radius:8px;color:var(--box-ink);font:700 .95rem/1 var(--f-mono)}
+rf-btn::after{content:" · from " var(--rf-w);font-weight:500;font-size:.8rem}
+.rf-stack{display:grid;gap:4px;margin:0;padding:0;list-style:none;justify-self:stretch}
+.rf-stack li{padding:5px 8px;border-left:4px solid var(--line);border-radius:4px;background:var(--surface);color:var(--muted);font:500 .72rem/1.35 var(--f-mono)}
+.rf-stack :is(.rf-l-r,.rf-l-v,.rf-l-b),.rf-arch:has(.rf-u-pink) .rf-l-c{text-decoration:line-through}
+.rf-stack .rf-l-u{opacity:.6}
+.rf-l-u::after{content:" · class not on the button"}
+.rf-stack .rf-l-c,.rf-arch:has(.rf-u-pink) .rf-l-u{border-left-color:var(--good);color:var(--ink);font-weight:700;opacity:1;text-decoration:none}
+.rf-l-c::after,.rf-arch:has(.rf-u-pink) .rf-l-u::after{content:" ← wins";color:var(--good)}
+.rf-arch:has(.rf-u-pink) .rf-l-c{border-left-color:var(--line);color:var(--muted);font-weight:500}
+.rf-arch:has(.rf-u-pink) .rf-l-c::after{content:none}

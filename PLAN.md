@@ -3,7 +3,7 @@
 Static, visual explainer of CSS tips, tricks, properties and techniques, beginner → advanced.
 Every tip has a live demo so the difference is *seen*, not described.
 
-Status: **Phases 1–3 done** (Beginner + Intermediate + Advanced, 20 chapters, 80 tips). Phases 4–6 pending.
+Status: **Phases 1–5 done** (all 5 levels, 32 chapters, 127 tips). Phase 6 (learning extras) optional.
 
 ---
 
@@ -128,8 +128,8 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 | 1 | L1 Beginner (6 chapters) | ✅ 24 tips, fact-checked, 375px / light / dark checked |
 | 2 | L2 Intermediate (7) | ✅ 28 tips, fact-checked, 375px / light / dark checked |
 | 3 | L3 Advanced (7) | ✅ 28 tips, fact-checked, 375px / light / dark checked |
-| 4 | L4 Modern (7) + support badges / fallbacks | same + `data-needs` on every (ltd) tip |
-| 5 | L5 Toolbox (5) | same |
+| 4 | L4 Modern (7) + support badges / fallbacks | ✅ 29 tips, fact-checked, `data-needs` on every (ltd) tip; engine: `selector()` / `api:` needs, `data-vt` |
+| 5 | L5 Toolbox (5) | ✅ 18 tips, fact-checked, 375px / light / dark checked |
 | 6 | Learning extras: search (Ctrl K), 3-question quiz per chapter, glossary tooltips | optional, reuse dotnet-field-guide patterns |
 
 Each phase = one session. Order inside a phase: one chapter at a time, top to bottom.

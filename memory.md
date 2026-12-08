@@ -19,3 +19,7 @@ Only add entries once a feature is confirmed done.
 
 ## Advanced chapters
 - Added sp, cv, an, tf, sc, pe, fm (28 tips, fact-checked); `data-needs` on scrollbar-gutter.
+
+## Modern chapters
+- Added hs, cq, ly, gx, co, mo, ux (29 tips, fact-checked, 13 `data-needs`); signature demos: `:has()` live form, container vs media query, oklch vs hsl strip.
+- Engine: `data-needs` also takes `selector(…)` / `api: Name`; `figure[data-vt]` runs chip changes in a view transition.

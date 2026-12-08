@@ -39,7 +39,7 @@ No build step, no dependencies, no images. Google Fonts optional (system fallbac
   unless the shape truly doesn't fit (then add a new generic shape to the engine + kit.html).
 - Chapter demo classes prefixed with the chapter id (`.bx-`, `.st-`).
 - Animations run only after Play: write `.is-playing .x {…}` with durations `calc(Nms * var(--speed))`.
-- Non-Baseline features: `data-needs="prop: value"` on the tip + a fallback/gotcha note.
+- Non-Baseline features: `data-needs` on the tip (`"prop: value"`, `"selector(…)"`, or `"api: CSSScopeRule"` for at-rules) + a fallback/gotcha note.
 - Never a literal colour in component rules; use tokens. `.box` colours are the exception set in tokens.
 - Must work at ~400px, light + dark, reduced motion, console clean.
 - Fact-check claims and browser support before adding (fresh-eye subagent review).

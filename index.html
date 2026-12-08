@@ -2590,15 +2590,580 @@ p { text-wrap: pretty; }</code></pre>
 
     <!-- L5 Toolbox -->
     <section class="ch" id="dt" data-level="tool"><header><h2>DevTools Tricks</h2></header>
-      <p class="planned">Planned: computed pane · force state · flex / grid overlays · layout shift regions</p></section>
+<p class="ch-intro">The browser's DevTools show what CSS actually did, not what you meant. DevTools can't run inside this page, so the panels below are mock-ups drawn next to live elements, with the same wording Chrome and Firefox use.</p>
+
+<article class="tip">
+  <h3>Computed pane</h3>
+  <p>The Styles pane lists every rule that matches an element. The Computed pane shows the one final value of each property, and which rule set it.</p>
+  <p class="why"><b>Why</b> A button can match five rules that all set <code>padding</code>. Reading the Styles pane you have to work out the winner yourself; the Computed pane just tells you: <code>18px</code>, from <code>.card .btn</code>.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="panel" data-class="none|dt-comp" data-labels="Styles pane|Computed pane"></div>
+    <div class="stage dt-split">
+      <div class="dt-card"><b class="dt-btn">Save</b></div>
+      <div class="dt-panel" role="img" aria-label="Mock-up of the DevTools Styles and Computed panes">
+        <p class="dt-tabs"><span class="dt-t-sty">Styles</span><span class="dt-t-cmp">Computed</span></p>
+        <div class="dt-sty">
+          <p class="dt-rule"><span class="dt-sel">.card .btn</span> <i>style.css:12</i><br>&nbsp; padding: 10px 18px;</p>
+          <p class="dt-rule"><span class="dt-sel">.btn</span> <i>style.css:4</i><br>&nbsp; <s>padding: 8px 12px;</s><br>&nbsp; font-size: 14px;</p>
+        </div>
+        <div class="dt-cmp">
+          <p class="dt-filter">padding</p>
+          <p class="dt-prop">padding-bottom <b>10px</b></p>
+          <p class="dt-prop dt-open">▾ padding-left <b>18px</b></p>
+          <p class="dt-src">.card .btn · 18px<br><s>.btn · 12px</s></p>
+          <p class="dt-prop">padding-right <b>18px</b></p>
+          <p class="dt-prop">padding-top <b>10px</b></p>
+        </div>
+      </div>
+    </div>
+    <figcaption>A live button and a mock-up of its panes. The values in the mock are the button's real computed values.</figcaption>
+  </figure>
+  <pre><code class="css">/* Styles pane: every match,
+   losers crossed out */
+.btn {
+  padding: 8px 12px; /* crossed out */
+  font-size: 14px;
+}
+.card .btn {
+  padding: 10px 18px; /* wins */
+}
+
+/* Computed pane: type "padding" in
+   the filter box, expand padding-left:
+   18px from .card .btn, and .btn's
+   12px crossed out under it */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Computed values are resolved: <code>2em</code> or <code>50%</code> show as pixels and colours as <code>rgb()</code>. A crossed-out line in Styles can also mean the browser rejected it (a typo or bad value); those get a warning icon.</p>
+</article>
+
+<article class="tip">
+  <h3>Force element state</h3>
+  <p>DevTools can switch on <code>:hover</code>, <code>:focus</code>, <code>:focus-visible</code>, <code>:focus-within</code> or <code>:active</code> for the selected element, as if you were hovering or tabbing to it.</p>
+  <p class="why"><b>Why</b> A tooltip only shows while the mouse is over the button. The moment you move to DevTools to inspect it, it's gone. Forcing <code>:hover</code> keeps it open while you edit its styles.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="force" data-class="none|dt-fh|dt-ff" data-labels="nothing|:hover|:focus-visible"></div>
+    <div class="stage dt-split">
+      <div class="dt-hwrap"><button type="button" class="dt-hbtn">Share</button><span class="dt-tt">Copy link</span></div>
+      <div class="dt-panel" role="img" aria-label="Mock-up of the DevTools pseudo-class toggles">
+        <p class="dt-filter">Filter <span class="dt-hov">:hov</span></p>
+        <p class="dt-box"><span>:active</span><span>:focus</span><span class="dt-c-fv">:focus-visible</span><span>:focus-within</span><span class="dt-c-h">:hover</span><span>:target</span></p>
+      </div>
+    </div>
+    <figcaption>Hover the button for the real <code>:hover</code>. The chips add a class that copies the <code>:hover</code> / <code>:focus-visible</code> rules, standing in for the DevTools toggle.</figcaption>
+  </figure>
+  <pre><code class="css">.share:hover .tip {
+  opacity: 1;
+}
+.share:focus-visible {
+  outline: 3px solid;
+}
+/* Styles pane: click :hov (beside the
+   filter box), tick :hover. The rule
+   stays on wherever the mouse is. */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Forcing changes CSS matching only. A menu opened by JavaScript on <code>mouseenter</code> stays shut, because no mouse event fires.</p>
+</article>
+
+<article class="tip">
+  <h3>Flex and grid overlays</h3>
+  <p>Click the <b>grid</b> or <b>flex</b> badge next to a container in the Elements panel and DevTools draws the layout over the page: tracks, gaps and line numbers for grid; items, gaps and free space for flex.</p>
+  <p class="why"><b>Why</b> Tracks, gaps and empty cells are invisible on the page. The overlay shows the grid really has six cells with one left empty, and numbers each line, so you can see where <code>grid-column: 2 / 4</code> would land.</p>
+  <figure class="demo">
+    <div class="pane" data-label="the page: where are the tracks?" data-tone="bad"><div class="stage"><div class="dt-gwrap"><div class="dt-grid"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div></div></div></div>
+    <div class="pane" data-label="grid overlay on" data-tone="good"><div class="stage"><div class="dt-gwrap dt-ov">
+      <div class="dt-cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="dt-grid"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div>
+      <span class="dt-n dt-c1">1</span><span class="dt-n dt-c2">2</span><span class="dt-n dt-c3">3</span><span class="dt-n dt-c4">4</span>
+      <span class="dt-n dt-r1">1</span><span class="dt-n dt-r2">2</span><span class="dt-n dt-r3">3</span>
+    </div></div></div>
+    <figcaption>Same grid twice. The overlay pane is a CSS drawing of what DevTools shows: dashed track lines, hatched gaps, line numbers.</figcaption>
+  </figure>
+  <pre><code class="css">.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+/* Elements panel: click the "grid"
+   badge on .cards. The Layout pane
+   lists every grid, with options for
+   line numbers, track sizes, area
+   names and extended lines. */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> No badge means the element isn't a grid or flex container at all. A typo in <code>display</code>, or a rule that lost, is then the real bug.</p>
+</article>
+
+<article class="tip">
+  <h3>Layout-shift regions</h3>
+  <p>Chrome's Rendering tab has a <b>Layout Shift Regions</b> option that flashes every area that jumps after the page has drawn.</p>
+  <p class="why"><b>Why</b> An image or ad with no reserved space loads late and shoves the text down, right as someone taps a link. It also hurts the page's CLS score (Cumulative Layout Shift, one of Google's Core Web Vitals). The fix is the <code>aspect-ratio</code> or <code>min-height</code> from the Responsive chapter.</p>
+  <figure class="demo" data-animate>
+    <div class="pane" data-label="no space reserved → text jumps" data-tone="bad"><div class="stage dt-feed">
+      <b class="dt-h">Today</b><div class="dt-img dt-late"></div>
+      <p class="dt-txt">Store opens at 9. <u>Read more</u></p></div></div>
+    <div class="pane" data-label="aspect-ratio: 3 / 1 → nothing moves" data-tone="good"><div class="stage dt-feed">
+      <b class="dt-h">Today</b><div class="dt-img dt-keep"></div>
+      <p class="dt-txt">Store opens at 9. <u>Read more</u></p></div></div>
+    <figcaption>Play: the image arrives after 0.7s. The purple flash is a mock-up of the Layout Shift Regions highlight.</figcaption>
+  </figure>
+  <pre><code class="css">.hero img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1; /* space kept */
+}
+.ad-slot { min-height: 250px; }
+
+/* Chrome: More options &gt; More tools &gt;
+   Rendering &gt; Layout Shift Regions,
+   then reload: shifted areas flash purple */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The flash only shows shifts as they happen, so tick the box before you reload. Chrome's Performance panel also records each shift for later.</p>
+</article>
+</section>
     <section class="ch" id="db" data-level="tool"><header><h2>Debugging</h2></header>
-      <p class="planned">Planned: outline everything · find overflow · specificity calculator · stacking finder</p></section>
+<p class="ch-intro">Four habits for when the page looks wrong and you can't see why: make every box visible, hunt down whatever is too wide, score the selectors that are fighting, and find the parent that traps a <code>z-index</code>.</p>
+
+<article class="tip">
+  <h3>Outline everything</h3>
+  <p>One rule, <code>* { outline: 1px solid red }</code>, draws the edge of every box on the page, including the empty ones.</p>
+  <p class="why"><b>Why</b> Most layout bugs are boxes you can't see: an empty icon slot, a stray margin, a wrapper wider than it looks. Outlined, the odd one stands out. <code>outline</code> takes up no space, so nothing moves while you look; <code>border</code> adds width and can create a new bug.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="debug" data-class="none|db-ol|db-bd" data-labels="off|* { outline }|* { border }"></div>
+    <div class="stage db-out">
+      <div class="db-ord">
+        <div class="db-head"><i class="db-ico"></i><b>Order 1042</b></div>
+        <div class="db-tags"><span>new</span><span>paid</span><span>gift</span><span>fast</span></div>
+      </div>
+      <p class="db-note"></p>
+    </div>
+    <figcaption>The title doesn't line up with the tags. The tag row is exactly 4 × 46px = 184px wide.</figcaption>
+  </figure>
+  <pre><code class="css">/* add as a new rule in DevTools */
+* { outline: 1px solid red; }
+/* deeper boxes, other colours */
+body > * > * { outline-color: blue; }
+body > * > * > * { outline-color: green; }
+
+/* not border: it takes 2px of
+   room in every box */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> An outline is drawn outside the box, so a parent with <code>overflow: hidden</code> can clip it. <code>outline-offset: -1px</code> draws it just inside instead.</p>
+</article>
+
+<article class="tip">
+  <h3>Find horizontal overflow</h3>
+  <p>When a page scrolls sideways, one element is wider than the screen. Outline everything, scroll right, and look for the box that pokes out.</p>
+  <p class="why"><b>Why</b> On a phone the whole page wobbles left and right as you scroll down. The usual suspects: a fixed <code>width</code>, a long URL that can't wrap, and a flex child that won't shrink (the Flexbox chapter's <code>min-width: 0</code>).</p>
+  <figure class="demo">
+    <div class="pane" data-label="scrolls sideways" data-tone="bad"><div class="stage"><div class="db-vp"><div class="db-pg">
+      <b class="db-ban db-bug">banner · width: 260px</b>
+      <p class="db-row"><b>link</b><span class="db-url db-bug">example.com/winter_sale/all_coats_and_jackets</span></p>
+    </div></div></div></div>
+    <div class="pane" data-label="max-width: 100% · min-width: 0" data-tone="good"><div class="stage"><div class="db-vp"><div class="db-pg">
+      <b class="db-ban" style="max-width:100%">banner · width: 260px</b>
+      <p class="db-row"><b>link</b><span class="db-url" style="min-width:0">example.com/winter_sale/all_coats_and_jackets</span></p>
+    </div></div></div></div>
+    <figcaption>Each pane is a 220px mini page with its own scrollbar. Red = culprit. The URL already has <code>overflow-wrap: break-word</code>; it can't wrap until its flex item may shrink.</figcaption>
+  </figure>
+  <pre><code class="css">/* 1. find it */
+* { outline: 1px solid red; }
+
+/* 2. fix the culprit */
+img, .banner { max-width: 100%; }
+.row &gt; .url { min-width: 0; }
+/* or: anywhere also lowers the
+   flex item's minimum width */
+.url { overflow-wrap: anywhere; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>width: 100vw</code> is a common culprit: on screens with a visible scrollbar it's wider than the page, and inside a padded parent it overflows by the padding too. Use <code>100%</code>. Hiding it with <code>overflow-x: hidden</code> on the body just cuts off whatever pokes out.</p>
+</article>
+
+<article class="tip">
+  <h3>Specificity calculator</h3>
+  <p>Score a selector as three numbers (id, class, type) and compare left to right: the first column that differs decides.</p>
+  <p class="why"><b>Why</b> When your rule "doesn't work", it's usually losing to a heavier selector. Counting takes ten seconds and tells you whether to change the selector or look elsewhere. The rules come from the Selectors &amp; Cascade and Specificity Deep Dive chapters.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="rule A" data-class="db-s1|db-s2|db-s3|db-s4|db-s5|db-s6" data-labels="h2|article:has(&gt; img) h2|:where(#main) h2|[data-x] h2:first-child|main * &gt; .title|#main h2"></div>
+    <div class="stage db-calc">
+      <p class="db-row3 db-hd"><span></span><span>id</span><span>class</span><span>type</span></p>
+      <p class="db-row3 db-r1"><code>A</code><b style="--n:0">0</b><b style="--n:0">0</b><b style="--n:1">1</b><small>h2 = one type</small></p>
+      <p class="db-row3 db-r2"><code>A</code><b style="--n:0">0</b><b style="--n:0">0</b><b style="--n:3">3</b><small>article, img (inside :has), h2: three types still lose to one class</small></p>
+      <p class="db-row3 db-r3"><code>A</code><b style="--n:0">0</b><b style="--n:0">0</b><b style="--n:1">1</b><small>:where() scores 0, so #main adds nothing</small></p>
+      <p class="db-row3 db-r4"><code>A</code><b style="--n:0">0</b><b style="--n:2">2</b><b style="--n:1">1</b><small>[attribute] and :first-child count as classes</small></p>
+      <p class="db-row3 db-r5"><code>A</code><b style="--n:0">0</b><b style="--n:1">1</b><b style="--n:1">1</b><small>* and &gt; score 0. A tie, so the later rule (B) wins</small></p>
+      <p class="db-row3 db-r6"><code>A</code><b style="--n:1">1</b><b style="--n:0">0</b><b style="--n:1">1</b><small>one id beats any number of classes</small></p>
+      <p class="db-row3 db-rb"><code>B</code><b style="--n:0">0</b><b style="--n:1">1</b><b style="--n:1">1</b><small>.card h2, later in the file</small></p>
+      <db-main id="db-main"><db-art class="db-card" data-x><db-h class="db-title">title</db-h><db-img></db-img></db-art></db-main>
+    </div>
+    <figcaption>The title below is styled by real rules A and B; its colour and label come from whichever wins. Custom tags stand in for main, article, h2 and img.</figcaption>
+  </figure>
+  <pre><code class="css">/* (id, class, type)
+   id:    #x
+   class: .x  [attr]  :hover
+          :first-child
+   type:  h2  ::before
+   zero:  *  &gt;  +  ~  :where()
+   :is() :not() :has() score
+   their heaviest argument */
+#main h2 { }  /* (1,0,1) */
+.card h2 { }  /* (0,1,1) */
+article:has(&gt; img) h2 { }
+              /* (0,0,3) */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> DevTools shows the score too: hover a selector in the Styles pane (Chrome) to see its specificity. Inline styles and <code>!important</code> sit outside this score.</p>
+</article>
+
+<article class="tip">
+  <h3>Stacking-context finder</h3>
+  <p>When a <code>z-index: 999</code> still loses, the trap is an ancestor. Walk up from the stuck element and check each parent for a property that makes a stacking context.</p>
+  <p class="why"><b>Why</b> The trigger is often far away and added for another reason, like a fade on the page wrapper. Raising the child's number never helps (see the Stacking Context chapter); finding and fixing that one ancestor does.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="trap on" data-class="none|db-on1|db-on2|db-on3" data-labels="nothing|page|section|card"></div>
+    <div class="ctl" data-name="trigger" data-class="db-op|db-tf|db-fl|db-iso|db-wc|db-z" data-labels="opacity: .99|transform|filter|isolation|will-change|z-index: 0"></div>
+    <div class="stage db-stk">
+      <div class="db-w db-w1"><span>page</span>
+        <div class="db-w db-w2"><span>section</span>
+          <div class="db-w db-w3"><span>card</span>
+            <div class="db-menu">menu · z-index: 999</div>
+          </div>
+        </div>
+      </div>
+      <div class="db-foot">footer · z-index: 1</div>
+      <p class="db-verdict"><span class="db-ok">menu on top of the footer</span><span class="db-trap">menu trapped under the footer</span></p>
+    </div>
+    <figcaption>All three wrappers are <code>position: relative</code> with no <code>z-index</code>. Red dashes = the ancestor holding the trigger.</figcaption>
+  </figure>
+  <pre><code class="css">/* any one of these on an ancestor
+   makes it a stacking context */
+.suspect {
+  position: relative;
+  z-index: 0;       /* not auto */
+  position: sticky; /* or fixed */
+  opacity: .99;     /* below 1 */
+  transform: scale(1);
+  filter: blur(0);
+  backdrop-filter: blur(0);
+  clip-path: inset(0);
+  mask-image: linear-gradient(#000 0 0);
+  mix-blend-mode: multiply;
+  isolation: isolate;
+  will-change: transform;
+  contain: paint;   /* also clips */
+  container-type: inline-size;
+}
+/* also: translate, rotate, scale and
+   perspective (not none); contain:
+   layout, strict or content;
+   container-type: size; a flex or
+   grid child with a z-index */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Filter the Computed pane for each property as you walk up. The fix goes on the trap: raise its <code>z-index</code>, drop the trigger, or move the menu out, for example into the top layer with <code>popover</code> (UI Primitives chapter).</p>
+</article>
+</section>
     <section class="ch" id="pf" data-level="tool"><header><h2>Performance</h2></header>
-      <p class="planned">Planned: will-change · contain · content-visibility · composite-only properties</p></section>
+<p class="ch-intro">A smooth page gives the browser less work per frame. These properties hint at work ahead, fence it in, or skip it. Each one also has a visible side effect, so use them where you've seen a problem, not everywhere.</p>
+
+<article class="tip">
+  <h3><code>will-change</code></h3>
+  <p><code>will-change</code> warns the browser that a property is about to animate, so it can prepare early, often by giving the element its own layer.</p>
+  <p class="why"><b>Why</b> Set just before an animation on a few elements, it can remove a stutter on the first frames. Set on everything, every element may get a layer in graphics memory, which slows a phone down instead. It also changes layout rules: each element becomes a stacking context, as if it already had the transform.</p>
+  <figure class="demo">
+    <div class="pane" data-label="will-change: transform on every card" data-tone="bad"><div class="stage pf-wc pf-all">
+      <div class="pf-card">Card 1<span class="pf-menu">menu · z-index: 10</span></div>
+      <div class="pf-card">Card 2</div>
+      <p class="pf-lay">layers <i></i><i></i><i></i><i></i><i></i><i></i> one per card</p></div></div>
+    <div class="pane" data-label="no will-change until it moves" data-tone="good"><div class="stage pf-wc">
+      <div class="pf-card">Card 1<span class="pf-menu">menu · z-index: 10</span></div>
+      <div class="pf-card">Card 2</div>
+      <p class="pf-lay">layers <i></i> shared</p></div></div>
+    <figcaption>Live: each card with <code>will-change: transform</code> is its own stacking context (Stacking Context chapter), so Card 2 covers Card 1's menu. The layer strip is a drawing: memory use can't be seen here, and the browser decides the real layers (DevTools › Layers panel).</figcaption>
+  </figure>
+  <pre><code class="css">/* only what will move, only when it's about to */
+.sidebar:hover .drawer {
+  will-change: transform;
+}
+.drawer.open {
+  transform: translateX(0);
+}
+
+/* don't: a layer for every element */
+* { will-change: transform; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>will-change: transform</code> also makes the element the containing block for <code>position: fixed</code> children, so a "fixed" toast inside it scrolls away with it. If you set it from JavaScript, remove it when the animation ends.</p>
+</article>
+
+<article class="tip">
+  <h3><code>contain</code></h3>
+  <p><code>contain</code> promises that a box's insides don't affect the rest of the page, so the browser can lay out and paint that box on its own.</p>
+  <p class="why"><b>Why</b> A widget that changes often (a live score, a chat, a ticker) can make the browser re-check the layout of the whole page on every change. With <code>contain: content</code> the check stops at the widget's edge (unless the widget itself changes size; <code>strict</code> with a fixed height stops that too), and the browser can skip painting it while it's off screen. The browser enforces the promise, and that's where the side effects come from.</p>
+  <figure class="demo">
+    <div class="pane" data-label="no contain"><div class="stage pf-ct">
+      <div class="pf-w"><b>Live widget</b>Ajax 2 – 1 PSV<span class="pf-badge">3</span></div><p class="pf-next">next element</p></div></div>
+    <div class="pane" data-label="contain: content" data-tone="good"><div class="stage pf-ct">
+      <div class="pf-w" style="contain:content"><b>Live widget</b>Ajax 2 – 1 PSV<span class="pf-badge">3</span></div><p class="pf-next">next element</p></div></div>
+    <div class="pane" data-label="contain: strict, no height" data-tone="bad"><div class="stage pf-ct">
+      <div class="pf-w" style="contain:strict"><b>Live widget</b>Ajax 2 – 1 PSV<span class="pf-badge">3</span></div><p class="pf-next">next element</p></div></div>
+    <figcaption>The badge is <code>position: absolute</code> at <code>top: -8px; right: -8px</code>. Without contain it measures from the stage; with it, from the widget, and the paint fence cuts it off. <code>strict</code> adds size containment: the widget is sized as if empty and shrinks to its padding.</figcaption>
+  </figure>
+  <pre><code class="css">.widget {
+  contain: content; /* = layout paint style */
+}
+/* strict = content + size: give it a size */
+.feed-item {
+  contain: strict;
+  height: 300px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>paint</code> clips like <code>overflow: clip</code>, so tooltips and dropdowns that poke out get cut. The box also becomes a stacking context and the containing block for absolute and fixed children (Positioning chapter). <code>container-type: inline-size</code> applies inline-size containment for you (Container Queries chapter).</p>
+</article>
+
+<article class="tip" data-needs="content-visibility: auto">
+  <h3><code>content-visibility: auto</code></h3>
+  <p><code>content-visibility: auto</code> lets the browser skip layout and paint for sections that are off screen, and do them when they scroll near.</p>
+  <p class="why"><b>Why</b> On a long page (docs, a feed, comments) the browser normally renders every section before the first screen is ready. Skipping the off-screen ones can make the first load and later re-layouts much faster. A skipped section is sized as if empty, so <code>contain-intrinsic-size</code> gives it a placeholder height, or the scrollbar jumps as sections pop to their real size.</p>
+  <figure class="demo">
+    <div class="pane" data-label="no placeholder size" data-tone="bad"><div class="stage pf-cv">
+      <div class="pf-sec">Section 1</div><div class="pf-sec">Section 2</div><p class="pf-fold">screen edge · skipped below</p><div class="pf-sec pf-skip">Section 3</div><div class="pf-sec pf-skip">Section 4</div><div class="pf-sec pf-skip">Section 5</div></div></div>
+    <div class="pane" data-label="contain-intrinsic-size: auto 58px" data-tone="good"><div class="stage pf-cv pf-cis">
+      <div class="pf-sec">Section 1</div><div class="pf-sec">Section 2</div><p class="pf-fold">screen edge · skipped below</p><div class="pf-sec pf-skip">Section 3</div><div class="pf-sec pf-skip">Section 4</div><div class="pf-sec pf-skip">Section 5</div></div></div>
+    <figcaption>On a real page the skipping is invisible by design: a section renders before you reach it. To freeze the skipped state where you can see it, sections 3–5 here use <code>content-visibility: hidden</code>, which skips them the same way <code>auto</code> does off screen. Left: they shrink to their padding, so the page is too short and the scrollbar jumps as they render. Right: each keeps a 72px placeholder (58px content + padding).</figcaption>
+  </figure>
+  <pre><code class="css">.feed > article {
+  content-visibility: auto;
+  /* placeholder until first shown; "auto"
+     then remembers the real height */
+  contain-intrinsic-size: auto 500px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Skipped content still counts as content: find-in-page, links and screen readers reach it. It pays off only on long pages with heavy sections. Older browsers ignore it and render everything as before, so it's safe to add (Chrome 85, Firefox 125, Safari 18).</p>
+</article>
+
+<article class="tip">
+  <h3>Composite-only properties</h3>
+  <p>Each frame of an animation runs up to three steps: <b>layout</b> (where boxes sit), <b>paint</b> (fill in pixels), <b>composite</b> (stack the painted layers). The property you animate decides which steps repeat.</p>
+  <p class="why"><b>Why</b> Layout is the costly one, because moving one box can shift everything after it; paint comes next. <code>transform</code> and <code>opacity</code> can usually skip both, so they stay smooth on a cheap phone while <code>width</code> or <code>box-shadow</code> stutter. Transitions chapter raced <code>transform</code> against <code>left</code>; this is the same rule for any property.</p>
+  <figure class="demo" data-animate>
+    <div class="stage pf-pipe">
+      <div class="pf-row pf-head"><span>animating</span><span>Layout</span><span>Paint</span><span>Composite</span></div>
+      <div class="pf-row pf-tf"><div class="pf-track"><span>transform</span><i></i></div><b></b><b></b><b class="pf-on"></b></div>
+      <div class="pf-row pf-op"><div class="pf-track"><span>opacity</span><i></i></div><b></b><b></b><b class="pf-on"></b></div>
+      <div class="pf-row pf-sh"><div class="pf-track"><span>box-shadow</span><i></i></div><b></b><b class="pf-on"></b><b class="pf-on"></b></div>
+      <div class="pf-row pf-wd"><div class="pf-track"><span>width</span><i></i></div><b class="pf-on"></b><b class="pf-on"></b><b class="pf-on"></b></div>
+      <div class="pf-row pf-lf"><div class="pf-track"><span>left</span><i></i></div><b class="pf-on"></b><b class="pf-on"></b><b class="pf-on"></b></div>
+    </div>
+    <figcaption>Play lights the steps each property usually repeats on every frame. Engines differ and can do better or worse; the DevTools Performance panel shows the real work on your page.</figcaption>
+  </figure>
+  <pre><code class="css">/* composite only, usually */
+.toast {
+  transition: transform 300ms, opacity 300ms;
+}
+/* paint every frame */
+.card { transition: box-shadow 300ms; }
+/* layout + paint every frame */
+.bar { transition: width 300ms; }
+/* cheaper: scale a full-width bar */
+.bar {
+  transform: scaleX(.4);
+  transform-origin: left;
+  transition: transform 300ms;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> For a cheap shadow change, put the big shadow on a <code>::after</code> and animate its <code>opacity</code>. <code>scaleX</code> squashes any text inside, so scale an empty bar, not a labelled one.</p>
+</article>
+</section>
     <section class="ch" id="a11" data-level="tool"><header><h2>Accessibility Checks</h2></header>
-      <p class="planned">Planned: contrast · forced-colors · .sr-only</p></section>
+<p class="ch-intro">Three checks with a CSS side: can people read the text, does the design survive the user's own colours, and does a screen reader get the words the eyes get.</p>
+
+<article class="tip">
+  <h3>Contrast pass/fail</h3>
+  <p>WCAG measures text against its background as a ratio, from 1:1 (invisible) to 21:1 (black on white). Level AA needs <b>4.5:1</b> for normal text and <b>3:1</b> for large text; AAA needs <b>7:1</b> (4.5:1 for large text).</p>
+  <p class="why"><b>Why</b> Pale grey text looks elegant on a bright monitor but fades away in sunlight, on a cheap screen, or for the many people with low vision. <code>#777</code> on white looks dark enough, yet misses AA by a hair.</p>
+  <figure class="demo" data-sel=".text">
+    <div class="ctl" data-var="--grey" data-min="0" data-max="204" data-step="17" data-value="119"></div>
+    <div class="stage a11-ct">
+      <div class="a11-card"><p class="a11-lg">Large text, 24px</p><p>Normal text, 16px. The quick brown fox jumps over the lazy dog.</p></div>
+      <div class="a11-res" aria-hidden="true">
+        <span class="a11-ratio"><span style="--at:0">#000 · 21.00:1</span><span style="--at:17">#111 · 18.88:1</span><span style="--at:34">#222 · 15.91:1</span><span style="--at:51">#333 · 12.63:1</span><span style="--at:68">#444 · 9.74:1</span><span style="--at:85">#555 · 7.46:1</span><span style="--at:102">#666 · 5.74:1</span><span style="--at:119">#777 · 4.48:1</span><span style="--at:136">#888 · 3.54:1</span><span style="--at:153">#999 · 2.85:1</span><span style="--at:170">#aaa · 2.32:1</span><span style="--at:187">#bbb · 1.92:1</span><span style="--at:204">#ccc · 1.61:1</span></span>
+        <span class="a11-b" style="--t:144.5">AA large<i>pass</i><i>fail</i></span>
+        <span class="a11-b" style="--t:110.5">AA<i>pass</i><i>fail</i></span>
+        <span class="a11-b" style="--t:93.5">AAA<i>pass</i><i>fail</i></span>
+      </div>
+      <div class="a11-ruler" aria-hidden="true">
+        <i style="--at:0"></i><i style="--at:17"></i><i style="--at:34"></i><i style="--at:51"></i><i style="--at:68"></i><i style="--at:85"></i><i style="--at:102"></i><i style="--at:119"></i><i style="--at:136"></i><i style="--at:153"></i><i style="--at:170"></i><i style="--at:187"></i><i style="--at:204"></i>
+        <b class="a11-z3">AAA</b><b class="a11-z2">AA</b><b class="a11-z1">large</b><b class="a11-z0">fail</b>
+      </div>
+    </div>
+    <figcaption>Fixed demo colours, not theme colours: grey text <code>rgb(g g g)</code> on a white card, so the ratios hold in light and dark theme. CSS can't calculate contrast, so each slider step's ratio is worked out in advance with the WCAG 2 formula. The strip shows every step and the best level it reaches.</figcaption>
+  </figure>
+  <pre><code class="css">/* grey text on white */
+/* 4.48:1 fails AA */
+.muted { color: #777; }
+/* 4.54:1 palest grey passing AA */
+.muted { color: #767676; }
+/* 7.00:1 passes AAA */
+.muted { color: #595959; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Large means at least 24px, or about 18.7px bold. Icons, input borders and focus rings that people need to see need 3:1 against what's next to them (WCAG 1.4.11). To check a real pair, open the colour picker in DevTools: it shows the ratio. A newer formula (APCA) was explored for WCAG 3 but dropped from the draft; WCAG 3's method is still undecided. Audits and laws use WCAG 2.</p>
+</article>
+
+<article class="tip">
+  <h3><code>forced-colors</code></h3>
+  <p>Windows contrast themes replace your colours with the user's own small palette. <code>@media (forced-colors: active)</code> lets you adjust for them.</p>
+  <p class="why"><b>Why</b> In forced colours most backgrounds become the theme's background colour and shadows disappear. A selected option or a focus ring drawn only with background or <code>box-shadow</code> vanishes, so the user can't tell what is selected. Borders and outlines survive, even transparent ones: they're redrawn in the text colour.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="mode" data-class="none|a11-fc" data-labels="normal|forced colours (simulated)"></div>
+    <div class="pane" data-label="state = background, box-shadow" data-tone="bad"><div class="stage a11-fcs">
+      <span class="a11-pick"><span>S</span><span class="a11-on">M</span><span>L</span></span>
+      <span class="a11-btn a11-ring">focused button</span></div></div>
+    <div class="pane" data-label="state = border + ✓, outline" data-tone="good"><div class="stage a11-fcs a11-ok">
+      <span class="a11-pick"><span>S</span><span class="a11-on">M</span><span>L</span></span>
+      <span class="a11-btn a11-ring">focused button</span></div></div>
+    <figcaption>A simulation: the chip adds a class that does what the browser does, so every background becomes <code>Canvas</code>, text and borders <code>CanvasText</code>, shadows none. For the real thing, turn on a contrast theme in Windows Settings › Accessibility, or emulate <code>forced-colors</code> in DevTools › Rendering.</figcaption>
+  </figure>
+  <pre><code class="css">.option[aria-checked="true"] {
+  background: steelblue;
+  /* invisible now, drawn in forced colours */
+  border: 2px solid transparent;
+}
+.btn:focus-visible {
+  /* not a box-shadow ring */
+  outline: 3px solid;
+}
+@media (forced-colors: active) {
+  .option[aria-checked="true"] {
+    /* system colours match the user's theme */
+    border-color: Highlight;
+  }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>forced-color-adjust: none</code> opts an element out and keeps your colours, for things like colour swatches in a product picker. Use it sparingly: inside it, contrast is your job again.</p>
+</article>
+
+<article class="tip">
+  <h3><code>.sr-only</code></h3>
+  <p>A class that hides text from the eyes but keeps it for screen readers.</p>
+  <p class="why"><b>Why</b> An icon-only button has no words, so a screen reader announces just "button". Hiding a label with <code>display: none</code> hides it from screen readers too (Display &amp; Flow chapter). <code>.sr-only</code> keeps it in the accessibility tree while taking no space.</p>
+  <figure class="demo">
+    <div class="pane" data-label="label: display: none" data-tone="bad"><div class="stage a11-sr">
+      <button type="button" class="a11-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span style="display:none">Search</span></button>
+      <p class="a11-says">screen reader: “button”</p></div></div>
+    <div class="pane" data-label="label: .sr-only" data-tone="good"><div class="stage a11-sr">
+      <a class="a11-skip" href="#a11">Skip to content</a>
+      <button type="button" class="a11-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><span class="a11-vh">Search</span></button>
+      <p class="a11-says">screen reader: “Search, button”</p>
+      <p class="a11-says">Tab into this pane: a skip link appears while it has focus.</p></div></div>
+  </figure>
+  <pre><code class="css">.sr-only {
+  /* takes no space */
+  position: absolute;
+  /* not 0: zero-size boxes have been
+     reported skipped by some
+     screen readers */
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  /* text can't spill out */
+  overflow: hidden;
+  /* clip the last pixel away */
+  clip-path: inset(50%);
+  /* no one-word lines, which can
+     be read run together */
+  white-space: nowrap;
+}
+/* skip link: hidden until focused */
+.skip:not(:focus):not(:focus-within) {
+  /* same lines as .sr-only */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Never hide a focusable link or button with plain <code>.sr-only</code>: keyboard users would tab onto something invisible. For a lone icon button, <code>aria-label="Search"</code> does the same job without CSS (but browser translation tools may miss it).</p>
+</article>
+</section>
     <section class="ch" id="rf" data-level="tool"><header><h2>Reset &amp; Architecture</h2></header>
-      <p class="planned">Planned: modern reset · logical properties · layer architecture</p></section>
+<p class="ch-intro">How a stylesheet starts and how it's organised: a short reset so browsers agree, logical properties so the layout follows the reading direction, and layers so the right rule wins on purpose. Each one ties together pieces from earlier chapters.</p>
+
+<article class="tip">
+  <h3>A modern reset</h3>
+  <p>A few lines at the top of your CSS that fix the browser defaults which cause the most surprises. Every line should have a reason.</p>
+  <p class="why"><b>Why</b> Browser defaults were made for 1990s documents: boxes grow wider than their <code>width</code>, headings bring surprise margins, images leave a gap underneath, buttons use a different, smaller font, and a long URL pushes the layout sideways. Fix those once and every component starts from the same place.</p>
+  <figure class="demo">
+    <div class="pane" data-label="browser defaults" data-tone="bad"><div class="stage rf-ua"><div class="rf-card">
+      <h4>Pro plan</h4><div class="rf-pic"><svg width="96" height="40" viewBox="0 0 96 40" aria-hidden="true"><rect width="96" height="40"/><path d="M0 40L30 14L52 32L70 20L96 40Z"/></svg></div>
+      <p>Details: example.com/pricing/annualproplanwithteamseats</p><button type="button">Choose</button></div></div></div>
+    <div class="pane" data-label="with the reset" data-tone="good"><div class="stage rf-rs"><div class="rf-card">
+      <h4>Pro plan</h4><div class="rf-pic"><svg width="96" height="40" viewBox="0 0 96 40" aria-hidden="true"><rect width="96" height="40"/><path d="M0 40L30 14L52 32L70 20L96 40Z"/></svg></div>
+      <p>Details: example.com/pricing/annualproplanwithteamseats</p><button type="button">Choose</button></div></div></div>
+    <figcaption>The card is <code>width: 100%</code> with padding and a border. Left: <code>content-box</code> pushes it past the stage edge, the heading and paragraph add their default margins, pink shows the gap under the image, the URL runs off, and the button keeps its small system font. The left pane undoes this site's own reset to show the raw defaults.</figcaption>
+  </figure>
+  <pre><code class="css">/* width includes padding + border (Box Model) */
+*, *::before, *::after { box-sizing: border-box; }
+/* no surprise gaps: add spacing on purpose */
+* { margin: 0; }
+/* unitless: scales with each font size (Text &amp; Fonts) */
+body { line-height: 1.5; }
+/* no baseline gap (Display &amp; Flow), never too wide */
+img, picture, svg, video {
+  display: block;
+  max-width: 100%;
+}
+/* controls use the page font (Forms &amp; UI State) */
+input, button, textarea, select { font: inherit; }
+/* long words and URLs wrap instead of overflowing */
+p, h1, h2, h3 { overflow-wrap: break-word; }
+/* even heading lines (UI Primitives) */
+h1, h2, h3 { text-wrap: balance; }
+/* smooth jump links only if motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Old resets also removed <code>:focus</code> outlines and list bullets; never remove focus outlines (Forms &amp; UI State), and remove bullets only on lists used as menus. Put the reset in the first cascade layer (last tip) so any later rule beats it without a fight.</p>
+</article>
+
+<article class="tip">
+  <h3>Logical properties</h3>
+  <p><code>inline</code> is the direction text runs, <code>block</code> the direction lines stack. <code>start</code> and <code>end</code> follow the language, so <code>margin-inline-start</code> is the left in English and the right in Arabic.</p>
+  <p class="why"><b>Why</b> Translate a site into Arabic or Hebrew (<code>dir="rtl"</code>) and every <code>margin-left</code>, <code>padding-right</code> and <code>right: 8px</code> is now on the wrong side: icons crowd the text and accent bars sit on the wrong edge. Logical properties flip by themselves, and flex and grid already follow the direction.</p>
+  <figure class="demo" data-sel=".stage">
+    <div class="ctl" data-prop="direction" data-values="ltr|rtl"></div>
+    <div class="ctl" data-prop="writing-mode" data-values="horizontal-tb|vertical-rl"></div>
+    <div class="stage rf-lp">
+      <div class="rf-lc rf-log"><b>logical · flips</b>bar, indent, text and tag follow the direction<i class="rf-tag">new</i></div>
+      <div class="rf-lc rf-phy"><b>physical · stays put</b>margin-left, border-left, right: 8px<i class="rf-tag">new</i></div>
+    </div>
+    <figcaption>Same look in LTR. Pick <b>rtl</b>: the logical card mirrors, the physical one keeps its bar and indent on the left. <b>vertical-rl</b> turns the inline direction downwards, so the logical bar moves to the top.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  margin-inline-start: 24px; /* left in LTR */
+  padding-inline: 12px 44px; /* start end */
+  border-inline-start: 6px solid;
+  text-align: start;
+}
+.card .tag {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 8px; /* right in LTR */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Set the direction with HTML, <code>&lt;html dir="rtl"&gt;</code>, not the CSS <code>direction</code> property used here for the demo: browsers and screen readers use the attribute. <code>translate</code> and <code>background-position</code> don't flip, so check those by hand.</p>
+</article>
+
+<article class="tip">
+  <h3><code>@layer</code> architecture</h3>
+  <p>Declare every layer once, in order, at the very top of your CSS. Each rule then goes in the layer for its job, and a later layer beats an earlier one (for normal rules; <code>!important</code> flips the order).</p>
+  <p class="why"><b>Why</b> Without layers, a utility class like <code>.bg-pink</code> loses to any heavier component selector, which is why utility frameworks reach for <code>!important</code>. With utilities as the last layer, one class wins on order alone, and a third-party stylesheet imported into an early layer can't override your components, however specific its selectors are.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="button" data-class="none|rf-u-pink" data-labels="class=&quot;btn&quot;|class=&quot;btn bg-pink&quot;"></div>
+    <div class="stage rf-arch">
+      <div class="rf-card2"><rf-btn id="rf-buy" class="rf-btn" data-target>Buy</rf-btn></div>
+      <ol class="rf-stack">
+        <li class="rf-l-r">reset · <code>button</code> (0,0,1)</li>
+        <li class="rf-l-v">vendor · <code>#buy</code> (1,0,0)</li>
+        <li class="rf-l-b">base · <code>button</code> (0,0,1)</li>
+        <li class="rf-l-c">components · <code>.card .btn</code> (0,2,0)</li>
+        <li class="rf-l-u">utilities · <code>.bg-pink</code> (0,1,0)</li>
+      </ol>
+    </div>
+    <figcaption>Each layer sets the button's background, listed in layer order: later layers win, so the vendor's <code>#buy</code> (1,0,0) loses to a plain <code>button</code> in base. The label on the button names the layer that won. The demo's real layers are called <code>rf-reset</code>, <code>rf-vendor</code> and so on, because layer names are shared by the whole page.</figcaption>
+  </figure>
+  <pre><code class="css">/* first lines of your first stylesheet */
+@layer reset, vendor, base, components, utilities;
+@import url(datepicker.css) layer(vendor);
+/* its #buy (1,0,0) loses to base's button */
+
+@layer reset { button { background: none; } }
+@layer base { button { background: green; } }
+@layer components {
+  .card .btn { background: blue; }
+}
+@layer utilities {
+  .bg-pink { background: pink; } /* wins */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Unlayered rules beat every layer, except <code>!important</code> ones (Layers &amp; Nesting chapter), so layer all of your CSS or keep unlayered rules for deliberate overrides. Layer names are global: an unlayered library that also declares <code>base</code> joins your <code>base</code> layer (imported with <code>layer(vendor)</code> it becomes <code>vendor.base</code> instead).</p>
+</article>
+</section>
   </main>
 </div>
 
