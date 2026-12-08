@@ -3,7 +3,7 @@
 Static, visual explainer of CSS tips, tricks, properties and techniques, beginner → advanced.
 Every tip has a live demo so the difference is *seen*, not described.
 
-Status: **Phases 1–5 done** (all 5 levels, 32 chapters, 127 tips). Phase 6 (learning extras) optional.
+Status: **Phases 1–5 + 7 done** (all 5 levels, 40 chapters, 158 tips). Phase 6 (learning extras) optional.
 
 ---
 
@@ -66,7 +66,7 @@ No build. Any of these work as-is:
 | Any static host (GitHub Pages, Netlify drop, Azure Static Web Apps, IIS) | Upload the folder |
 | claude.ai artifact | `node tools/build-artifact.js` → publish `dist/css-field-guide.artifact.html` |
 
-## 4. Curriculum (5 levels · 32 chapters · ~120 tips)
+## 4. Curriculum (5 levels · 40 chapters · ~155 tips)
 
 `(ltd)` = not yet Baseline widely available — needs `data-needs` + a fallback note.
 Demo type per tip in brackets. Re-check support on caniuse / Baseline when writing each chapter.
@@ -78,6 +78,9 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 - **`un` Units & Sizing** — % / vw / rem / ch [play] · max-width + margin-inline auto [resize] · min-height vs height [compare] · 100vh vs dvh [compare]
 - **`dp` Display & Flow** — block/inline/inline-block [play] · none vs visibility vs opacity [play] · inline image gap [compare] · overflow values [play]
 - **`cl` Colour & Backgrounds** — hex/rgb/hsl [slider] · cover vs contain [play] · layered backgrounds [class chips] · currentColor [play]
+- **`ls` Lists & Counters** — list-style [play] · counters [play] · nested numbering [compare] · @counter-style [play]
+- **`lk` Links & Text Decoration** — underline offset & thickness [slider] · :visited limits [compare] · cursor [play]
+- **`tb` Tables** — border-collapse [play] · table-layout: fixed [compare] · zebra rows [play] · sticky header [compare]
 
 ### L2 · Intermediate
 - **`fx` Flexbox** — justify/align [play] · flex 1 vs auto vs none [compare] · min-width: 0 [compare] · margin-left: auto push [play] · gap vs margins [compare]
@@ -105,6 +108,8 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 - **`co` Modern Colour** — oklch vs hsl [slider] · color-mix() [slider] · relative colour (ltd) [slider] · light-dark() [play]
 - **`mo` Motion Next** — @starting-style (ltd) · allow-discrete (ltd) · interpolate-size (ltd) · @property (ltd) · view transitions (ltd) [data-vt chips] · scroll-driven (ltd) [own scroller] — rest [class chips + slow-mo / animate]
 - **`ux` UI Primitives** — anchor positioning (ltd) [play] · popover + ::backdrop [play] · field-sizing (ltd) [compare] · text-wrap balance [resize] / pretty (ltd) [compare]
+- **`fn` CSS Logic & Functions** (ltd) — if() · @function · typed attr() · sibling-index()
+- **`nx` Cutting-Edge UI** (ltd) — customizable select · scroll-button / scroll-marker carousel · text-box-trim · corner-shape · scroll-state() · contrast-color()
 
 ### L5 · Toolbox
 - **`dt` DevTools** — computed pane [code] · force :hover [code] · flex/grid overlays [compare] · layout-shift regions [animate]
@@ -112,6 +117,9 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 - **`pf` Performance** — will-change [compare] · contain [compare] · content-visibility (ltd) [compare] · composite-only props [animate]
 - **`a11` Accessibility** — contrast pass/fail [slider] · forced-colors [compare] · .sr-only [compare]
 - **`rf` Reset & Architecture** — modern reset [code] · logical properties LTR/RTL [play] · @layer architecture [code]
+- **`pr` Print CSS** — @page · page breaks · print-only styles (simulated preview)
+- **`ar` CSS Architecture** — BEM vs utilities vs CSS modules · design tokens · dark-mode strategies
+- **`sb` Scrollbar Styling** — scrollbar-color [play] · scrollbar-width [compare]
 
 ### Signature demos (build these with extra care)
 1. **Stacking context trap** (`st`) — z-index 9999 still loses, with an exploded 3D layer view
@@ -130,6 +138,7 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 | 3 | L3 Advanced (7) | ✅ 28 tips, fact-checked, 375px / light / dark checked |
 | 4 | L4 Modern (7) + support badges / fallbacks | ✅ 29 tips, fact-checked, `data-needs` on every (ltd) tip; engine: `selector()` / `api:` needs, `data-vt` |
 | 5 | L5 Toolbox (5) | ✅ 18 tips, fact-checked, 375px / light / dark checked |
+| 7 | Expansion: `ls` `lk` `tb` (beg), `fn` `nx` (mod), `pr` `ar` `sb` (tool) | ✅ 31 tips, fact-checked, `data-needs` on every (ltd) tip |
 | 6 | Learning extras: search (Ctrl K), 3-question quiz per chapter, glossary tooltips | optional, reuse dotnet-field-guide patterns |
 
 Each phase = one session. Order inside a phase: one chapter at a time, top to bottom.

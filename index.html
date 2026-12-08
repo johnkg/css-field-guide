@@ -488,6 +488,262 @@ a { color: revert; }  /* browser's default for this element */</code></pre>
 </article>
 </section>
 
+    <section class="ch" id="ls" data-level="beg"><header><h2>Lists &amp; Counters</h2></header>
+<p class="ch-intro">Bullets and numbers: pick the marker, decide where it sits, and let CSS count things for you, from "Step 1" labels to 1.1, 1.2 outlines.</p>
+
+<article class="tip">
+  <h3><code>list-style</code></h3>
+  <p><code>list-style-type</code> picks the marker; <code>list-style-position</code> decides whether it hangs outside the text or sits inside it.</p>
+  <p class="why"><b>Why</b> With <code>inside</code>, the marker becomes part of the first line, so a long item wraps back under the bullet and the text no longer lines up. <code>outside</code> (the default) keeps every line of the item level.</p>
+  <figure class="demo" data-sel=".list">
+    <div class="ctl" data-prop="list-style-type" data-values="disc|circle|square|decimal|lower-alpha|upper-roman|none"></div>
+    <div class="ctl" data-prop="list-style-position" data-values="outside|inside"></div>
+    <div class="stage"><ul class="ls-list" data-target><li>Milk</li><li>A long item that needs two or three lines, so you can see where the wrapped text starts</li><li>Bread</li></ul></div>
+    <figcaption>Shaded = each item's box. An <code>outside</code> marker hangs in the list's left padding.</figcaption>
+  </figure>
+  <pre><code class="css">.list {
+  list-style-type: square;
+  list-style-position: outside; /* default */
+}
+/* shorthand: a plain list for menus */
+.menu {
+  list-style: none;
+  padding: 0;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>list-style: none</code> removes the markers but not the browser's left padding (40px) that made room for them. Add <code>padding: 0</code>. Safari with VoiceOver may also stop announcing it as a list; add <code>role="list"</code> to the <code>&lt;ul&gt;</code> if that matters. To colour or resize the bullets instead, see <a href="#tip-pe-marker"><code>::marker</code></a> in Pseudo-elements.</p>
+</article>
+
+<article class="tip">
+  <h3>CSS counters</h3>
+  <p>A counter is a number CSS keeps for you: <code>counter-reset</code> on the parent creates it, <code>counter-increment</code> on each item adds to it, and <code>counter()</code> prints it.</p>
+  <p class="why"><b>Why</b> Typing "Step 1, Step 2" by hand means renumbering every step when you insert one in the middle. A counter renumbers itself, and works on any element, not just list items.</p>
+  <figure class="demo" data-sel=".steps">
+    <div class="ctl" data-prop="counter-reset" data-values="ls-step|ls-step 10|ls-step 4"></div>
+    <div class="ctl" data-name="counter-increment" data-class="none|ls-by2|ls-down" data-labels="ls-step|ls-step 2|ls-step -1"></div>
+    <div class="stage"><div class="ls-steps" data-target><p class="ls-step">Preheat the oven</p><p class="ls-step">Mix the batter</p><p class="ls-step">Bake for 25 minutes</p></div></div>
+    <figcaption>The reset number is where the counter starts <em>before</em> the first step adds to it: reset 10 + 1 shows "Step 11". Try reset 4 with -1 for a countdown.</figcaption>
+  </figure>
+  <pre><code class="css">.steps {
+  counter-reset: step; /* starts at 0 */
+}
+.steps h3 {
+  counter-increment: step; /* +1 each */
+}
+.steps h3::before {
+  content: "Step " counter(step) ": ";
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Put <code>counter-reset</code> on the parent, not on the items. Reset on each item and every one of them says "Step 1".</p>
+</article>
+
+<article class="tip">
+  <h3>Nested numbering 1.1, 1.2</h3>
+  <p><code>counters()</code> (with an s) prints the counter of every nesting level, joined by the string you give it.</p>
+  <p class="why"><b>Why</b> Nested <code>&lt;ol&gt;</code>s restart at 1 on every level, so a reader sees "1." under both "1. Setup" and "2. Settings" and can't say "see 2.1". <code>counters()</code> gives each item its full address.</p>
+  <figure class="demo">
+    <div class="pane" data-label="nested ol, decimal" data-tone="bad"><div class="stage"><ol class="ls-ol"><li>Setup<ol><li>Install</li><li>Sign in</li></ol></li><li>Settings<ol><li>Profile</li><li>Privacy<ol><li>Cookies</li></ol></li></ol></li></ol></div></div>
+    <div class="pane" data-label='counters(ls-item, ".")' data-tone="good"><div class="stage"><ol class="ls-ol ls-ctr"><li>Setup<ol><li>Install</li><li>Sign in</li></ol></li><li>Settings<ol><li>Profile</li><li>Privacy<ol><li>Cookies</li></ol></li></ol></li></ol></div></div>
+    <figcaption>Same markup. The red numbers in the plain list repeat on every level.</figcaption>
+  </figure>
+  <pre><code class="css">ol {
+  counter-reset: item; /* new level */
+  list-style: none;
+}
+li {
+  counter-increment: item;
+}
+li::before {
+  content: counters(item, ".") " "; /* 2.2.1 */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>counter(item)</code> without the s prints only the innermost level, so you are back to 1, 2, 1, 2. The new level comes from <code>counter-reset</code> on every <code>ol</code>, nested ones included.</p>
+</article>
+
+<article class="tip">
+  <h3><code>@counter-style</code></h3>
+  <p>Make your own list marker system: a set of symbols and a rule for how to use them, then apply it by name with <code>list-style-type</code>.</p>
+  <p class="why"><b>Why</b> Stars, ticks or circled numbers usually get faked with <code>::before</code> and <code>list-style: none</code>. A counter style keeps the real list markers and numbering, so it still lines up and counts like a normal list.</p>
+  <figure class="demo" data-sel=".list">
+    <div class="ctl" data-prop="list-style-type" data-values="decimal|ls-stars|ls-circled|ls-clock"></div>
+    <div class="stage"><ol class="ls-cs" data-target><li>Wake up</li><li>Coffee</li><li>Emails</li><li>Stand-up</li><li>Lunch</li></ol></div>
+    <figcaption><code>ls-stars</code> is <code>cyclic</code> (loops 2 symbols), <code>ls-circled</code> is <code>fixed</code> (4 symbols, so item 5 falls back to decimal), <code>ls-clock</code> is <code>additive</code> (V = 5, I = 1, like a clock face's IIII).</figcaption>
+  </figure>
+  <pre><code class="css">@counter-style stars {
+  system: cyclic; /* loop the symbols */
+  symbols: "★" "☆";
+  suffix: " ";
+}
+@counter-style clock {
+  system: additive; /* 4 = IIII */
+  additive-symbols: 5 "V", 1 "I";
+  suffix: ". ";
+}
+.list { list-style-type: stars; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A <code>fixed</code> style runs out after its last symbol and switches to its <code>fallback</code> (<code>decimal</code> unless you set one). Counter style names are global to the page, so pick names that won't clash.</p>
+</article>
+</section>
+    <section class="ch" id="lk" data-level="beg"><header><h2>Links &amp; Text Decoration</h2></header>
+<p class="ch-intro">Make links look and feel like links: where the underline sits, what a visited link is allowed to change, and which mouse cursor to show.</p>
+
+<article class="tip">
+  <h3>Underline offset &amp; thickness</h3>
+  <p><code>text-underline-offset</code> moves the underline down from the text; <code>text-decoration-thickness</code> sets how thick it is.</p>
+  <p class="why"><b>Why</b> The default underline sits tight under the letters and is often hairline thin, so g, p and y chop it into pieces and it looks cramped. A small gap and a slightly thicker line read cleaner, and you keep the underline that tells people "this is a link".</p>
+  <figure class="demo" data-sel=".link">
+    <div class="ctl" data-var="--offset" data-min="0" data-max="12" data-unit="px" data-value="0"></div>
+    <div class="ctl" data-var="--thickness" data-min="1" data-max="8" data-unit="px" data-value="1"></div>
+    <div class="ctl" data-name="text-decoration-skip-ink" data-class="none|lk-ink" data-labels="auto|none"></div>
+    <div class="stage lk-stage"><p class="lk-p">Read our <span class="lk-u" data-target>shipping, pickup &amp; gift wrapping</span> policy.</p></div>
+    <figcaption>The sliders feed <code>text-underline-offset</code> and <code>text-decoration-thickness</code>. <code>skip-ink: auto</code> (the default) breaks the line around g, p and y. 0px puts the line on the baseline, a little tighter than the browser's <code>auto</code>.</figcaption>
+  </figure>
+  <pre><code class="css">a {
+  text-decoration-color: hotpink;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em; /* em scales with font size */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Don't remove the underline from links inside body text. Colour alone doesn't work for people who can't tell the two colours apart.</p>
+</article>
+
+<article class="tip">
+  <h3><code>:visited</code> limits</h3>
+  <p><code>:visited</code> may only change colours: <code>color</code>, <code>background-color</code>, the border, outline and <code>text-decoration-color</code>s, plus SVG <code>fill</code> and <code>stroke</code>. Everything else is ignored.</p>
+  <p class="why"><b>Why</b> Privacy. If a visited link could change size, a page could measure its links and learn which sites you have been to. So your bold or ticked <code>:visited</code> style silently does nothing.</p>
+  <figure class="demo">
+    <div class="pane" data-label="a:visited { font-weight: 700 }" data-tone="bad"><div class="stage lk-vs">
+      <p class="lk-row"><span class="lk-a">Pricing</span><small class="lk-tag">not visited</small></p>
+      <p class="lk-row"><span class="lk-a">Docs</span><small class="lk-tag lk-no">visited · bold ignored</small></p></div></div>
+    <div class="pane" data-label="a:visited { color: purple }" data-tone="good"><div class="stage lk-vs">
+      <p class="lk-row"><span class="lk-a">Pricing</span><small class="lk-tag">not visited</small></p>
+      <p class="lk-row"><span class="lk-a lk-vis">Docs</span><small class="lk-tag lk-ok">visited · colour applied</small></p></div></div>
+    <figcaption>An illustration: a page can't read your history, so "visited" is simulated here to show what each rule would do.</figcaption>
+  </figure>
+  <pre><code class="css">/* works: colours only */
+a:visited {
+  color: purple;
+  text-decoration-color: purple;
+}
+/* silently ignored */
+a:visited {
+  font-weight: 700;
+  background-image: url(tick.svg);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> A visited colour borrows the transparency of the normal colour, so <code>background-color</code> on <code>:visited</code> only shows if the link already has a background. And <code>getComputedStyle()</code> always reports the not-visited colour, so scripts can't tell either.</p>
+</article>
+
+<article class="tip">
+  <h3><code>cursor</code></h3>
+  <p><code>cursor</code> picks the mouse pointer shown while hovering an element.</p>
+  <p class="why"><b>Why</b> The cursor tells mouse users what a click will do before they click. A clickable card that keeps the plain arrow feels broken; a disabled button that shows the hand looks clickable when it isn't. Browsers show the hand (<code>pointer</code>) on links by default; many sites add it to buttons too.</p>
+  <figure class="demo" data-sel=".target">
+    <div class="ctl" data-prop="cursor" data-values="auto|pointer|not-allowed|grab|text|help|wait|zoom-in"></div>
+    <div class="stage"><div class="lk-hover" data-target>Hover me with a mouse</div></div>
+  </figure>
+  <pre><code class="css">.card-link       { cursor: pointer; }
+button:disabled  { cursor: not-allowed; }
+.slider          { cursor: grab; }
+.slider:active   { cursor: grabbing; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Touch screens have no cursor. Never let the cursor be the only hint: a disabled button also needs to look disabled.</p>
+</article>
+</section>
+    <section class="ch" id="tb" data-level="beg"><header><h2>Tables</h2></header>
+<p class="ch-intro">Tables for real data (prices, schedules, files): clean borders, columns that don't jump around, rows that are easy to follow, and a header that stays in view.</p>
+
+<article class="tip">
+  <h3><code>border-collapse</code></h3>
+  <p><code>separate</code> (the default) draws a border round every cell with a gap between them; <code>collapse</code> merges neighbouring borders into single lines.</p>
+  <p class="why"><b>Why</b> Add <code>border: 1px solid</code> to cells and the default gives you double lines with gaps, like a grid of little boxes. <code>collapse</code> is the one-line change that turns it into a normal-looking table.</p>
+  <figure class="demo" data-sel="table">
+    <div class="ctl" data-prop="border-collapse" data-values="separate|collapse"></div>
+    <div class="ctl" data-prop="border-spacing" data-values="2px|8px|0"></div>
+    <div class="stage"><table class="tb-t tb-bc" data-target><caption>Plans</caption>
+      <thead><tr><th scope="col">Plan</th><th scope="col">Seats</th><th scope="col">Storage</th></tr></thead>
+      <tbody><tr><th scope="row">Free</th><td>1</td><td>5 GB</td></tr><tr><th scope="row">Team</th><td>10</td><td>1 TB</td></tr></tbody></table></div>
+    <figcaption>Pink = table border, blue = cell borders. <code>border-spacing</code> only does something while <code>border-collapse</code> is <code>separate</code> (2px is the usual browser default).</figcaption>
+  </figure>
+  <pre><code class="css">table {
+  border-collapse: collapse;
+}
+th, td {
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> With <code>collapse</code>, <code>border-radius</code> on the table is ignored. For rounded corners use <code>separate</code> with <code>border-spacing: 0</code>, put the borders on the cells, and round the corner cells too (or <code>overflow: hidden</code> on the table).</p>
+</article>
+
+<article class="tip">
+  <h3><code>table-layout: fixed</code></h3>
+  <p>By default (<code>auto</code>) column widths come from the content. <code>fixed</code> takes them from the table's width and the first row (or <code>&lt;col&gt;</code>), and ignores what's inside the cells.</p>
+  <p class="why"><b>Why</b> With <code>auto</code>, one long word or file name with no place to break makes its column as wide as the word and pushes the table out of its box. With <code>fixed</code> the columns keep their set widths, so you can cut the text with "…" instead.</p>
+  <figure class="demo">
+    <div class="pane" data-label="table-layout: auto (default)" data-tone="bad"><div class="stage"><div class="tb-scroll"><table class="tb-t tb-w" aria-label="Files, auto layout">
+      <thead><tr><th scope="col">File</th><th scope="col">Size</th></tr></thead>
+      <tbody><tr><td>quarterly_report_final_v2_approved.pdf</td><td class="tb-n">2.4 MB</td></tr><tr><td>notes.txt</td><td class="tb-n">4 KB</td></tr></tbody></table></div></div></div>
+    <div class="pane" data-label="table-layout: fixed + ellipsis" data-tone="good"><div class="stage"><div class="tb-scroll"><table class="tb-t tb-w tb-fx" aria-label="Files, fixed layout">
+      <thead><tr><th scope="col" class="tb-file">File</th><th scope="col">Size</th></tr></thead>
+      <tbody><tr><td title="quarterly_report_final_v2_approved.pdf">quarterly_report_final_v2_approved.pdf</td><td class="tb-n">2.4 MB</td></tr><tr><td>notes.txt</td><td class="tb-n">4 KB</td></tr></tbody></table></div></div></div>
+    <figcaption>Both tables are <code>width: 100%</code> of the same 210px box. With <code>auto</code> the long name wins and the box needs a scrollbar; with <code>fixed</code> File is 70% wide and long names end in "…".</figcaption>
+  </figure>
+  <pre><code class="css">table {
+  table-layout: fixed;
+  width: 100%; /* fixed needs a width */
+}
+th.file { width: 70%; } /* first row sets columns */
+td.file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>table-layout: fixed</code> does nothing on a table with <code>width: auto</code>. If you'd rather show the whole name, swap the ellipsis lines for <code>overflow-wrap: anywhere</code> so it wraps inside the column.</p>
+</article>
+
+<article class="tip">
+  <h3>Zebra rows</h3>
+  <p><code>tr:nth-child(even)</code> shades every other row; <code>tr:hover</code> highlights the row under the mouse.</p>
+  <p class="why"><b>Why</b> In a wide table the eye slips to the wrong row halfway across. Stripes let you follow one row from left to right without a ruler.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="tr:nth-child(…)" data-class="none|tb-z1|tb-z2" data-labels="off|even|even of :not([hidden])"></div>
+    <div class="stage"><table class="tb-t tb-z" data-target><caption>Orders (row 3 filtered out)</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col">Qty</th></tr></thead>
+      <tbody><tr><td>1</td><td>Mug</td><td class="tb-n">2</td></tr><tr><td>2</td><td>Tea</td><td class="tb-n">1</td></tr><tr hidden><td>3</td><td>Spoon</td><td class="tb-n">4</td></tr><tr><td>4</td><td>Kettle</td><td class="tb-n">1</td></tr><tr><td>5</td><td>Honey</td><td class="tb-n">3</td></tr><tr><td>6</td><td>Lemon</td><td class="tb-n">6</td></tr></tbody></table></div>
+    <figcaption>Row 3 is <code>hidden</code>, but plain <code>:nth-child</code> still counts it, so rows 2 and 4 are both shaded. <code>of :not([hidden])</code> counts only visible rows. Hover a row (mouse only).</figcaption>
+  </figure>
+  <pre><code class="css">tbody tr:nth-child(even) {
+  background: #f2f5f9;
+}
+/* stripes that skip hidden (filtered) rows */
+tbody tr:nth-child(even of :not([hidden])) {
+  background: #f2f5f9;
+}
+/* last, and as specific as the stripes */
+tbody tr:not([hidden]):hover {
+  background: #ffe8f0;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Keep the <code>of S</code> rule separate from other selectors: a browser that doesn't understand one selector in a list drops the whole rule.</p>
+</article>
+
+<article class="tip">
+  <h3>Sticky header</h3>
+  <p><code>thead th { position: sticky; top: 0 }</code> keeps the column names in view while the rows scroll underneath.</p>
+  <p class="why"><b>Why</b> Scroll down a long table and by row 20 nobody remembers which column was "Rain" and which was "Wind". The sticky header carries the labels along.</p>
+  <figure class="demo">
+    <div class="pane" data-label="extra overflow-x: auto wrapper" data-tone="bad"><div class="stage"><div class="tb-box"><div class="tb-x"><table class="tb-t tb-st" aria-label="Forecast, header in an extra wrapper">
+      <thead><tr><th scope="col">Time</th><th scope="col">Temp</th><th scope="col">Rain</th></tr></thead>
+      <tbody><tr><td>09:00 · scroll ↓</td><td>12°</td><td>0%</td></tr><tr><td>10:00</td><td>13°</td><td>5%</td></tr><tr><td>11:00</td><td>15°</td><td>10%</td></tr><tr><td>12:00</td><td>16°</td><td>20%</td></tr><tr><td>13:00</td><td>17°</td><td>40%</td></tr><tr><td>14:00</td><td>17°</td><td>60%</td></tr><tr><td>15:00</td><td>16°</td><td>70%</td></tr><tr><td>16:00</td><td>14°</td><td>50%</td></tr></tbody></table></div></div></div></div>
+    <div class="pane" data-label="one scroll box" data-tone="good"><div class="stage"><div class="tb-box"><table class="tb-t tb-st" aria-label="Forecast, header sticks">
+      <thead><tr><th scope="col">Time</th><th scope="col">Temp</th><th scope="col">Rain</th></tr></thead>
+      <tbody><tr><td>09:00 · scroll ↓</td><td>12°</td><td>0%</td></tr><tr><td>10:00</td><td>13°</td><td>5%</td></tr><tr><td>11:00</td><td>15°</td><td>10%</td></tr><tr><td>12:00</td><td>16°</td><td>20%</td></tr><tr><td>13:00</td><td>17°</td><td>40%</td></tr><tr><td>14:00</td><td>17°</td><td>60%</td></tr><tr><td>15:00</td><td>16°</td><td>70%</td></tr><tr><td>16:00</td><td>14°</td><td>50%</td></tr></tbody></table></div></div></div>
+    <figcaption>Scroll both boxes. In the first, a wrapper with <code>overflow-x: auto</code> (often added for small screens) sits between the table and the scrolling box, and the header sticks to it instead.</figcaption>
+  </figure>
+  <pre><code class="css">.table-scroll {
+  max-height: 400px;
+  overflow: auto; /* scrolls both ways */
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: white; /* hide rows below */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Same rule as <a href="#tip-ps-sticky-vs-overflow-hidden">Sticky vs <code>overflow: hidden</code></a> in Positioning: any <code>overflow</code> other than <code>visible</code> or <code>clip</code> between the header and the box that really scrolls grabs the header. Merge the two wrappers into one. With <code>border-collapse: collapse</code> the header's borders scroll away; use <code>separate</code> with <code>border-spacing: 0</code>.</p>
+</article>
+</section>
     <!-- L2 Intermediate -->
     <section class="ch" id="fx" data-level="int"><header><h2>Flexbox</h2></header>
 <p class="ch-intro">A row or a column of items that share space. The alignment, sizing and spacing rules that trip people up most.</p>
@@ -2588,6 +2844,251 @@ p { text-wrap: pretty; }</code></pre>
 </article>
 </section>
 
+    <section class="ch" id="fn" data-level="mod"><header><h2>CSS Logic &amp; Functions</h2></header>
+<p class="ch-intro">CSS is getting real logic: inline conditions, reusable functions, numbers read straight from HTML attributes, and an element's position among its siblings. As of December 2026 these are new and not in every browser yet (most started in Chrome and Edge), so each tip lists who supports it and every demo falls back to a plain value. Builds on Custom Properties and Container Queries.</p>
+
+<article class="tip" data-needs="width: if(style(--x: a): 1px; else: 2px)">
+  <h3>Inline conditions with <code>if()</code></h3>
+  <p><code>if()</code> picks a value inside one declaration: <code>style()</code> tests a custom property, <code>media()</code> a media query, <code>supports()</code> a feature. Branches are separated by <code>;</code>, and <code>else</code> catches the rest.</p>
+  <p class="why"><b>Why</b> A size or layout switch used to need a modifier class plus a separate rule for every property it touches, or a <code>@media</code> block far away from the property. With <code>if()</code> the choice sits right where the value is used.</p>
+  <figure class="demo" data-sel=".wrap">
+    <div class="ctl" data-prop="--fn-size" data-values="small|medium|big" data-value="medium"></div>
+    <div class="stage fn-if"><span class="fn-btn">Book a trail</span><small class="fn-say"></small><small class="fn-mq"></small></div>
+    <figcaption>The chips only set <code>--fn-size</code> on the stage. The button's size, padding and the first label each choose a branch; the second label tests the window width with <code>media()</code>.</figcaption>
+  </figure>
+  <pre><code class="css">.wrap { --size: big; } /* any ancestor */
+
+.btn {
+  font-size: 1rem; /* fallback first */
+  font-size: if(
+    style(--size: big): 1.4rem;
+    style(--size: small): .8rem;
+    else: 1rem
+  );
+}
+.nav {
+  flex-direction: if(
+    media(width &gt;= 600px): row;
+    else: column
+  );
+}
+.gallery {
+  display: if(
+    supports(display: grid-lanes):
+      grid-lanes;
+    else: grid
+  );
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chrome and Edge 137+; Safari adds it in 27.3 (in beta since November 2026); Firefox doesn't have it yet. Older browsers drop the line and keep the plain value above it. Where <code>if()</code> works, no matching branch and no <code>else</code> makes the property invalid (inherited or initial value, not your fallback line), so always end with <code>else</code>.</p>
+</article>
+
+<article class="tip" data-needs="api: CSSFunctionRule">
+  <h3>Custom functions with <code>@function</code></h3>
+  <p><code>@function --name(--param, …)</code> defines a function you call by name in any value. The <code>result</code> descriptor is what it returns; parameters can have types and defaults.</p>
+  <p class="why"><b>Why</b> The same <code>clamp()</code> formula used to be pasted into every rule with different numbers, or hidden in a Sass mixin that only runs at build time. A CSS function is written once, takes arguments and runs live, so it still reacts to the container and to custom properties.</p>
+  <figure class="demo" data-resize>
+    <div class="stage fn-fl">
+      <small>--fn-fluid(1.1rem, 2rem)</small><b>Weekend hiking gear</b>
+      <small>--fn-fluid(.75rem, 1rem, 6)</small><p>Same function, other limits and rate. Drag the corner: both grow with the box, then stop at their max.</p>
+    </div>
+  </figure>
+  <pre><code class="css">@function --fluid(--min &lt;length&gt;, --max &lt;length&gt;,
+                  --rate &lt;number&gt;: 8) returns &lt;length&gt; {
+  result: clamp(var(--min), var(--rate) * 1cqi, var(--max));
+}
+
+h2 {
+  font-size: 1.5rem; /* fallback */
+  font-size: --fluid(1.1rem, 2rem);
+}
+p { font-size: --fluid(.75rem, 1rem, 6); }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chrome and Edge 139+; Safari adds it in 27.3 (beta); not in Firefox yet. Older browsers drop the line that calls <code>--fluid()</code>, so set a plain value first. Names need the <code>--</code> prefix; the last <code>result</code> wins and may sit inside <code>@media</code>. A wrong argument type makes the declaration invalid, unless that parameter has a default, which is then used.</p>
+</article>
+
+<article class="tip" data-needs="width: attr(data-w type(&lt;percentage&gt;))">
+  <h3>Typed <code>attr()</code></h3>
+  <p><code>attr(data-w type(&lt;percentage&gt;))</code> reads an HTML attribute as a real CSS value, so it works in <code>width</code>, <code>color</code> or any property, not just <code>content</code>.</p>
+  <p class="why"><b>Why</b> Plain <code>attr()</code> only ever returned text for <code>content</code>. To size a bar from data you had to copy each number into an inline style or a <code>--value</code> custom property, or set it from JavaScript.</p>
+  <figure class="demo">
+    <div class="pane" data-label="content: attr() only" data-tone="bad"><div class="stage fn-bars">
+      <i data-w="90%">Mon</i><i data-w="45%">Tue</i><i data-w="70%">Wed</i><i data-w="25%">Thu</i></div></div>
+    <div class="pane" data-label="+ width: attr(data-w type(&lt;percentage&gt;))" data-tone="good"><div class="stage fn-bars fn-typed">
+      <i data-w="90%">Mon</i><i data-w="45%">Tue</i><i data-w="70%">Wed</i><i data-w="25%">Thu</i></div></div>
+    <figcaption>Same HTML in both: <code>&lt;i data-w="45%"&gt;</code>. Left can only print the number; right sizes each bar from it.</figcaption>
+  </figure>
+  <pre><code class="css">/* &lt;div class="bar" data-w="70%" data-c="teal"&gt; */
+.bar {
+  width: 10%; /* fallback */
+  width: attr(data-w type(&lt;percentage&gt;), 10%);
+  background: attr(data-c type(&lt;color&gt;), gray);
+}
+/* unit shorthand: data-size="24" → 24px */
+.icon { width: attr(data-size px, 16px); }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chrome and Edge 133+, Firefox 155+ (September 2026); Safari adds it in 27.3 (beta). Without <code>type()</code> or a unit you get a string again. Values from attributes can't be used inside <code>url()</code>, so markup can't smuggle in a request. Older browsers drop the line: here they show full-width bars.</p>
+</article>
+
+<article class="tip" data-needs="order: sibling-index()">
+  <h3><code>sibling-index()</code> and <code>sibling-count()</code></h3>
+  <p><code>sibling-index()</code> is an element's position among its siblings (from 1); <code>sibling-count()</code> is how many there are. Both are numbers you can use in <code>calc()</code>.</p>
+  <p class="why"><b>Why</b> The stagger in Keyframe Animation needs <code>style="--i: 0"</code>, <code>--i: 1</code>… typed on every item, or a script to number them, and a fan needs the total too. Add an item and you renumber by hand.</p>
+  <figure class="demo" data-animate>
+    <div class="ctl" data-name="layout" data-class="none|fn-fan" data-labels="row|fan"></div>
+    <div class="stage fn-sib"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div>
+    <figcaption>Play: each box waits <code>(sibling-index() - 1) × 120ms</code>. Fan: each turns by its distance from the middle, <code>(sibling-count() + 1) / 2</code>. No <code>--i</code> anywhere.</figcaption>
+  </figure>
+  <pre><code class="css">.item {
+  animation: drop .5s ease-out backwards;
+  animation-delay: calc((sibling-index() - 1) * 120ms);
+}
+.fan &gt; * {
+  rotate: calc((sibling-index() - (sibling-count() + 1) / 2) * 14deg);
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> In every major browser since August 2026 (Chrome 138, Safari 26.2, Firefox 154); older ones drop the line, so the boxes arrive together and stay in a row. It counts element siblings in the DOM: <code>display: none</code> items still count, and a selector like <code>:nth-child(odd)</code> doesn't change the numbers.</p>
+</article>
+</section>
+    <section class="ch" id="nx" data-level="mod"><header><h2>Cutting-Edge UI</h2></header>
+<p class="ch-intro">Interface pieces arriving right now: a select you can fully style, carousels with no script, text trimmed to its letters, new corner shapes, sticky headers that know they're stuck, and automatic text colour. As of December 2026 some are brand new and some are experimental, so not every browser has them yet. Each tip says who supports it, and every demo falls back to the plain version you'd ship today.</p>
+
+<article class="tip" data-needs="appearance: base-select">
+  <h3>Customizable <code>&lt;select&gt;</code></h3>
+  <p><code>appearance: base-select</code> on the select and its <code>::picker(select)</code> unlocks full styling: the button, the dropdown, each <code>option</code>, its <code>::checkmark</code> and the <code>::picker-icon</code>.</p>
+  <p class="why"><b>Why</b> Native dropdowns barely took CSS, so design systems rebuilt them from <code>div</code>s and JavaScript, often losing keyboard, screen reader or mobile picker support. Now the real <code>&lt;select&gt;</code> keeps all that and takes your CSS, even images in options.</p>
+  <figure class="demo">
+    <div class="pane" data-label="native select" data-tone="bad"><div class="stage nx-sel">
+      <label for="nx-s1">Trail</label>
+      <select id="nx-s1"><option>Easy loop 3 km</option><option>Ridge walk 8 km</option><option>Summit 14 km</option></select></div></div>
+    <div class="pane" data-label="appearance: base-select" data-tone="good"><div class="stage nx-sel">
+      <label for="nx-s2">Trail</label>
+      <select id="nx-s2" class="nx-cs"><button><selectedcontent></selectedcontent></button>
+        <option><i class="nx-dot"></i>Easy loop <small>3 km</small></option>
+        <option><i class="nx-dot"></i>Ridge walk <small>8 km</small></option>
+        <option><i class="nx-dot"></i>Summit <small>14 km</small></option></select></div></div>
+    <figcaption>Open both. <code>&lt;selectedcontent&gt;</code> copies the chosen option, dot included, into the button.</figcaption>
+  </figure>
+  <pre><code class="css">select, ::picker(select) { appearance: base-select; }
+
+::picker(select) { border-radius: 10px; }
+option:checked { background: #fde6ee; }
+option::checkmark { content: "✓"; }
+select::picker-icon { content: "▾"; }
+select:open::picker-icon { rotate: 180deg; }
+
+/* &lt;select&gt;
+     &lt;button&gt;&lt;selectedcontent&gt;&lt;/selectedcontent&gt;&lt;/button&gt;
+     &lt;option&gt;&lt;img src="…" alt=""&gt; Easy loop&lt;/option&gt;
+   &lt;/select&gt; */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chrome and Edge 135+, Safari 27 (September 2026); Firefox has it behind a flag. Older browsers ignore <code>base-select</code>, skip the <code>&lt;button&gt;</code> and the tags inside options, and show a normal select with the option text, so it's safe to ship. Both the select and <code>::picker(select)</code> need the opt-in.</p>
+</article>
+
+<article class="tip" data-needs="scroll-marker-group: after">
+  <h3>Carousels with <code>::scroll-button()</code> and <code>::scroll-marker</code></h3>
+  <p>On a scroll-snap strip, <code>::scroll-button(left)</code> / <code>(right)</code> create real previous/next buttons, and <code>scroll-marker-group</code> + <code>::scroll-marker</code> add one dot per slide; <code>:target-current</code> marks the dot in view.</p>
+  <p class="why"><b>Why</b> A carousel used to mean a JavaScript library: buttons calling <code>scrollBy()</code>, an observer tracking the current slide for the dots, ARIA by hand. Here the browser makes focusable buttons, disables them at the ends and keeps the dots in sync.</p>
+  <figure class="demo">
+    <div class="stage nx-cw"><div class="nx-car">
+      <div class="nx-sl">Ridge</div><div class="nx-sl">Lake</div><div class="nx-sl">Forest</div><div class="nx-sl">Summit</div><div class="nx-sl">Camp</div></div></div>
+    <figcaption>No JavaScript. Without support: the plain scroll-snap strip from Scroll Behaviour.</figcaption>
+  </figure>
+  <pre><code class="css">.carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-marker-group: after;
+}
+/* text after / is the accessible name */
+.carousel::scroll-button(left)  { content: "◀" / "Previous"; }
+.carousel::scroll-button(right) { content: "▶" / "Next"; }
+.carousel::scroll-button(*):disabled { opacity: .35; }
+
+/* one dot per slide; size it like any box */
+li::scroll-marker { content: ""; background: #ccc; }
+li::scroll-marker:target-current { background: deeppink; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chrome and Edge 135+ only; Safari and Firefox don't have it yet. They skip these rules, so hide the scrollbar only inside <code>@supports (scroll-marker-group: after)</code>. Buttons and dots are laid out as siblings of the scroller, not inside it: place them from its parent (here a grid).</p>
+</article>
+
+<article class="tip" data-needs="text-box: trim-both cap alphabetic">
+  <h3><code>text-box</code> trim</h3>
+  <p><code>text-box: trim-both cap alphabetic</code> cuts the line box down to the top of the capitals and the baseline.</p>
+  <p class="why"><b>Why</b> Every line carries invisible space above and below the letters, so equal padding never looks equal: badge text sits off-centre and headings float away from what's above. The fix was nudges like <code>padding-top: 2px</code>, guessed per font.</p>
+  <figure class="demo">
+    <div class="pane" data-label="default" data-tone="bad"><div class="stage nx-tb"><span class="nx-pill">NEW</span><b>SUMMIT</b></div></div>
+    <div class="pane" data-label="text-box: trim-both cap alphabetic" data-tone="good"><div class="stage nx-tb nx-trim"><span class="nx-pill">NEW</span><b>SUMMIT</b></div></div>
+    <figcaption>Same padding and font. Shaded areas are the boxes: trimmed, the badge text is optically centred and the heading hugs its capitals.</figcaption>
+  </figure>
+  <pre><code class="css">.badge, .button, h1 {
+  text-box: trim-both cap alphabetic;
+}
+/* longhands */
+.badge {
+  text-box-trim: trim-both;      /* or trim-start, trim-end */
+  text-box-edge: cap alphabetic; /* top edge, bottom edge */
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> In every major browser since August 2026 (Chrome 133, Safari 18.2, Firefox 154); older ones keep the normal line box, which is harmless. It trims only the top of the first line and the bottom of the last, and descenders (g, p, y) still hang below the baseline, so leave them room.</p>
+</article>
+
+<article class="tip" data-needs="corner-shape: squircle">
+  <h3><code>corner-shape</code></h3>
+  <p><code>corner-shape</code> changes the curve of each <code>border-radius</code> corner: <code>squircle</code>, <code>scoop</code>, <code>bevel</code>, <code>notch</code>, or any <code>superellipse()</code>.</p>
+  <p class="why"><b>Why</b> <code>border-radius</code> only draws round corners. Cut, scooped or squircle corners needed <code>clip-path</code> or an SVG mask, which also clip away borders and shadows. <code>corner-shape</code> reshapes the box itself, so border, background and shadow all follow.</p>
+  <figure class="demo" data-sel=".card">
+    <div class="ctl" data-prop="corner-shape" data-values="round|squircle|scoop|bevel|notch"></div>
+    <div class="ctl" data-var="--nx-r" data-min="0" data-max="48" data-unit="px" data-value="28"></div>
+    <div class="stage nx-csh"><div class="nx-card" data-target><b>Gate 4</b>Boarding pass</div></div>
+    <figcaption>The slider sets the corner size; the chips change its curve. At 0px there's no corner to reshape.</figcaption>
+  </figure>
+  <pre><code class="css">.card {
+  border-radius: 28px;    /* corner size */
+  corner-shape: squircle; /* corner curve */
+}
+.ticket { corner-shape: scoop; }
+.tag    { corner-shape: bevel; }
+.blob   { corner-shape: superellipse(3); }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chrome and Edge 139+; Safari adds it in 27.3 (beta); Firefox is still working on it. Elsewhere the chips are struck through and you keep ordinary rounded corners, a fine fallback.</p>
+</article>
+
+<article class="tip" data-needs="container-type: scroll-state">
+  <h3><code>scroll-state()</code> container queries</h3>
+  <p><code>container-type: scroll-state</code> lets <code>@container scroll-state(stuck: top)</code> style a sticky element's children only while it is actually stuck.</p>
+  <p class="why"><b>Why</b> CSS couldn't tell whether a sticky header was resting or stuck, so the "add a shadow when stuck" effect needed a scroll listener or an IntersectionObserver plus a toggled class.</p>
+  <figure class="demo">
+    <div class="pane" data-label="position: sticky" data-tone="bad"><div class="stage nx-ss">
+      <p>Scroll this box ↓</p><div class="nx-hd"><b>Trail notes</b></div>
+      <p>Park at the gate.</p><p>Cross the bridge.</p><p>Climb the ridge.</p><p>Lunch at the lake.</p></div></div>
+    <div class="pane" data-label="+ scroll-state(stuck: top)" data-tone="good"><div class="stage nx-ss nx-q">
+      <p>Scroll this box ↓</p><div class="nx-hd"><b>Trail notes</b></div>
+      <p>Park at the gate.</p><p>Cross the bridge.</p><p>Climb the ridge.</p><p>Lunch at the lake.</p></div></div>
+  </figure>
+  <pre><code class="css">.header {
+  position: sticky;
+  top: 0;
+  container-type: scroll-state;
+}
+@container scroll-state(stuck: top) {
+  .header &gt; div {
+    box-shadow: 0 4px 12px rgb(0 0 0 / .2);
+  }
+}
+/* also: snapped: x · scrollable: bottom */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Chrome and Edge 133+ only; Safari and Firefox don't have it yet. There the header still sticks but never changes, so make the resting look work alone. Like any container query it styles the children, not the sticky element.</p>
+</article>
+
+<article class="tip" data-needs="color: contrast-color(red)">
+  <h3><code>contrast-color()</code></h3>
+  <p><code>contrast-color(var(--bg))</code> returns white or black, whichever the browser judges more readable on that background.</p>
+  <p class="why"><b>Why</b> Text on a user-picked or data-driven colour was a guess: fixed white text vanishes on yellow. Picking it meant a JavaScript luminance calculation or a hand-kept "dark text" list per colour.</p>
+  <figure class="demo" data-sel=".swatch">
+    <div class="ctl" data-prop="--nx-bg" data-values="#ffd43b|#1c7ed6|#1864ab|#e03131|#f1f3f5|#212529"></div>
+    <div class="stage nx-cc"><p class="nx-sw"><b>Fixed</b>color: white</p><p class="nx-sw nx-auto"><b>Auto</b>contrast-color()</p></div>
+    <figcaption>Fixed white vanishes on yellow and grey. In Chrome the mid blue and red get black: right by the WCAG 2 maths, maybe not your design. Check pairs with Contrast pass/fail in Accessibility Checks.</figcaption>
+  </figure>
+  <pre><code class="css">.badge {
+  background: var(--bg);
+  color: black; /* fallback */
+  color: contrast-color(var(--bg));
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> In every major browser since April 2026 (Chrome 147, Firefox 146, Safari 26); older ones keep the fallback line. It only returns white or black, the formula is up to the browser, and it can't see images, gradients or transparency behind the text, so it doesn't promise a WCAG pass for small text.</p>
+</article>
+</section>
     <!-- L5 Toolbox -->
     <section class="ch" id="dt" data-level="tool"><header><h2>DevTools Tricks</h2></header>
 <p class="ch-intro">The browser's DevTools show what CSS actually did, not what you meant. DevTools can't run inside this page, so the panels below are mock-ups drawn next to live elements, with the same wording Chrome and Firefox use.</p>
@@ -3162,6 +3663,307 @@ h1, h2, h3 { text-wrap: balance; }
   .bg-pink { background: pink; } /* wins */
 }</code></pre>
   <p class="gotcha"><b>Gotcha</b> Unlayered rules beat every layer, except <code>!important</code> ones (Layers &amp; Nesting chapter), so layer all of your CSS or keep unlayered rules for deliberate overrides. Layer names are global: an unlayered library that also declares <code>base</code> joins your <code>base</code> layer (imported with <code>layer(vendor)</code> it becomes <code>vendor.base</code> instead).</p>
+</article>
+</section>
+    <section class="ch" id="pr" data-level="tool"><header><h2>Print CSS</h2></header>
+<p class="ch-intro">Tickets, invoices and recipes still get printed or saved as PDF, and a short <code>@media print</code> block turns a screen layout into a clean page. A page can't switch itself into print mode, so the demos here are simulations: a mock sheet carrying the same rules a print block would apply. To see the real thing, open print preview (Ctrl+P / Cmd+P), or in Chrome DevTools open the <b>Rendering</b> tab and set <b>Emulate CSS media type</b> to <b>print</b>.</p>
+
+<article class="tip">
+  <h3><code>@media print</code> basics</h3>
+  <p>Rules inside <code>@media print</code> apply only when the page is printed or saved as PDF. Use them to drop the screen-only parts and make the rest plain and readable on paper.</p>
+  <p class="why"><b>Why</b> Without a print block, the paper copy gets the menu and the buttons, coloured backgrounds waste ink or vanish, shadows print as grey smudges, and a link reading "returns page" can't be followed from paper.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="media" data-class="none|pr-print" data-labels="screen|print preview"></div>
+    <div class="stage pr-st">
+      <div class="pr-web" data-target>
+        <nav class="pr-nav"><b>Shop</b><span>Menu ☰</span></nav>
+        <h4>Order #4021</h4>
+        <p>2 × desk lamp. Returns within 30 days, see our <a href="https://example.com/returns">returns page</a>.</p>
+        <div class="pr-card">Total <b>$58.00</b></div>
+        <button type="button" class="pr-btn">Pay now</button>
+      </div>
+    </div>
+    <figcaption>Simulation: the chip adds a class carrying the same rules (scaled down) as the print block below. The menu and button go, text turns black on white, the card loses its fill and shadow, and the link's address is written after it. The sheet is white in both themes, like paper.</figcaption>
+  </figure>
+  <pre><code class="css">@media print {
+  nav, button, .cookie-banner { display: none; }
+  body {
+    font: 12pt/1.4 Georgia, serif;
+    color: #000;
+    background: #fff;
+  }
+  .card { background: none; box-shadow: none; border: 1px solid; }
+  /* paper can't be clicked: print the address */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+  }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>pt</code> is the unit print people use (1pt = 1/72 inch, so 12pt = 16px), which makes sizes match a word processor. <code>[href^="http"]</code> skips <code>#</code> and relative links, whose short address is no use on paper.</p>
+</article>
+
+<article class="tip">
+  <h3><code>@page</code> size and margins</h3>
+  <p><code>@page</code> styles the sheet itself: its <code>size</code> (<code>A4</code>, <code>letter</code>, optionally <code>landscape</code>) and the <code>margin</code> between the paper edge and your content.</p>
+  <p class="why"><b>Why</b> Without it the browser's default margins and paper choice decide where lines wrap: a wide table meant for landscape gets squeezed onto a portrait sheet, and a one-page form spills a single line onto page two.</p>
+  <figure class="demo" data-sel="@page">
+    <div class="ctl" data-name="size" data-class="pr-a4|pr-a4l|pr-us" data-labels="A4|A4 landscape|letter"></div>
+    <div class="ctl" data-prop="margin" data-values="5mm|15mm|25mm" data-value="15mm"></div>
+    <div class="stage pr-pg">
+      <div class="pr-sheet"><div class="pr-area" data-target><b></b></div></div>
+      <span class="pr-dim"></span>
+    </div>
+    <figcaption>Simulation at 18% scale: the sheet has the real size in <code>mm</code>, and the dashed box (your content) gets the real <code>margin</code> from the chip.</figcaption>
+  </figure>
+  <pre><code class="css">@page {
+  size: A4; /* or letter, A4 landscape */
+  margin: 15mm;
+}
+/* first sheet only: room for a letterhead */
+@page :first {
+  margin-top: 40mm;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> The print dialog can still override both (paper choice, "Margins"), and the browser's own date/URL headers print inside your margin, so very small margins hide them. <code>size</code> works in Chrome, Firefox 95+ and Safari 18.2+. Margin boxes such as <code>@top-center</code> for running headers and page numbers are Chromium-only (131+) so far. Firefox ignores <code>@page :first</code>.</p>
+</article>
+
+<article class="tip">
+  <h3>Page breaks</h3>
+  <p><code>break-inside: avoid</code> keeps a card, figure or table row on one page, <code>break-before: page</code> starts a section on a new sheet, and <code>orphans</code> / <code>widows</code> set the fewest lines of a paragraph left alone at the bottom or top of a page.</p>
+  <p class="why"><b>Why</b> The browser cuts wherever the paper runs out: an invoice box leaves its total on the next sheet, a chart is sliced in half, a paragraph leaves one lonely line behind.</p>
+  <figure class="demo">
+    <div class="pane" data-label="default" data-tone="bad"><div class="stage pr-bk">
+      <div class="pr-pp"><span>page 1</span><span>page 2</span></div>
+      <div class="pr-flow"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><div class="pr-box"><b>Total due</b><b>$58.00</b></div><i></i><i></i><i></i><i></i></div>
+    </div></div>
+    <div class="pane" data-label="break-inside: avoid" data-tone="good"><div class="stage pr-bk">
+      <div class="pr-pp"><span>page 1</span><span>page 2</span></div>
+      <div class="pr-flow"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><div class="pr-box pr-keep"><b>Total due</b><b>$58.00</b></div><i></i><i></i><i></i><i></i></div>
+    </div></div>
+    <figcaption>Simulation: two columns stand in for two sheets, because columns break content the same way pages do and these properties work in both. Left: the total lands overleaf. Right: the box moves to page 2 whole and leaves a gap on page 1.</figcaption>
+  </figure>
+  <pre><code class="css">@media print {
+  .card, figure, tr { break-inside: avoid; }
+  .chapter { break-before: page; }
+  p { orphans: 3; widows: 3; }
+}
+/* older names, still supported */
+.chapter { page-break-before: always; }
+.card { page-break-inside: avoid; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>avoid</code> is a request: a box taller than a page still splits. Firefox ignores <code>orphans</code> and <code>widows</code> (others default to 2).</p>
+</article>
+
+<article class="tip" data-needs="print-color-adjust: exact">
+  <h3>Print-only and screen-only content</h3>
+  <p>Two small classes hide content in one medium and show it in the other; <code>print-color-adjust: exact</code> asks to keep the few colours that must survive printing.</p>
+  <p class="why"><b>Why</b> Paper needs things a screen doesn't, like a short URL or QR code back to the page, and the screen has things paper can't use, like a Print button. By default browsers may also drop background colours to save ink, so a green "PAID" badge prints as plain text.</p>
+  <figure class="demo">
+    <div class="pane" data-label="screen"><div class="stage pr-tks">
+      <div class="pr-tk"><b class="pr-brand">Tickets</b><p><b>Jazz night</b> · Row F, seat 12</p><span class="pr-paid">PAID</span><button type="button" class="pr-btn pr-so">Print ticket</button><p class="pr-po"><i class="pr-qr"></i>tickets.example/t/8F2K</p></div>
+    </div></div>
+    <div class="pane" data-label="print (default)" data-tone="bad"><div class="stage pr-tks">
+      <div class="pr-tk pr-p"><b class="pr-brand">Tickets</b><p><b>Jazz night</b> · Row F, seat 12</p><span class="pr-paid">PAID</span><button type="button" class="pr-btn pr-so">Print ticket</button><p class="pr-po"><i class="pr-qr"></i>tickets.example/t/8F2K</p></div>
+    </div></div>
+    <div class="pane" data-label="print + exact" data-tone="good"><div class="stage pr-tks">
+      <div class="pr-tk pr-p pr-x"><b class="pr-brand">Tickets</b><p><b>Jazz night</b> · Row F, seat 12</p><span class="pr-paid">PAID</span><button type="button" class="pr-btn pr-so">Print ticket</button><p class="pr-po"><i class="pr-qr"></i>tickets.example/t/8F2K</p></div>
+    </div></div>
+    <figcaption>Simulation. Print swaps the button for a QR code and URL footer. With the default, the brand bar and badge lose their fill; with <code>exact</code> they keep it. The QR is an image in real life, so it prints either way.</figcaption>
+  </figure>
+  <pre><code class="css">.print-only { display: none; }
+
+@media print {
+  .print-only { display: block; }
+  .screen-only { display: none; }
+  .badge, .brand-bar {
+    -webkit-print-color-adjust: exact; /* older browsers */
+    print-color-adjust: exact;
+  }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> <code>exact</code> is a hint, not a guarantee: browsers and print settings can still drop colours, so never let colour alone carry the meaning (the badge still says PAID). The unprefixed name has been Baseline only since 2025; keep the <code>-webkit-</code> line.</p>
+</article>
+</section>
+    <section class="ch" id="ar" data-level="tool"><header><h2>CSS Architecture</h2></header>
+<p class="ch-intro">How to name classes, how to name values, and how to switch themes. These are team decisions more than CSS features, so each tip shows the trade-offs and when each choice fits. Cascade layers and resets are in Reset &amp; Architecture.</p>
+
+<article class="tip">
+  <h3>BEM vs utilities vs CSS modules</h3>
+  <p>Three common ways to name classes so styles don't collide. Here the same card is styled all three ways.</p>
+  <p class="why"><b>Why</b> Class names are global: two components that both use <code>.title</code> override each other, and the bug shows up far from the change. A naming system keeps names unique and makes it obvious which CSS a piece of HTML depends on.</p>
+  <figure class="demo">
+    <div class="pane" data-label="BEM"><div class="stage ar-nm">
+      <code class="ar-src">class="card__title card__title--big"</code>
+      <div class="ar-card"><h4 class="ar-card__title ar-card__title--big">Pro plan</h4><p class="ar-card__text">$9 a month</p></div>
+      <p class="ar-pc"><b>+</b> plain CSS, the name says which block owns a style <b>−</b> long names, nothing enforces the rules</p>
+      <p class="ar-fit">Fits: no build step, server-rendered pages, CMS themes</p>
+    </div></div>
+    <div class="pane" data-label="utility classes"><div class="stage ar-nm">
+      <code class="ar-src">class="text-xl font-bold"</code>
+      <div class="ar-p-4 ar-rounded ar-bg"><h4 class="ar-text-xl ar-font-bold">Pro plan</h4><p class="ar-text-sm ar-muted">$9 a month</p></div>
+      <p class="ar-pc"><b>+</b> no names to invent, CSS stops growing <b>−</b> busy HTML, repeated combos need a component</p>
+      <p class="ar-fit">Fits: component frameworks, where markup is already reused</p>
+    </div></div>
+    <div class="pane" data-label="CSS modules"><div class="stage ar-nm">
+      <code class="ar-src">.title → class="title_x7f2"</code>
+      <div class="ar-m-card_k31p"><h4 class="ar-m-title_x7f2">Pro plan</h4><p class="ar-m-price_9qd0">$9 a month</p></div>
+      <p class="ar-pc"><b>+</b> short names that can't collide, delete a component and its CSS goes too <b>−</b> needs a bundler, hashed names are hard to override</p>
+      <p class="ar-fit">Fits: component apps built with a bundler</p>
+    </div></div>
+    <figcaption>Same card, three naming systems. The hashing in CSS modules is done by a build tool (Vite, webpack and similar), not the browser; the third pane only shows the idea with made-up hashes.</figcaption>
+  </figure>
+  <pre><code class="css">/* BEM: block__element--modifier */
+.card__title { font-weight: 700; }
+.card__title--big { font-size: 1.25rem; }
+
+/* utilities: one job per class, combined in HTML */
+.text-xl { font-size: 1.25rem; }
+.font-bold { font-weight: 700; }
+
+/* CSS modules: Card.module.css, short local names */
+.title { font-weight: 700; }
+/* build output: .title_x7f2 { font-weight: 700; } */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Mixing is normal: utilities for spacing and layout, BEM or modules for components. For scoping without a build step, <code>@scope</code> (:has() &amp; Selectors) limits rules to one component, with newer browser support.</p>
+</article>
+
+<article class="tip">
+  <h3>Design tokens in three tiers</h3>
+  <p>Tokens are named values in custom properties. Raw tokens name the palette (<code>--blue-600</code>), semantic tokens name the job (<code>--color-action</code>), component tokens name one part (<code>--button-bg</code>).</p>
+  <p class="why"><b>Why</b> If fifty components read <code>--blue-600</code> directly, a rebrand or a dark theme means editing fifty rules, and the one you miss stays blue. When components read semantic tokens, you change one mapping. This page works that way: <code>--surface</code>, <code>--ink</code> and <code>--accent</code> are semantic, and the dark theme only swaps their values.</p>
+  <figure class="demo" data-sel=":root">
+    <div class="ctl" data-var="--brand-hue" data-min="0" data-max="360" data-value="255"></div>
+    <div class="stage ar-tk">
+      <ol class="ar-chain">
+        <li><i class="ar-sw-raw"></i><span>raw</span><code>--brand-600: oklch(52% .17 var(--brand-hue))</code></li>
+        <li><i class="ar-sw-sem"></i><span>semantic</span><code>--color-action: var(--brand-600)</code></li>
+        <li><i class="ar-sw-cmp"></i><span>component</span><code>--button-bg: var(--color-action)</code></li>
+      </ol>
+      <div class="ar-ui">
+        <button type="button" class="ar-btn">Save</button>
+        <span class="ar-link">View plans</span>
+        <span class="ar-tag">New</span>
+        <button type="button" class="ar-btn ar-danger">Delete</button>
+      </div>
+    </div>
+    <figcaption>The slider changes one raw value. Everything that reads <code>--color-action</code> follows; Delete reads <code>--color-danger</code>, mapped to a different raw colour, so it stays red.</figcaption>
+  </figure>
+  <pre><code class="css">:root {
+  /* raw: the palette, named by what it is */
+  --blue-300: oklch(75% 0.12 255);
+  --blue-600: oklch(52% 0.17 255);
+  --red-600: oklch(55% 0.2 25);
+  /* semantic: named by the job */
+  --color-action: var(--blue-600);
+  --color-danger: var(--red-600);
+}
+.button {
+  /* component: one knob per part */
+  --button-bg: var(--color-action);
+  background: var(--button-bg);
+}
+.button.danger { --button-bg: var(--color-danger); }
+
+/* dark theme: remap semantic tokens only */
+[data-theme="dark"] { --color-action: var(--blue-300); }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Not every value needs a token. A component token earns its place only when something overrides it (a variant, a theme); with too many tiers nobody can find where a colour comes from.</p>
+</article>
+
+<article class="tip">
+  <h3>Dark-mode strategies</h3>
+  <p>A <code>prefers-color-scheme</code> media query follows the device, a <code>[data-theme]</code> attribute follows a toggle, and <code>light-dark()</code> with <code>color-scheme</code> can do both and also darkens form controls and scrollbars.</p>
+  <p class="why"><b>Why</b> With only the media query, people can't pick a different theme for your site than for their device; with only a toggle, a dark-device user gets a white page until they find it. Forget <code>color-scheme</code> and a dark page still has white checkboxes, dropdowns and scrollbars.</p>
+  <figure class="demo">
+    <div class="ctl" data-name="strategy" data-class="ar-s-mq|ar-s-at|ar-s-ld" data-labels="@media|[data-theme]|light-dark()" data-value="ar-s-ld"></div>
+    <div class="ctl" data-name="theme" data-class="ar-auto|ar-light|ar-dark" data-labels="auto|light|dark" data-value="ar-dark"></div>
+    <div class="stage ar-dms">
+      <div class="ar-dm" data-target>
+        <b>Settings</b>
+        <label><input type="checkbox" checked> Email me</label>
+        <label>Digest <select><option>Weekly</option><option>Daily</option></select></label>
+        <div class="ar-sc" tabindex="0" aria-label="Notes"><p>Notes scroll here.</p><p>Watch the scrollbar.</p><p>And the dropdown.</p><p>End.</p></div>
+        <p class="ar-say"></p>
+      </div>
+    </div>
+    <figcaption>The theme chips play the visitor's toggle; <b>auto</b> means "no choice made". <code>@media</code> and <code>light-dark()</code> on auto follow your device setting, not this page's theme button. Each strategy is scoped to this panel.</figcaption>
+  </figure>
+  <pre><code class="css">/* 1. device only */
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1a191f; }
+}
+/* 2. toggle only (a script sets it) */
+[data-theme="dark"] { --bg: #1a191f; }
+
+/* 3. both, and native controls follow too */
+:root { color-scheme: light dark; } /* auto = device */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+body {
+  background: light-dark(#fff, #1a191f);
+  color: light-dark(#17161a, #eceaf1);
+}
+/* in &lt;head&gt;: &lt;meta name="color-scheme" content="light dark"&gt; */</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Default to the device setting and offer auto / light / dark. Save an explicit choice in <code>localStorage</code> and set the attribute from a small script in <code>&lt;head&gt;</code>, before first paint, or the page flashes the wrong theme on every load. The meta tag lets the browser paint a dark background before your CSS arrives. More on <code>light-dark()</code> in Modern Colour; this guide's own themes use 1 + 2 with <code>color-scheme</code> set in each block (top of <code>styles.css</code>).</p>
+</article>
+</section>
+    <section class="ch" id="sb" data-level="tool"><header><h2>Scrollbar Styling</h2></header>
+<p class="ch-intro">Two standard properties colour and slim the scrollbars of any scroll box, and <code>color-scheme</code> gets you dark ones for free. Scrollbars are how people see that a box scrolls, so style them rather than hide them. To stop content shifting when a scrollbar appears, see <code>scrollbar-gutter</code> in Scroll.</p>
+
+<article class="tip" data-needs="scrollbar-color: red blue">
+  <h3><code>scrollbar-color</code></h3>
+  <p>Two colours: the thumb (the part you drag) first, then the track behind it.</p>
+  <p class="why"><b>Why</b> A grey system scrollbar can look out of place in a branded panel or a coloured sidebar. Before this property people used <code>::-webkit-scrollbar</code>, which is non-standard and never worked in Firefox; <code>scrollbar-color</code> works across current browsers.</p>
+  <figure class="demo" data-sel=".panel">
+    <div class="ctl" data-prop="scrollbar-color" data-values="auto|var(--accent) var(--sunk)|var(--box-4) transparent"></div>
+    <div class="stage"><ul class="sb-list" data-target tabindex="0" aria-label="Notifications"><li>Build passed</li><li>New comment</li><li>Invoice paid</li><li>Ana joined</li><li>Backup done</li><li>Reminder: demo</li><li>2 new likes</li><li>Report ready</li><li>Password changed</li></ul></div>
+    <figcaption>With overlay scrollbars (the macOS default, phones) the thumb only shows while you scroll and the track colour is ignored.</figcaption>
+  </figure>
+  <pre><code class="css">.panel {
+  scrollbar-color: #d6336c #eeece6; /* thumb track */
+}
+/* page scrollbar: set it on the root */
+:root { scrollbar-color: #888 transparent; }
+
+/* legacy: only where the standard is missing */
+@supports not (scrollbar-color: auto) {
+  .panel::-webkit-scrollbar { width: 10px; }
+  .panel::-webkit-scrollbar-thumb {
+    background: #d6336c;
+    border-radius: 5px;
+  }
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Once <code>scrollbar-color</code> or <code>scrollbar-width</code> is anything but <code>auto</code>, browsers that support them ignore <code>::-webkit-scrollbar</code> rules on that element, so you can't add a rounded legacy thumb on top. It's inherited, so a value on <code>:root</code> switches them off page-wide. Safari only added it in 26.2 (Baseline since December 2025); older Safari needs the legacy block.</p>
+</article>
+
+<article class="tip" data-needs="scrollbar-width: thin">
+  <h3><code>scrollbar-width</code></h3>
+  <p><code>auto</code> is the normal scrollbar, <code>thin</code> a slimmer one the browser picks, and <code>none</code> hides it while the box still scrolls.</p>
+  <p class="why"><b>Why</b> <code>thin</code> suits small panels and dense lists. <code>none</code> removes the only sign that there is more: a row of cards looks complete, and a mouse user without a sideways wheel has no handle to drag.</p>
+  <figure class="demo">
+    <div class="pane" data-label="auto"><div class="stage sb-rs"><div class="sb-row" tabindex="0" aria-label="Cards, auto"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div></div></div>
+    <div class="pane" data-label="thin"><div class="stage sb-rs"><div class="sb-row" style="scrollbar-width:thin" tabindex="0" aria-label="Cards, thin"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div></div></div>
+    <div class="pane" data-label="none" data-tone="bad"><div class="stage sb-rs"><div class="sb-row" style="scrollbar-width:none" tabindex="0" aria-label="Cards, none"><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i><i class="box"></i></div></div></div>
+    <figcaption>All three rows scroll sideways (trackpad, Shift + wheel, or click one and use the arrow keys). On the right nothing says so. With overlay scrollbars they can look the same until you scroll.</figcaption>
+  </figure>
+  <pre><code class="css">.panel { scrollbar-width: thin; }
+
+/* hidden but scrollable: only with another visible cue */
+.carousel { scrollbar-width: none; }</code></pre>
+  <p class="gotcha"><b>Gotcha</b> There is no pixel value: the system decides how thin <code>thin</code> is. If you hide the bar, show the overflow another way (arrow buttons, a peeking next card) and keep the box keyboard-focusable. For a box that should never be scrolled by hand, use <code>overflow: hidden</code> instead of <code>none</code>.</p>
+</article>
+
+<article class="tip">
+  <h3>Scrollbars follow <code>color-scheme</code></h3>
+  <p>In Chrome and Edge, default scrollbars, like form controls, are drawn light or dark from the element's <code>color-scheme</code>, not from your background colour.</p>
+  <p class="why"><b>Why</b> A dark theme built only from background and text colours keeps bright scrollbars on every scroll box. One <code>color-scheme: dark</code> gives dark default scrollbars without any scrollbar CSS. Firefox and Safari may also darken them on a dark background, but only <code>color-scheme</code> works everywhere.</p>
+  <figure class="demo" data-sel=".panel">
+    <div class="ctl" data-prop="color-scheme" data-values="light|dark"></div>
+    <div class="stage"><ul class="sb-list sb-sys" data-target tabindex="0" aria-label="Notifications"><li>Build passed</li><li>New comment</li><li>Invoice paid</li><li>Ana joined</li><li>Backup done</li><li>Reminder: demo</li><li>2 new likes</li><li>Report ready</li><li>Password changed</li></ul></div>
+    <figcaption>No scrollbar CSS here. The list uses the system colours <code>Canvas</code> and <code>CanvasText</code>, which also follow <code>color-scheme</code>.</figcaption>
+  </figure>
+  <pre><code class="css">:root { color-scheme: light dark; } /* follow the device */
+.sidebar { color-scheme: dark; }    /* one dark area */
+.list {
+  background: Canvas; /* system colours follow it too */
+  color: CanvasText;
+}</code></pre>
+  <p class="gotcha"><b>Gotcha</b> Overlay scrollbars (the macOS default, phones) float over the content, take no space and appear only while scrolling, so most scrollbar styling shows little there. Test on Windows, or set macOS to show scroll bars always.</p>
 </article>
 </section>
   </main>
