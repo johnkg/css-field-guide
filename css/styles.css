@@ -19,6 +19,7 @@ img,svg{max-width:100%}
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --f-body:"Inter","Segoe UI",system-ui,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --shadow:rgb(23 22 26 / .18); --scrim:rgb(23 22 26 / .45);
   --r:12px;
   --speed:1; /* slow-mo toggle sets 4 */
 }
@@ -30,6 +31,7 @@ img,svg{max-width:100%}
   --good:#69DB7C; --good-soft:#15301C; --bad:#FF8787; --bad-soft:#3B1818; --warn:#FFA94D; --warn-soft:#3A2712;
   --grid-dot:#34323C;
   --code-bg:#0C0B0F; --syn-sel:#B197FC; --syn-prop:#66D9E8; --syn-val:#FFA94D; --syn-num:#8CE99A; --syn-at:#FF6B9A; --syn-com:#77737F;
+  --shadow:rgb(0 0 0 / .55); --scrim:rgb(0 0 0 / .6);
 }}
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -39,6 +41,7 @@ img,svg{max-width:100%}
   --good:#69DB7C; --good-soft:#15301C; --bad:#FF8787; --bad-soft:#3B1818; --warn:#FFA94D; --warn-soft:#3A2712;
   --grid-dot:#34323C;
   --code-bg:#0C0B0F; --syn-sel:#B197FC; --syn-prop:#66D9E8; --syn-val:#FFA94D; --syn-num:#8CE99A; --syn-at:#FF6B9A; --syn-com:#77737F;
+  --shadow:rgb(0 0 0 / .55); --scrim:rgb(0 0 0 / .6);
 }
 
 /* ---------- base ---------- */
@@ -158,6 +161,106 @@ pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;pa
   html{scroll-behavior:auto}
   .btn,.chip{transition:none}
 }
+
+/* ---------- learning: search, chapter quiz, glossary, study tools, playground ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.field{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.field:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+kbd{font:500 .72em/1 var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 5px;background:var(--sunk);color:var(--muted)}
+.btn kbd{margin-left:6px}
+@media (pointer:coarse){.btn kbd{display:none}}
+mark{background:var(--warn-soft);color:inherit;border-radius:3px}
+.tip.flash,.ch.flash{animation:cfg-flash calc(1200ms * var(--speed)) ease-out}
+@keyframes cfg-flash{from{box-shadow:0 0 0 4px var(--accent)}to{box-shadow:0 0 0 4px transparent}}
+:is(.tip,.ch)[tabindex="-1"]:focus{outline:none}
+
+/* dialogs (search + study) */
+dialog.srch,dialog.study{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);padding:0;
+  width:min(680px,calc(100vw - 24px));max-height:min(80dvh,760px);box-shadow:0 24px 60px var(--shadow)}
+dialog.srch[open],dialog.study[open]{display:flex;flex-direction:column}
+dialog.srch{margin-block:10dvh auto}
+dialog::backdrop{background:var(--scrim)}
+.srch-top{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.srch-meta{margin:0;padding:8px 16px 0;font:.75rem/1.3 var(--f-mono);color:var(--muted)}
+.srch-list{list-style:none;margin:0;padding:6px;overflow:auto}
+.srch-list li{display:grid;gap:2px;padding:8px 12px;border-radius:8px;cursor:pointer}
+.srch-list li[aria-selected="true"]{background:var(--accent-soft)}
+.srch-t{font-weight:600;overflow-wrap:anywhere}
+.srch-ok{color:var(--good)}
+.srch-m{font:.75rem/1.4 var(--f-mono);color:var(--muted)}
+.srch-m .lv{color:var(--lv)}
+.srch-m code{background:var(--code-bg);padding:0 .3em;border-radius:4px}
+
+.study-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.study-head h2{font-size:1.3rem;margin:0}
+.study-x{margin-left:auto}
+.study-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.study-body{padding:16px;overflow:auto;display:grid;gap:12px;align-content:start}
+.study-note{color:var(--muted);font-size:.9rem;margin:0}
+.study-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.study-h{font-size:1rem;margin:8px 0 0}
+.study-chk{font-size:.9rem;display:inline-flex;gap:4px;align-items:center}
+.study-chk input{accent-color:var(--accent)}
+.rv{display:grid;gap:10px;justify-items:start}
+.rv .qz-q{justify-self:stretch}
+.rv-meta{margin:0;font:.75rem/1.3 var(--f-mono);color:var(--muted)}
+.rv-done{margin:0;font-size:1.2rem;font-weight:600}
+.gls{margin:0}
+.gls dt{font-weight:600;margin-top:10px}
+.gls dd{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.cheat section{margin-bottom:10px}
+.cheat h3{font-size:1.05rem;margin:12px 0 6px}
+.cheat-t{margin:6px 0 2px;font-weight:600;font-size:.9rem}
+.cheat pre{font-size:11.5px;padding:8px 10px;white-space:pre-wrap}
+
+/* chapter quiz */
+.qz{margin-top:22px;border:1px dashed var(--lv);border-radius:var(--r);padding:16px 20px;background:var(--surface)}
+.qz>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.qz h3{font-size:1.1rem;margin:0}
+.qz-score{font:600 .75rem/1 var(--f-mono);color:var(--lv)}
+.qz-retry{margin-left:auto;padding:6px 10px;font-size:.72rem}
+.qz ol{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:18px}
+.qz-text{margin:0 0 8px;font-weight:600}
+.qz-opts{display:grid;gap:6px;counter-reset:opt}
+.qz-opt{text-align:left;font:inherit;font-size:.92rem;line-height:1.45;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.qz-opt::before{counter-increment:opt;content:counter(opt,upper-alpha) ". ";font:600 .8rem var(--f-mono);color:var(--muted)}
+.qz-opt:hover:not([aria-disabled="true"]){border-color:var(--accent)}
+.qz-opt[aria-disabled="true"]{cursor:default}
+.qz-opt.is-right{border-color:var(--good);background:var(--good-soft)}
+.qz-opt.is-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.qz-opt code,.qz-text code,.qz-why code,.gl-card code,.gls code{font:.86em var(--f-mono);background:var(--code-bg);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+.qz-why{margin:8px 0 0;font-size:.9rem}
+.qz-why:empty{display:none}
+.qz-why .ok{color:var(--good)} .qz-why .no{color:var(--bad)}
+
+/* glossary term + card */
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1px dotted currentColor;cursor:help;text-align:inherit}
+.gl:hover,.gl[aria-expanded="true"]{color:var(--accent)}
+.gl-card{position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 16px));border:1px solid var(--line);border-radius:10px;
+  background:var(--surface);color:var(--ink);padding:12px 14px;box-shadow:0 12px 32px var(--shadow);font-size:.9rem;line-height:1.5;z-index:20}
+.gl-card p{margin:4px 0 8px}
+.gl-term{font-family:var(--f-display)}
+.gl-more{font:500 .8rem var(--f-mono)}
+
+/* playground */
+.pg{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:6px;background:var(--surface)}
+.pg-ta{font:13px/1.5 var(--f-mono);resize:vertical;min-height:3.2em}
+.pg-row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pg-row .btn{padding:6px 10px;font-size:.72rem}
+.pg-note{margin:0;font:.75rem/1.3 var(--f-mono);color:var(--muted)}
+.pg-note.bad{color:var(--warn)}
+
+/* cheat sheet print: only the sheet prints while html.print-cheat is set */
+#cheat-print{display:none}
+@media print{
+  html.print-cheat body>*:not(#cheat-print){display:none!important}
+  html.print-cheat body{padding:0}
+  html.print-cheat #cheat-print{display:block;font-size:10pt}
+  #cheat-print .cheat{columns:2;column-gap:18px}
+  #cheat-print .cheat-i{break-inside:avoid}
+  #cheat-print pre{border:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){.tip.flash,.ch.flash{animation:none}}
 
 /* ---------- footer ---------- */
 .foot{padding-block:32px 56px;color:var(--muted);font-size:.85rem}
@@ -1685,7 +1788,8 @@ rf-btn::after{content:" · from " var(--rf-w);font-weight:500;font-size:.8rem}
 .fn-typed i{width:attr(data-w type(<percentage>), 10%)}
 
 /* sibling-index(): no --i on the boxes. Fan pivots each box around a point below the row */
-.fn-sib{display:flex;justify-content:center;align-items:flex-end;gap:6px;min-height:150px;padding-bottom:24px}
+.fn-sib{display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,1.5vw,6px);min-height:150px;padding-bottom:24px}
+.fn-sib .box{min-width:min(48px,10vw)}
 .fn-sib .box{transform-origin:50% 180%;transition:rotate calc(400ms * var(--speed)) ease}
 .fn-fan .box{rotate:calc((sibling-index() - (sibling-count() + 1) / 2) * 14deg)}
 @keyframes fn-drop{from{opacity:0;translate:0 -48px}}

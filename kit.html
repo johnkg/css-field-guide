@@ -22,7 +22,7 @@
   <span class="eyebrow">Dev page · not a lesson</span>
   <h1>Demo <em>widget kit</em></h1>
   <p class="lede">Every demo shape the engine supports, wired with throwaway examples. Use it to check js/app.js after changes. Markup to copy: <code>templates/tip.html</code>.</p>
-  <div class="hero-bar"><button id="theme" class="btn" type="button">Theme: auto</button> <a href="index.html">← back to guide</a></div>
+  <div class="hero-bar"><button id="search-open" class="btn" type="button">Search <kbd>Ctrl K</kbd></button> <button id="study-open" class="btn" type="button">Study</button> <button id="theme" class="btn" type="button">Theme: auto</button> <a href="index.html">← back to guide</a></div>
 </header>
 
 <main style="padding-block:24px 80px">
@@ -107,9 +107,20 @@
   }
 }</code></pre>
   </article>
+  <article class="tip">
+    <h3>learning tools: glossary, playground, quiz</h3>
+    <p>Terms like stacking context and custom property get a dotted underline: hover or click for the definition. Press Edit CSS on the demo and type a declaration. The chapter quiz sits below the last tip; Search (Ctrl K) and Study are in the header.</p>
+    <p class="why"><b>Why</b> These are the Phase 6 widgets; check them here after engine or CSS changes.</p>
+    <figure class="demo">
+      <div class="stage"><div class="box" data-target></div></div>
+    </figure>
+    <pre><code class="css">.box { border-radius: 50%; }</code></pre>
+  </article>
 </section>
 </main>
 </div>
+<script src="js/quizzes.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

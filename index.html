@@ -20,6 +20,8 @@
   <p class="lede">Tips, tricks and techniques you can see. Every tip has a live demo: flip a value, drag a slider or press play and watch the difference.</p>
   <div class="hero-bar">
     <div id="level-filter" class="lvl-filter hero-bar" aria-label="Show levels"></div>
+    <button id="search-open" class="btn" type="button">Search <kbd>Ctrl K</kbd></button>
+    <button id="study-open" class="btn" type="button">Study</button>
     <button id="theme" class="btn" type="button">Theme: auto</button>
   </div>
 </header>
@@ -3495,7 +3497,7 @@ article:has(&gt; img) h2 { }
 
 <article class="tip">
   <h3><code>forced-colors</code></h3>
-  <p>Windows contrast themes replace your colours with the user's own small palette. <code>@media (forced-colors: active)</code> lets you adjust for them.</p>
+  <p>Windows high-contrast themes replace your colours with the user's own small palette. <code>@media (forced-colors: active)</code> lets you adjust for them.</p>
   <p class="why"><b>Why</b> In forced colours most backgrounds become the theme's background colour and shadows disappear. A selected option or a focus ring drawn only with background or <code>box-shadow</code> vanishes, so the user can't tell what is selected. Borders and outlines survive, even transparent ones: they're redrawn in the text colour.</p>
   <figure class="demo">
     <div class="ctl" data-name="mode" data-class="none|a11-fc" data-labels="normal|forced colours (simulated)"></div>
@@ -3723,7 +3725,7 @@ h1, h2, h3 { text-wrap: balance; }
 @page :first {
   margin-top: 40mm;
 }</code></pre>
-  <p class="gotcha"><b>Gotcha</b> The print dialog can still override both (paper choice, "Margins"), and the browser's own date/URL headers print inside your margin, so very small margins hide them. <code>size</code> works in Chrome, Firefox 95+ and Safari 18.2+. Margin boxes such as <code>@top-center</code> for running headers and page numbers are Chromium-only (131+) so far. Firefox ignores <code>@page :first</code>.</p>
+  <p class="gotcha"><b>Gotcha</b> The print dialog can still override both (paper choice, "Margins"), and the browser's own date/URL headers print inside your margin, so very small margins hide them. <code>size</code> works in Chrome, Firefox 95+ and Safari 18.2+. Margin boxes such as <code>@top-center</code> for running headers and page numbers are Chromium-only (131+) so far. Safari ignores the <code>landscape</code> keyword in <code>size</code>.</p>
 </article>
 
 <article class="tip">
@@ -3971,6 +3973,8 @@ body {
 
 <footer class="foot">CSS Field Guide · static, no build · <a href="kit.html">demo widget kit</a></footer>
 </div>
+<script src="js/quizzes.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

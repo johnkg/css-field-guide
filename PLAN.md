@@ -3,7 +3,7 @@
 Static, visual explainer of CSS tips, tricks, properties and techniques, beginner → advanced.
 Every tip has a live demo so the difference is *seen*, not described.
 
-Status: **Phases 1–5 + 7 done** (all 5 levels, 40 chapters, 158 tips). Phase 6 (learning extras) optional.
+Status: **All phases done** (5 levels, 40 chapters, 158 tips, 120 quiz questions, 69 glossary terms).
 
 ---
 
@@ -139,7 +139,7 @@ Demo type per tip in brackets. Re-check support on caniuse / Baseline when writi
 | 4 | L4 Modern (7) + support badges / fallbacks | ✅ 29 tips, fact-checked, `data-needs` on every (ltd) tip; engine: `selector()` / `api:` needs, `data-vt` |
 | 5 | L5 Toolbox (5) | ✅ 18 tips, fact-checked, 375px / light / dark checked |
 | 7 | Expansion: `ls` `lk` `tb` (beg), `fn` `nx` (mod), `pr` `ar` `sb` (tool) | ✅ 31 tips, fact-checked, `data-needs` on every (ltd) tip |
-| 6 | Learning extras: search (Ctrl K), 3-question quiz per chapter, glossary tooltips | optional, reuse dotnet-field-guide patterns |
+| 6 | Learning extras: search (Ctrl K or /), 3-question quiz per chapter, glossary cards, Study dialog (review quiz, glossary page, cheat sheet, backup), Edit CSS playground on every demo | ✅ fact-checked; data in `js/quizzes.js` + `js/glossary.js` |
 
 Each phase = one session. Order inside a phase: one chapter at a time, top to bottom.
 
@@ -153,5 +153,5 @@ Each phase = one session. Order inside a phase: one chapter at a time, top to bo
 
 ## 7. Open decisions
 
-- Quizzes / search in Phase 6, or skip to keep it lighter?
+- ~~Quizzes / search in Phase 6, or skip to keep it lighter?~~ Built (site ~525 KB raw, gzip on Pages).
 - Publish target: claude.ai artifact (like dotnet-field-guide) or a static host?
