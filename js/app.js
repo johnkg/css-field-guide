@@ -199,6 +199,21 @@
       const play = el('button', { type: 'button', className: 'btn', textContent: '▶ Play' });
       const slow = el('button', { type: 'button', className: 'btn', textContent: 'Slow-mo' });
       slow.setAttribute('aria-pressed', 'false');
+      play.dataset.play = '';
+      const pause = el('button', { type: 'button', className: 'btn', textContent: 'Pause', disabled: true });
+      let paused = [];
+      const running = () => body.getAnimations({ subtree: true }).filter(a => a.playState === 'running');
+      pause.addEventListener('click', () => {
+        if (paused.length) {
+          for (const a of paused) if (a.playState === 'paused') a.play();
+          paused = [];
+          pause.textContent = 'Pause';
+        } else {
+          paused = running();
+          for (const a of paused) a.pause();
+          if (paused.length) pause.textContent = 'Resume';
+        }
+      });
       if (animate) play.addEventListener('click', () => {
         // snap back to the start state with motion off, then re-enable and play, so transitions replay (not just keyframes)
         fig.classList.add('is-reset');
@@ -208,13 +223,20 @@
         void fig.offsetWidth;
         fig.classList.add('is-playing');
         play.textContent = '↻ Replay';
+        paused = [];
+        pause.textContent = 'Pause';
+        const motions = running();
+        pause.disabled = !motions.length;
+        Promise.allSettled(motions.map(a => a.finished)).then(() => {
+          if (!paused.length && !running().length) pause.disabled = true;
+        });
       });
       slow.addEventListener('click', () => {
         const on = slow.getAttribute('aria-pressed') !== 'true';
         slow.setAttribute('aria-pressed', on);
         fig.style.setProperty('--speed', on ? 4 : 1);
       });
-      if (animate) actions.append(play);
+      if (animate) actions.append(play, pause);
       actions.append(slow);
     }
 
