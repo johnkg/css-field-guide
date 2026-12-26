@@ -50,5 +50,6 @@ Output: `dist/css-field-guide.artifact.html` (ignored by git).
 - `js/app.js`: theme, toc, CSS highlighter, copy buttons, demo engine, learned state, level filter
 - `templates/tip.html`: markup to copy for a new tip
 - `tools/build-artifact.js`: single-file build
+- `tools/measure-speed.js`: page speed in a hidden Edge
 - `tools/merge-drafts.js`: merges drafted chapters into the page
 - `.github/workflows/pages.yml`: GitHub Pages deploy

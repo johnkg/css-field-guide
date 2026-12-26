@@ -48,6 +48,18 @@
     <div class="stage">...</div>
   </figure>
 
+  <!-- 7. highlight: chips register Custom Highlight ranges for a word in the target text; style ::highlight(xx-find) in the chapter CSS; tip needs data-needs="api: Highlight" -->
+  <figure class="demo">
+    <div class="ctl" data-hl="xx-find" data-values="flex|grid|none"></div>
+    <div class="stage"><p data-target>Text that contains flex and grid.</p></div>
+  </figure>
+
+  <!-- 8. shadow DOM: declarative template inside the host; chips and sliders act on the host (classes, custom properties) -->
+  <figure class="demo">
+    <div class="ctl" data-class="none|xx-loud" data-name="host class"></div>
+    <div class="stage"><xx-card data-target><template shadowrootmode="open"><style>:host{display:block;padding:12px;border:2px solid var(--line)} :host(.xx-loud){border-color:var(--accent)}</style><slot></slot></template>Slotted text</xx-card></div>
+  </figure>
+
   <pre><code class="css">.row {
   display: flex;
   justify-content: space-between;

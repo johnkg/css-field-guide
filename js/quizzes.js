@@ -68,7 +68,7 @@ window.CFG_QUIZ = {
     "24px, the larger margin wins"
    ],
    "answer": 3,
-   "why": "Vertical margins between stacked blocks collapse: they overlap and only the bigger one counts. Use a flex or grid parent with `gap` if you want them to add."
+   "why": "Vertical margins between stacked blocks collapse: they overlap and only the bigger one counts. In a flex or grid parent they don't collapse, so there they would add up to 48px."
   }
  ],
  "ty": [
@@ -316,6 +316,111 @@ window.CFG_QUIZ = {
    "why": "Any overflow other than `visible` or `clip` between the header and the box that really scrolls grabs the sticky header. One scroll box means it sticks to the right one."
   }
  ],
+ "im": [
+  {
+   "q": "A portrait card crops a wide photo with `object-fit: cover`, and the person on the right is cut in half. What brings them into view?",
+   "options": [
+    "`object-position: 50% 0%`",
+    "`max-width: 100%`",
+    "`object-position: 90% 50%`",
+    "`image-rendering: auto`"
+   ],
+   "answer": 2,
+   "why": "The first `object-position` value moves the crop across, so a high percentage shows the right side. The second value moves it down, and nothing is cropped in that direction here."
+  },
+  {
+   "q": "You add `max-width: 100%` to an `<img>` that has `width` and `height` attributes. In a narrow card it fits, but looks squashed. What is missing?",
+   "options": [
+    "`height: auto`",
+    "`width: 100%`",
+    "`object-position: center`",
+    "A `2x` version of the file in `srcset`"
+   ],
+   "answer": 0,
+   "why": "The width shrank but the height stayed at the attribute's value. `height: auto` lets the height follow the width, so the picture keeps its shape."
+  },
+  {
+   "q": "An 8px game sprite is shown at 128px and looks like a blurry smear. Which line gives it hard square edges?",
+   "options": [
+    "`object-fit: contain`",
+    "`image-rendering: pixelated`",
+    "`background-image: image-set()`",
+    "`height: auto`"
+   ],
+   "answer": 1,
+   "why": "Browsers smooth enlarged images by blending pixels. `image-rendering: pixelated` keeps each pixel as a solid square, which suits pixel art but not photos."
+  }
+ ],
+ "wf": [
+  {
+   "q": "In `src: local(\"Brand Sans\"), url(\"brand.woff2\")`, the visitor does not have Brand Sans installed. What happens?",
+   "options": [
+    "The whole `@font-face` rule is ignored",
+    "The text stays invisible",
+    "Both sources are downloaded and merged",
+    "The browser moves on and downloads the file"
+   ],
+   "answer": 3,
+   "why": "`src` is tried in order. When `local()` finds nothing, the browser goes to the next source, here the `url()` file."
+  },
+  {
+   "q": "You want readable text straight away, and the web font used whenever it arrives, even late. Which `font-display` value?",
+   "options": [
+    "`block`",
+    "`swap`",
+    "`optional`",
+    "`fallback`"
+   ],
+   "answer": 1,
+   "why": "`swap` shows the fallback font at once and changes over however late the web font is. `fallback` and `optional` give up on a late font, and `block` hides the text first."
+  },
+  {
+   "q": "A countdown timer wobbles from side to side as its digits change. What steadies it?",
+   "options": [
+    "`font-variant-numeric: tabular-nums`",
+    "`font-display: optional`",
+    "`font-weight: 100 900` in `@font-face`",
+    "`text-align: right` with a bolder `font-weight`"
+   ],
+   "answer": 0,
+   "why": "The wobble comes from digits with different widths. `tabular-nums` makes every digit equally wide, as long as the font includes that style."
+  }
+ ],
+ "gp": [
+  {
+   "q": "You want three solid bands of colour in one element, but the colours blend into each other. What do you change?",
+   "options": [
+    "Use a bigger `background-size` so the blend is spread out",
+    "Set the angle to `0deg`",
+    "End each colour where the next one starts, like `gold 33% 67%`",
+    "Replace `background` with `background-color`"
+   ],
+   "answer": 2,
+   "why": "A blend needs space between two stops. When one colour ends at the same position where the next begins, there is no space, so the edge is sharp."
+  },
+  {
+   "q": "A `radial-gradient()` dot should repeat as a small pattern, but you see one giant dot filling the box. What is missing?",
+   "options": [
+    "`background-size: 28px 28px`",
+    "`background-clip: text`",
+    "`border-radius: 50%`",
+    "`repeating-linear-gradient()` around the dot"
+   ],
+   "answer": 0,
+   "why": "The gradient is one tile, and a tile is as big as the box until you give it a size. With `background-size` set, the small tile repeats by default."
+  },
+  {
+   "q": "A gradient heading uses `background-clip: text` and `color: transparent`. On hover you add `background: gold` and the words vanish. Why?",
+   "options": [
+    "Gold has too little contrast with white",
+    "Transparent text can't be hovered",
+    "`:hover` rules can't change a gradient",
+    "The shorthand resets the clip, so nothing paints the letters"
+   ],
+   "answer": 3,
+   "why": "`background: gold` replaces the gradient and also sets `background-clip` back to its default. The gold fills the whole box and the letters are still transparent."
+  }
+ ],
  "fx": [
   {
    "q": "In a `display: flex` row, you want the items centred vertically. Which declaration does that?",
@@ -559,6 +664,216 @@ window.CFG_QUIZ = {
    ],
    "answer": 2,
    "why": "`backdrop-filter` works on what is behind the element, seen through its see-through background, so the panel's own text stays sharp. To blur the element itself you would use `filter`."
+  }
+ ],
+ "mc": [
+  {
+   "q": "An article has `column-count: 3`. What happens to it on a narrow phone?",
+   "options": [
+    "It drops to one column by itself",
+    "The third column scrolls sideways",
+    "It keeps three very thin columns",
+    "The browser ignores the rule on small screens"
+   ],
+   "answer": 2,
+   "why": "`column-count` alone fixes the number, however little space there is. Set `column-width` instead and the browser drops columns when they no longer fit."
+  },
+  {
+   "q": "A card holds a tall floated picture and one line of text. Its border stops halfway down the picture. Which line on the card fixes it?",
+   "options": [
+    "`display: flow-root`",
+    "`column-span: all`",
+    "`shape-outside: circle(50%)`",
+    "`float: none` on the text"
+   ],
+   "answer": 0,
+   "why": "A parent ignores floats when it works out its height. `display: flow-root` makes it count them, so the border grows to hold the picture."
+  },
+  {
+   "q": "A floated portrait has `border-radius: 50%`, but the text beside it still wraps around a square. What is missing?",
+   "options": [
+    "`overflow: hidden` on the portrait and its parent",
+    "`column-rule` on the paragraph",
+    "`display: flow-root` on the portrait",
+    "`shape-outside: circle(50%)` on the portrait"
+   ],
+   "answer": 3,
+   "why": "`border-radius` only changes how the picture looks. `shape-outside` is what tells the text to follow a curve instead of the float's square box."
+  }
+ ],
+ "wm": [
+  {
+   "q": "An element gets `writing-mode: vertical-rl`. Where does the second line of its text appear?",
+   "options": [
+    "Below the first line",
+    "To the left of the first line",
+    "To the right of the first line",
+    "Above the first line"
+   ],
+   "answer": 1,
+   "why": "In `vertical-rl` letters run down the page and new lines stack from right to left. The `rl` in the name is the direction the lines stack."
+  },
+  {
+   "q": "A page is switched to `dir=\"rtl\"`. Which of these stays where it was?",
+   "options": [
+    "The gap made by `margin-left: 32px`",
+    "The place of the first item in a flex row",
+    "The first column of a grid",
+    "The side where plain text starts"
+   ],
+   "answer": 0,
+   "why": "Anything named after a side keeps that side, so `margin-left` stays on the left. Flex rows, grid columns and text all start from the right instead."
+  },
+  {
+   "q": "In vertical Japanese text the \"12\" in a date lies on its side. How do you show it as one upright number?",
+   "options": [
+    "`text-orientation: upright` on the whole paragraph",
+    "`writing-mode: horizontal-tb` on the paragraph",
+    "`dir=\"ltr\"` on a span around the 12",
+    "`text-combine-upright: all` on a span around the 12"
+   ],
+   "answer": 3,
+   "why": "`text-combine-upright: all` squeezes the wrapped digits into one character space. `text-orientation: upright` would stack them as a 1 above a 2."
+  }
+ ],
+ "rc": [
+  {
+   "q": "You add `display: grid; place-items: center` to a parent, but the box is only centred sideways and still sits at the top. What is the likely cause?",
+   "options": [
+    "`place-items` only works sideways",
+    "The box also needs `margin: auto`",
+    "The parent has no spare height",
+    "The box must be `position: absolute`"
+   ],
+   "answer": 2,
+   "why": "A parent is as tall as its content by default, so there is nothing to centre in. Give it a `min-height` and the same two lines centre the box both ways."
+  },
+  {
+   "q": "In `grid-template-rows: auto 1fr auto` on a page, what does the `1fr` do?",
+   "options": [
+    "Gives the main part all the spare height",
+    "Makes all three rows the same height",
+    "Fixes the footer on top of the content",
+    "Limits the main part to one screen"
+   ],
+   "answer": 0,
+   "why": "The header and footer rows take their own height and the `1fr` row takes what is left. That pushes the footer to the bottom of a short page."
+  },
+  {
+   "q": "In the full-bleed recipe, a photo has `grid-column: full` but doesn't move. What is the likely mistake?",
+   "options": [
+    "The photo needs `width: 100vw` as well",
+    "The photo sits inside another element",
+    "`full` should be written as `full-start`",
+    "The page grid has too many columns"
+   ],
+   "answer": 1,
+   "why": "Only direct children of the grid can be placed on its lines. A photo inside another element is a grandchild, so its `grid-column` has no effect."
+  }
+ ],
+ "sv": [
+  {
+   "q": "An icon has `<path style=\"fill: red\">`. Your stylesheet says `.icon path { fill: green; }` but it stays red. Why?",
+   "options": [
+    "CSS can't set `fill` on a `path`",
+    "An inline `style` beats a normal stylesheet rule",
+    "SVG attributes always beat CSS",
+    "The rule needs a `viewBox` to work"
+   ],
+   "answer": 1,
+   "why": "A `fill` attribute would lose to your rule, but an inline `style` wins over normal rules. Remove the inline style, or use `!important` if you can't edit the SVG."
+  },
+  {
+   "q": "You shrink an inline SVG with `width: 100px`, and the drawing is cut off instead of getting smaller. What is missing?",
+   "options": [
+    "`vector-effect` on the shapes",
+    "`paint-order: stroke`",
+    "`overflow: hidden` on the parent element",
+    "A `viewBox` on the `<svg>`"
+   ],
+   "answer": 3,
+   "why": "Without a `viewBox`, one drawing unit is always one CSS pixel. With it, the browser fits the drawing's own coordinates into the size you set."
+  },
+  {
+   "q": "Why add `pathLength=\"1\"` to a path before a line-drawing animation?",
+   "options": [
+    "The same dash values then fit a path of any length",
+    "It makes the line 1 pixel thick",
+    "It makes the animation last 1 second",
+    "It stops the line getting thicker as the icon grows"
+   ],
+   "answer": 0,
+   "why": "The browser counts the whole outline as 1, so `stroke-dasharray: 1` is always exactly one full line. Otherwise you would have to measure each path."
+  }
+ ],
+ "iz": [
+  {
+   "q": "A tag should be as wide as its text, but still wrap when its container gets too narrow. Which width?",
+   "options": [
+    "`width: max-content`",
+    "`width: min-content`",
+    "`width: fit-content`",
+    "`width: auto`"
+   ],
+   "answer": 2,
+   "why": "`fit-content` uses the one-line width while there is room, then wraps. `max-content` never wraps, `min-content` always squeezes to the longest word, and `auto` fills the row."
+  },
+  {
+   "q": "A block button has `margin: 16px` and `width: 100%`. What happens inside its card?",
+   "options": [
+    "It pokes out of the card by the size of the margin",
+    "It fits, because margins are part of `100%`",
+    "Its margins shrink to zero",
+    "It becomes as narrow as its text"
+   ],
+   "answer": 0,
+   "why": "`100%` is the full width of the parent, and the margin is added outside that. `width: stretch` fits the box and its margins together."
+  },
+  {
+   "q": "A long file name keeps a flex item too wide. Why does `overflow-wrap: break-word` alone not help?",
+   "options": [
+    "It only works on headings",
+    "It needs `white-space: nowrap` first",
+    "Flex items ignore every wrapping property",
+    "It doesn't lower the item's minimum width"
+   ],
+   "answer": 3,
+   "why": "The item still won't go below its longest word. `overflow-wrap: anywhere` lowers that minimum as well, or you can add `min-width: 0` next to `break-word`."
+  }
+ ],
+ "ii": [
+  {
+   "q": "A decorative gradient covers a card and the button under it can't be clicked. What fixes it?",
+   "options": [
+    "`user-select: none` on the button",
+    "`pointer-events: none` on the gradient",
+    "`touch-action: none` on the card",
+    "`inert` on the card"
+   ],
+   "answer": 1,
+   "why": "The gradient sits on top and takes the click. With `pointer-events: none` the mouse ignores it, so the click reaches the button. `inert` on the card would switch the button off too."
+  },
+  {
+   "q": "Your script moves a slider sideways, and people must still scroll the page and zoom from it. Which value?",
+   "options": [
+    "`touch-action: none`",
+    "`touch-action: auto`",
+    "`touch-action: manipulation`",
+    "`touch-action: pan-y pinch-zoom`"
+   ],
+   "answer": 3,
+   "why": "The browser keeps up-and-down scrolling and pinch zoom, and leaves the sideways swipe to your script. `none` would also block scrolling and zooming from the slider."
+  },
+  {
+   "q": "A panel has only `opacity: .5` to look switched off. What can a keyboard user still do?",
+   "options": [
+    "Tab into it and use its fields",
+    "Nothing, faded elements are skipped",
+    "Read it, but not reach its fields",
+    "Only click it with a mouse"
+   ],
+   "answer": 0,
+   "why": "Opacity changes the look and nothing else. The `inert` attribute is what takes the whole panel out of clicks, Tab and screen readers."
   }
  ],
  "sp": [
@@ -806,6 +1121,181 @@ window.CFG_QUIZ = {
    "why": "`appearance: none` removes the browser's built-in look but keeps a real input, so labels, Space and form submission still work. The box and tick were drawn by the browser, so you draw your own."
   }
  ],
+ "mk": [
+  {
+   "q": "A clipped hexagon button shows no focus ring when you Tab to it. What is the best fix?",
+   "options": [
+    "Raise the button's `z-index`",
+    "Draw the ring on an unclipped parent",
+    "Make the outline thicker and move it further out",
+    "Add `overflow: hidden` to the button"
+   ],
+   "answer": 1,
+   "why": "`clip-path` cuts everything the element draws outside its shape, outline included. A parent without `clip-path` can show the ring with `:has(:focus-visible)`."
+  },
+  {
+   "q": "A pentagon with 5 points should morph into a star with 10, but it swaps suddenly. How do you make it smooth?",
+   "options": [
+    "Use a longer duration and a softer easing curve",
+    "Change the star to a `circle()`",
+    "Put both shapes inside `mask-image`",
+    "Write the pentagon with 10 points"
+   ],
+   "answer": 3,
+   "why": "Points are paired one to one, so both polygons need the same number. Extra points placed along the pentagon's sides don't change how it looks at the start."
+  },
+  {
+   "q": "In a gradient used as `mask-image`, what does a `transparent` part do to the box?",
+   "options": [
+    "Hides that part of the box",
+    "Paints that part in the page colour",
+    "Blurs whatever is behind that part",
+    "Nothing, only solid colours count in a mask"
+   ],
+   "answer": 0,
+   "why": "The mask is a stencil: solid shows the box, transparent hides it and lets the real background through. That is why it works over photos and patterns."
+  }
+ ],
+ "mt": [
+  {
+   "q": "You want `-1` to wrap round to `4` in a carousel with 5 slides, numbered 0 to 4. Which works?",
+   "options": [
+    "`rem(-1, 5)`",
+    "`abs(-1)`",
+    "`mod(-1, 5)`",
+    "`round(-1, 5)`"
+   ],
+   "answer": 2,
+   "why": "`mod()` takes the sign of the second number, so the result stays between 0 and 4. `rem()` keeps the minus sign and gives -1."
+  },
+  {
+   "q": "Items placed with `cos(var(--a))` land in odd spots when `--a` is `45`. Why?",
+   "options": [
+    "A number without a unit is read as radians",
+    "`cos()` only accepts percentages",
+    "The radius has to come before the angle",
+    "`cos()` only works together with `rotate`"
+   ],
+   "answer": 0,
+   "why": "`cos(45)` means 45 radians, not 45 degrees. Write `45deg` and the item lands where you expect."
+  },
+  {
+   "q": "Cards should shrink the further they are from the centre card, on both sides. What does `abs()` add?",
+   "options": [
+    "It tilts the cards on each side in opposite directions",
+    "It limits how small a card can get",
+    "It counts how many cards there are",
+    "It makes the distance positive on both sides"
+   ],
+   "answer": 3,
+   "why": "Subtracting the centre gives negative numbers on the left. `abs()` drops the minus, so cards two steps away on either side get the same size. The tilt direction is `sign()`'s job."
+  }
+ ],
+ "tp": [
+  {
+   "q": "`hyphens: auto` is set, but long English words never split. What should you check first?",
+   "options": [
+    "That the text is justified on both sides",
+    "The `lang` attribute",
+    "That every word has `&shy;` in it",
+    "The `line-height`"
+   ],
+   "answer": 1,
+   "why": "The browser picks a hyphenation dictionary from `lang`. With a missing or wrong language it has no rules for splitting the words."
+  },
+  {
+   "q": "What does `initial-letter: 3` do for a drop cap that a floated letter can't?",
+   "options": [
+    "It loads a decorative font for the letter",
+    "It repeats the letter on three lines",
+    "It sizes the letter to exactly three lines",
+    "It keeps the letter visible while you scroll"
+   ],
+   "answer": 2,
+   "why": "It counts lines, so the browser measures the font for you. A float needs a guessed `font-size` that is off again when the font or line height changes."
+  },
+  {
+   "q": "Which number belongs in `font-size-adjust` when your main font is Verdana?",
+   "options": [
+    "Verdana's x-height divided by its font size",
+    "The fallback font's x-height in pixels",
+    "`1`, so that nothing gets resized",
+    "The page's `line-height`"
+   ],
+   "answer": 0,
+   "why": "The number applies to every font in the list. With Verdana's own ratio, Verdana stays the same size and only the fallback is scaled to match."
+  }
+ ],
+ "bf": [
+  {
+   "q": "A title with `mix-blend-mode: multiply` looks good on a pale photo but almost vanishes on a dark one. Why?",
+   "options": [
+    "The dark photo is painted on top of the title instead of behind it",
+    "`multiply` can only darken, so dark areas stay dark",
+    "Blend modes only work on elements with a `position`",
+    "A dark photo needs `background-blend-mode` instead"
+   ],
+   "answer": 1,
+   "why": "`multiply` never makes a pixel lighter than what is behind it. Over a dark area the letters come out almost as dark as the picture, so they can't be seen."
+  },
+  {
+   "q": "A sold-out badge should be grey, but its shadow should stay coral. Which declaration does that?",
+   "options": [
+    "`filter: drop-shadow(6px 6px 0 coral) grayscale(1)`",
+    "`filter: grayscale(1)` with `box-shadow: 6px 6px 0 coral`",
+    "`filter: sepia(1) drop-shadow(6px 6px 0 coral)`",
+    "`filter: grayscale(1) drop-shadow(6px 6px 0 coral)`"
+   ],
+   "answer": 3,
+   "why": "Filters run left to right. The badge turns grey first, then the coral shadow is added. With `grayscale(1)` last, or with a `box-shadow` on the same element, the shadow goes grey too."
+  },
+  {
+   "q": "A `multiply` circle hangs off a card's corner and picks up the page's stripes. How do you keep the blend inside the card?",
+   "options": [
+    "`isolation: isolate` on the card",
+    "`isolation: isolate` on the circle",
+    "`z-index: 1` on the circle",
+    "`background-blend-mode: normal` on the card"
+   ],
+   "answer": 0,
+   "why": "The card has to be the isolated group. Then the circle can only blend with what is inside the card. Isolating the circle itself changes nothing about what is behind it."
+  }
+ ],
+ "mp": [
+  {
+   "q": "A dot follows a `path()` drawn for a 400px wide box. On a phone the box shrinks to 300px. What happens to the path?",
+   "options": [
+    "It shrinks to 300px together with the box",
+    "It turns into a straight line",
+    "It keeps its size and sticks out of the box",
+    "The browser ignores `offset-path` in small boxes"
+   ],
+   "answer": 2,
+   "why": "The numbers in `path()` are pixels, so they don't change with the box. Keep the box a fixed size, or use a shape such as `circle()` that follows the box."
+  },
+  {
+   "q": "A text label moves along a curve and tilts in every bend. Which line keeps it level?",
+   "options": [
+    "`offset-rotate: 0deg`",
+    "`offset-rotate: auto`",
+    "`offset-rotate: reverse`",
+    "`offset-distance: 0%`"
+   ],
+   "answer": 0,
+   "why": "A plain angle replaces the automatic turning, and `0deg` means no turn at all. `auto` is the default that causes the tilt, and `reverse` tilts as well, facing backwards."
+  },
+  {
+   "q": "Eight beads share one `offset-path` and should be spaced evenly along it. What must be different for each bead?",
+   "options": [
+    "Its `offset-path`",
+    "Its `top` and `left`, measured by hand",
+    "Its `offset-rotate`",
+    "Its `offset-distance`"
+   ],
+   "answer": 3,
+   "why": "The path is the same for all of them. The distance says where on it a bead sits, for example `calc(var(--i) * 100% / 8)`."
+  }
+ ],
  "hs": [
   {
    "q": "What does `.card:has(img)` select?",
@@ -897,7 +1387,7 @@ window.CFG_QUIZ = {
     "Raise your selector to `#buy#buy` to outweigh it"
    ],
    "answer": 2,
-   "why": "Unlayered styles beat every layered style, whatever the selectors. Put the library into a layer and keep your rules unlayered, and yours win without a specificity fight."
+   "why": "Unlayered styles beat every layered style, whatever the selectors. Import the library into a layer that comes before yours, and your later layers win without a specificity fight."
   },
   {
    "q": "Layer `base` sets `mark` green; the later layer `theme` has `mark.plain { background: revert-layer; }`. What background does `mark.plain` get?",
@@ -1096,7 +1586,7 @@ window.CFG_QUIZ = {
     "It lets you style the select with no opt-in at all"
    ],
    "answer": 2,
-   "why": "Home-made dropdowns often lose keyboard, screen reader and mobile picker behaviour. `base-select` lets you style the real `<select>`, which keeps all of that."
+   "why": "Home-made dropdowns often lose keyboard and screen reader behaviour. `base-select` lets you style the real `<select>`, which keeps both."
   },
   {
    "q": "Badge text looks slightly off-centre even with equal top and bottom padding. What does `text-box: trim-both cap alphabetic` change?",
@@ -1119,6 +1609,111 @@ window.CFG_QUIZ = {
    ],
    "answer": 0,
    "why": "With `container-type: scroll-state` on a sticky element, this query matches only while it's actually stuck, so you can add a shadow then. That used to need a scroll listener or IntersectionObserver."
+  }
+ ],
+ "sd": [
+  {
+   "q": "Your page has `.title { color: red }`. A component has a `.title` inside its shadow root. What happens to that inner title?",
+   "options": [
+    "It turns red, because the class names match",
+    "It turns red only if you add `!important`",
+    "Nothing: the page's selector can't match inside the shadow root",
+    "It turns red only if the component has no `<style>`"
+   ],
+   "answer": 2,
+   "why": "Page selectors stop at the shadow boundary, and `!important` can't help a rule that never matches. Setting `color` on a parent would work, because inherited values pass through."
+  },
+  {
+   "q": "A component contains `:host { border-color: gray }`. The page contains `my-alert { border-color: hotpink }`. Which border do you see?",
+   "options": [
+    "Hot pink: page rules beat `:host` for the host element",
+    "Grey: `:host` has the higher specificity",
+    "Grey: page CSS can't style a custom element",
+    "Whichever rule comes last"
+   ],
+   "answer": 0,
+   "why": "The host tag lives in the page, so normal page rules win there whatever the specificity. `:host` gives defaults that the page can override."
+  },
+  {
+   "q": "You slot `<p>It gets <b>cold</b></p>` into a component. How do you style the `<b>`?",
+   "options": [
+    "`::slotted(b)` inside the component",
+    "`::slotted(p) b` inside the component",
+    "`::part(b)` in the page",
+    "`my-note b` in the page"
+   ],
+   "answer": 3,
+   "why": "`::slotted()` reaches only the slotted element itself, here the `<p>`, and nothing can follow it to go deeper. The `<b>` still belongs to the page, so an ordinary page rule matches it."
+  }
+ ],
+ "hl": [
+  {
+   "q": "Why use `::highlight()` for search matches instead of wrapping each one in a `<mark>`?",
+   "options": [
+    "It finds the matching words without any JavaScript",
+    "The HTML stays untouched; the browser only paints the ranges",
+    "It lets you add padding and rounded corners",
+    "Screen readers always announce each match"
+   ],
+   "answer": 1,
+   "why": "A few lines of JavaScript still pick the ranges, but no tags are added, so nothing moves and other scripts aren't disturbed. Only colours, text decoration and text shadow can be styled."
+  },
+  {
+   "q": "In `linear(0, 1 36%, .75 55%, 1)`, what does `.75 55%` mean?",
+   "options": [
+    "The animation runs at 75% speed for 55% of the time",
+    "The element is 75% opaque at 55%",
+    "The first 55% of the animation is skipped",
+    "At 55% of the time, the move is three quarters of the way there"
+   ],
+   "answer": 3,
+   "why": "Each point is a progress value plus the time it is reached. Going from `1` back to `.75` and to `1` again is what makes a bounce."
+  },
+  {
+   "q": "A laptop has a trackpad and a touchscreen. Which query matches because of the touchscreen?",
+   "options": [
+    "`(any-pointer: coarse)`",
+    "`(pointer: coarse)`",
+    "`(hover: hover)`",
+    "`(prefers-contrast: more)`"
+   ],
+   "answer": 0,
+   "why": "`pointer` and `hover` describe only the main input, usually the trackpad. `any-pointer` looks at every input, so the finger-friendly touchscreen counts too."
+  }
+ ],
+ "cx": [
+  {
+   "q": "Ten stars use `width: random(6px, 24px)`. What do you get?",
+   "options": [
+    "Each star gets its own width",
+    "All ten share one random width",
+    "Widths change each time you hover",
+    "Only the first star is random"
+   ],
+   "answer": 0,
+   "why": "By default every element gets its own value. To share one value, put a name first: `random(--size, 6px, 24px)`."
+  },
+  {
+   "q": "What does `progress(100cqi, 180px, 600px)` give when the container is 900px wide?",
+   "options": [
+    "`900px`",
+    "`1.7`, past the end of the range",
+    "`1`, because it stops at the end",
+    "Nothing, 900px is out of range"
+   ],
+   "answer": 2,
+   "why": "The result is a plain number held between 0 and 1. Anything at or past the end value gives 1."
+  },
+  {
+   "q": "A row uses `flex-direction: row-reverse`. What does `reading-flow: flex-visual` change?",
+   "options": [
+    "It flips the items back to HTML order",
+    "The order Tab visits the items",
+    "It moves the buttons in the HTML",
+    "The order the items are painted"
+   ],
+   "answer": 1,
+   "why": "The items stay where they are on screen. Tab and screen readers now follow that visual order instead of the HTML order."
   }
  ],
  "dt": [
@@ -1335,7 +1930,7 @@ window.CFG_QUIZ = {
   {
    "q": "Why do teams use a class naming system such as BEM or CSS modules?",
    "options": [
-    "Class names are global, so similar names collide",
+    "Class names are global, so identical names collide",
     "Browsers can't match class names without one",
     "It makes selectors load faster in the browser",
     "Without one, a class can be used only once per page"
@@ -1399,6 +1994,76 @@ window.CFG_QUIZ = {
    ],
    "answer": 0,
    "why": "Chrome and Edge draw default scrollbars light or dark from the element's `color-scheme`, not from its background colour."
+  }
+ ],
+ "cm": [
+  {
+   "q": "On a phone, a button keeps its highlighted look after you tap it and lift your finger. What fixes that?",
+   "options": [
+    "Swap `:hover` for `:focus` in the button's rule",
+    "Put the hover styles in `@media (hover: hover)`",
+    "Add `cursor: pointer` so the tap counts as a click",
+    "Add `!important` to the button's resting background"
+   ],
+   "answer": 1,
+   "why": "A tap switches `:hover` on and it can stay on. Inside `@media (hover: hover)` those styles only apply where the main input can really hover, so a tapped button goes back to normal."
+  },
+  {
+   "q": "`.app { height: 100% }` sits in a `body` that has no height set. How tall is `.app`?",
+   "options": [
+    "As tall as the browser window",
+    "Zero, so it disappears from the page",
+    "As tall as the `body` is wide",
+    "Only as tall as its own content"
+   ],
+   "answer": 3,
+   "why": "A percentage height needs a parent with a definite height. `body` is only as tall as its content, so `100%` acts like `auto`. Use `min-height: 100dvh`, or a grid parent that stretches it."
+  },
+  {
+   "q": "A heading has `font-size: 5vw`. A visitor zooms the page to 200%. What happens to the heading?",
+   "options": [
+    "It stays about the same size on screen",
+    "It doubles in size, just like the body text",
+    "It shrinks to half its size on the screen",
+    "It drops back to the browser's default size"
+   ],
+   "answer": 0,
+   "why": "`vw` follows the window's width, and zooming doesn't make the window wider. Adding a `rem` part inside `clamp()` gives the heading something that grows with zoom."
+  }
+ ],
+ "tl": [
+  {
+   "q": "How does Autoprefixer decide which prefixes to add?",
+   "options": [
+    "It adds every prefix that ever existed",
+    "It asks the visitor's browser",
+    "It reads your list of supported browsers",
+    "It copies whatever prefixes you typed before"
+   ],
+   "answer": 2,
+   "why": "It looks up the browsers in your Browserslist and adds only the prefixes they need. Change the list and the output changes."
+  },
+  {
+   "q": "You write `border-radius: 8xp`. What does the browser do?",
+   "options": [
+    "Skips that line silently",
+    "Reads it as `8px`",
+    "Shows an error on the page",
+    "Drops the whole rule"
+   ],
+   "answer": 0,
+   "why": "One unreadable declaration is skipped and the rest of the rule still works. Nothing on the page tells you, which is why a linter helps."
+  },
+  {
+   "q": "Which of these still needs Sass or handwritten rules?",
+   "options": [
+    "Mixing two colours",
+    "Dividing a width by three",
+    "Nesting `:hover` inside the button's own rule",
+    "Making `.gap-sm` to `.gap-lg` in a loop"
+   ],
+   "answer": 3,
+   "why": "CSS has `color-mix()`, `calc()` and nesting built in, but it has no loop that creates rules."
   }
  ],
  "kit": [
